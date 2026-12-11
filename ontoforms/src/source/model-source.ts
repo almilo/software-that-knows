@@ -37,7 +37,10 @@ export function inFieldsLines(message: string, parts: ModelParts) {
 // Where the property shape of a field is: the brackets around its sh:path, or, for a named shape, its statement.
 export function locateField(turtle: string, key: string): Range | undefined {
   const structure = scan(turtle);
-  const path = new RegExp(`sh:path\\s+(?:[\\w-]*:${escape(key)}|<[^>]*[#/]${escape(key)}>)(?=[\\s;,\\].])`, "g");
+  const path = new RegExp(
+    `sh:path\\s+(?:[\\w-]*:${RegExp.escape(key)}|<[^>]*[#/]${RegExp.escape(key)}>)(?=[\\s;,\\].])`,
+    "g",
+  );
   const match = [...turtle.matchAll(path)].find((m) => structure.isCode(m.index));
   if (!match) return undefined;
   const at = match.index;
@@ -118,8 +121,4 @@ function stringEnd(turtle: string, from: number) {
 function isEscaped(turtle: string, index: number) {
   const backslashes = /\\*$/.exec(turtle.slice(0, index))![0].length;
   return backslashes % 2 === 1;
-}
-
-function escape(text: string) {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }

@@ -30,7 +30,7 @@ export function toJsonForms(form: Form): JsonFormsSchemas {
 // "#/properties/birthDate", with a number added when the same id is in use already ("#/properties/birthDate2").
 export function fieldOfControl(id: string, keys: string[]) {
   const exact = keys.find((key) => id === scopeOf(key));
-  return exact ?? keys.find((key) => new RegExp(`^${escape(scopeOf(key))}\\d+$`).test(id));
+  return exact ?? keys.find((key) => new RegExp(`^${RegExp.escape(scopeOf(key))}\\d+$`).test(id));
 }
 
 // The errors of the answers that the form shows: those of the fields with an answer, as the learner types, and the
@@ -106,8 +106,4 @@ function fits(value: unknown, property: PropertySchema) {
   if (property.type === "integer") return Number.isInteger(value);
   if (property.type === "number") return typeof value === "number";
   return typeof value === property.type;
-}
-
-function escape(text: string) {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }

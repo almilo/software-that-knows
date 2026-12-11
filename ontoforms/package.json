@@ -1,0 +1,40 @@
+{
+  "name": "ontoforms",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "start": "vp preview",
+    "lint": "vp check",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@jsonforms/core": "^3.9.0",
+    "@jsonforms/react": "^3.9.0",
+    "@jsonforms/vanilla-renderers": "^3.9.0",
+    "codemirror": "^6.0.2",
+    "oxigraph": "^0.5.14",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.10.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "onFail": "warn"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=24.11.0",
+      "onFail": "error"
+    }
+  }
+}

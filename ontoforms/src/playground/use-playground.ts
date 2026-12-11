@@ -6,7 +6,7 @@ import { readForm } from "../form/read-form";
 import { labs } from "../labs/labs";
 import { inFieldsLines, joinModel, splitModel } from "../source/model-source";
 
-export type Tab = "fields" | "spec" | "model" | "lab";
+export type Tab = "fields" | "spec" | "model" | "toSpec" | "lab";
 
 export function usePlayground() {
   const lab = useLab();

@@ -1,7 +1,9 @@
 // The left panel: the lab's model and texts, in tabs.
 import { useMemo, type ReactNode } from "react";
 import { parseMarkup } from "../document/parse-markup";
+import type { Form } from "../form/form";
 import type { Lab } from "../labs/labs";
+import { toSpec } from "../prose/to-spec";
 import type { Range } from "../source/model-source";
 import { DocumentView } from "./DocumentView";
 import { TurtleEditor } from "./TurtleEditor";
@@ -15,17 +17,20 @@ type Props = {
   onEditFields: (fields: string) => void;
   model: string;
   excerpt: Range;
+  form: Form | undefined;
 };
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "fields", label: "Fields" },
   { id: "spec", label: "Spec" },
   { id: "model", label: "Model" },
+  { id: "toSpec", label: "To spec" },
   { id: "lab", label: "Lab" },
 ];
 
-export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excerpt }: Props) {
+export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excerpt, form }: Props) {
   const spec = useMemo(() => parseMarkup(lab.spec), [lab]);
+  const written = useMemo(() => form && toSpec(form), [form]);
   const instructions = useMemo(() => parseMarkup(lab.instructions), [lab]);
   const panels: Record<Tab, ReactNode> = {
     fields: (
@@ -41,6 +46,12 @@ export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excer
       <>
         <p className="hint">The whole model. The marked lines are the fields, which you edit in Fields.</p>
         <TurtleEditor label="Model" value={model} excerpt={excerpt} />
+      </>
+    ),
+    toSpec: (
+      <>
+        <p className="hint">The model written back as an ordinance, by a program. Compare it with the Spec.</p>
+        {written && <DocumentView document={written} />}
       </>
     ),
     lab: <DocumentView document={instructions} />,

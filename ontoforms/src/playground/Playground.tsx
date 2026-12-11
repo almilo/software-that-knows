@@ -20,6 +20,7 @@ export function Playground() {
           onEditFields={playground.editFields}
           model={playground.model}
           excerpt={playground.excerpt}
+          form={playground.form}
         />
         <FormPanel key={lab.id} form={playground.form} error={playground.error} />
       </main>

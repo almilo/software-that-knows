@@ -1,4 +1,5 @@
-# The parental allowance: the knowledge model that Claude wrote from the ordinance (Spec).
+# The parental allowance: the knowledge model that Claude wrote from the ordinance (Spec). It wrote model.ttl
+# from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
 # Lab 3 is about answers from a list (sh:in): each choice is a resource of the model, with a label.
 
 @prefix eo:   <https://example.org/ontoforms/parental-allowance#> .
@@ -47,7 +48,7 @@ eo:ApplicationShape sh:property
     sh:order 4 ;
     prov:wasDerivedFrom ord:Art3-2 ] ,
   [ sh:path eo:status ;
-    sh:in ( eo:employed eo:selfEmployed eo:otherStatus ) ;
+    sh:in ( eo:employed eo:selfEmployed eo:spouseBusiness eo:otherStatus ) ;
     sh:minCount 1 ;
     sh:name "What was your situation on the day of the birth?"@en ;
     sh:order 5 ;
@@ -60,7 +61,8 @@ eo:yes rdfs:label "Yes"@en .
 eo:no rdfs:label "No"@en .
 eo:employed rdfs:label "Employed"@en .
 eo:selfEmployed rdfs:label "Self-employed"@en .
-eo:otherStatus a rdfs:Resource .
+eo:spouseBusiness rdfs:label "Working in my spouse's business, for a cash wage"@en .
+eo:otherStatus rdfs:label "Something else, for example unemployed"@en .
 # <<< fields
 
 ord:Art2-1 a prov:Entity ; rdfs:label "Art. 2 para. 1"@en .

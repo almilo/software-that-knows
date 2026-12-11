@@ -1,0 +1,80 @@
+# The payment of the vested benefit in cash: the knowledge model that Claude wrote from the ordinance (Spec). It
+# wrote model.ttl from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
+# Lab 2 is about what an answer must be: required (sh:minCount), within limits (sh:minInclusive,
+# sh:maxInclusive, sh:minLength, sh:maxLength, sh:pattern), and explained (sh:description).
+
+@prefix fz:   <https://example.org/ontoforms/vested-benefits#> .
+@prefix ord:  <https://example.org/ontoforms/vested-benefits/ordinance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+fz: a owl:Ontology ;
+  rdfs:label "The payment of the vested benefit in cash" .
+
+fz:CashPayment a rdfs:Class ;
+  rdfs:comment "A request to pay the vested benefit in cash." .
+
+fz:CashPaymentShape a sh:NodeShape ;
+  sh:targetClass fz:CashPayment ;
+  rdfs:label "Request for the payment of the vested benefit in cash"@en ;
+  rdfs:comment "What an insured person declares when they ask for their vested benefit in cash."@en .
+
+# >>> fields: the Fields tab shows and edits this part.
+fz:CashPaymentShape sh:property
+  [ sh:path fz:leavingDate ;
+    sh:datatype xsd:date ;
+    sh:minCount 1 ;
+    sh:name "Day on which you left the pension fund"@en ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art2-1 ] ,
+  [ sh:path fz:vestedBenefit ;
+    sh:datatype xsd:decimal ;
+    sh:minCount 1 ;
+    sh:minInclusive 0 ;
+    sh:name "Your vested benefit (CHF)"@en ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art2-2 ] ,
+  [ sh:path fz:annualContribution ;
+    sh:datatype xsd:decimal ;
+    sh:minCount 1 ;
+    sh:minInclusive 0 ;
+    sh:description "As on your last pension certificate."@en ;
+    sh:name "Your own contributions for one year (CHF)"@en ;
+    sh:order 3 ;
+    prov:wasDerivedFrom ord:Art3-1 , ord:Art3-2 ] ,
+  [ sh:path fz:insuredMonths ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:minInclusive 0 ;
+    sh:maxInclusive 600 ;
+    sh:description "A month counts only when you were insured for the whole of it."@en ;
+    sh:name "Full months in the pension fund"@en ;
+    sh:order 4 ;
+    prov:wasDerivedFrom ord:Art4 ] ,
+  [ sh:path fz:iban ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:minLength 21 ;
+    sh:maxLength 21 ;
+    sh:pattern "^CH[0-9]{2}" ;
+    sh:name "Account for the payment (IBAN)"@en ;
+    sh:order 5 ;
+    prov:wasDerivedFrom ord:Art5-1 ] ,
+  [ sh:path fz:remark ;
+    sh:datatype xsd:string ;
+    sh:maxLength 1000 ;
+    sh:name "Remark for the foundation"@en ;
+    sh:order 6 ;
+    prov:wasDerivedFrom ord:Art5-2 ] .
+# <<< fields
+
+ord:Art2-1 a prov:Entity ; rdfs:label "Art. 2 para. 1"@en .
+ord:Art2-2 a prov:Entity ; rdfs:label "Art. 2 para. 2"@en .
+ord:Art3-1 a prov:Entity ; rdfs:label "Art. 3 para. 1"@en .
+ord:Art3-2 a prov:Entity ; rdfs:label "Art. 3 para. 2"@en .
+ord:Art4 a prov:Entity ; rdfs:label "Art. 4"@en .
+ord:Art5-1 a prov:Entity ; rdfs:label "Art. 5 para. 1"@en .
+ord:Art5-2 a prov:Entity ; rdfs:label "Art. 5 para. 2"@en .

@@ -1,10 +1,10 @@
 // The left panel: the lab's model and texts, in tabs.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { parseMarkup } from "../document/parse-markup";
 import type { Form } from "../form/form";
 import type { Lab } from "../labs/labs";
 import { toSpec } from "../prose/to-spec";
-import type { Range } from "../source/model-source";
+import { splitModel, type Range } from "../source/model-source";
 import { DocumentView } from "./DocumentView";
 import { TurtleEditor } from "./TurtleEditor";
 import type { Focus, Tab } from "./use-playground";
@@ -70,7 +70,12 @@ export function ModelPanel(props: Props) {
         {written && <DocumentView document={written} {...links} />}
       </>
     ),
-    lab: <DocumentView document={instructions} {...links} />,
+    lab: (
+      <>
+        <DocumentView document={instructions} {...links} />
+        <ClaudeFields key={lab.id} lab={lab} />
+      </>
+    ),
   };
 
   return (
@@ -96,5 +101,26 @@ export function ModelPanel(props: Props) {
         </div>
       ))}
     </section>
+  );
+}
+
+// The fields that Claude wrote from the amended ordinance, to compare with the learner's. Hidden at first, so that
+// the learner amends the model before seeing them.
+function ClaudeFields({ lab }: { lab: Lab }) {
+  const [shown, setShown] = useState(false);
+  const fields = useMemo(() => splitModel(lab.amended).fields, [lab]);
+
+  return (
+    <div className="claude-fields">
+      <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>
+        {shown ? "Hide Claude's fields" : "Compare with Claude's fields"}
+      </button>
+      {shown && (
+        <>
+          <p className="hint">The fields that Claude wrote from the amended ordinance.</p>
+          <TurtleEditor label="Claude's fields" value={fields} />
+        </>
+      )}
+    </div>
   );
 }

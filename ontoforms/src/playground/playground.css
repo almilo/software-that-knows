@@ -214,14 +214,31 @@ pre {
   background: #f0f0f0;
 }
 
+.claude-fields {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 16px;
+}
+
+.claude-fields > button {
+  align-self: flex-start;
+  margin: 0 16px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.claude-fields .turtle-editor {
+  height: 420px;
+  flex: none;
+}
+
 .field-link {
-  padding: 0;
-  border: none;
   border-bottom: 1px dotted var(--accent);
-  background: none;
   color: inherit;
-  font: inherit;
-  text-align: inherit;
+  text-decoration: none;
 }
 
 .field-link:hover,

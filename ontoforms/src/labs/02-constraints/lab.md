@@ -1,26 +1,31 @@
 # Lab 2: Required answers, limits and help
 
-A type is not all that an ordinance says about an answer. It says whether the person must give it, which values it can take, and what the person needs to know to give it. SHACL says the same with a few more properties of the field:
+A type is not all that an ordinance says about an answer. It says whether the person must give it, which values it can take, and what the person needs to know to give it. Claude wrote each of these as one more property of the field:
 
-- `sh:minCount 1`: the answer is required. Without it, the answer is optional.
+- `sh:minCount 1`: the answer is required ("must"). Without it, the answer is optional ("may").
 - `sh:minInclusive` and `sh:maxInclusive`: the smallest and the largest number.
 - `sh:minLength` and `sh:maxLength`: the shortest and the longest text.
 - `sh:pattern`: a regular expression that the text must match.
 - `sh:description`: a help text, shown under the field.
 
-The form checks the answers against them as you type, and the required fields get a star.
+## Explore
 
-## Your task
+1. In Spec, click [the account for the payment](field:iban). Art. 5 para. 1 says four things about it: it must be given, it has 15 to 34 characters, and it begins with two capital letters and two digits. Find the four in its property shape.
+2. Try them in the form: type an account that begins with digits, or a negative vested benefit. Turn on Show the missing answers to see the required fields.
+3. Open To spec, and read Art. 3 next to the Spec: the help text of Art. 3 para. 2 is the "(3) The form explains" of the contributions.
 
-The model has most of these, but not all. "Must" in the ordinance means required, "may" means optional.
+## The amendment
 
-1. Read the Spec article by article. Note every "must", every limit and every explanation.
-2. Check each field in Fields, or read To spec next to the Spec: what is missing?
-3. Add what is missing: one required answer, one limit of a number, two limits of a text and a help text.
+The amendment of 1 March 2027 changes what the answers must be. Carry it into the model:
 
-Try the form as you go: leave a required field empty, type a negative amount, or an IBAN that does not begin with two letters.
+1. Art. 3 para. 1: [the contributions](field:annualContribution) are now required.
+2. Art. 4 para. 2 is new: give [the months](field:insuredMonths) a help text.
+3. Art. 5 para. 1: [the account](field:iban) is now Swiss: change its lengths and its pattern.
+4. Art. 5 para. 2: [the remark](field:remark) can be longer.
 
-## Do and don't
+You are done when To spec says what the amended Spec says. Then compare your fields with Claude's, below.
 
-- Do write regular expressions in a string: `sh:pattern "^[A-Z]{2}[0-9]{2}"`.
-- Don't put a limit of numbers on a text, or a limit of texts on a number: the form ignores it.
+## Try
+
+- Write the pattern without `^`: an account with CH anywhere in it now passes. A pattern matches anywhere unless you anchor it.
+- Put `sh:maxLength` on the vested benefit: the form ignores it, because a limit of texts does not apply to a number.

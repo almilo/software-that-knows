@@ -27,17 +27,26 @@ marks the field in the form. With Find in model on, a click on a field of the fo
 
 ## The labs
 
-| Lab           | Construct                                                                        | Domain                       |
-| ------------- | -------------------------------------------------------------------------------- | ---------------------------- |
-| 1 Types       | `sh:datatype`: the type of the answer chooses the widget                         | The other parent's allowance |
-| 2 Constraints | `sh:minCount`, `sh:minInclusive`, `sh:maxLength`, `sh:pattern`, `sh:description` | The vested benefit in cash   |
-| 3 Choices     | `sh:in`: choices as resources with labels                                        | The parental allowance       |
-| 4 Groups      | `sh:PropertyGroup`, `sh:group`, `sh:order`                                       | Pension money for a home     |
+Each lab follows the hypothesis of the series: a text becomes a knowledge model, and the model becomes a running
+form. The model of each lab is the one that Claude wrote from the ordinance, and it says what the ordinance says. The
+learner first explores how: from a phrase of the Spec to its property shape and its field, and from the model back to
+an ordinance (To spec). Then the ordinance changes: the Spec ends with an amendment, and the learner carries it into
+the model, as Claude would. The form follows, with no code changed. Last, the learner compares their fields with the
+ones that Claude wrote from the amended ordinance.
 
-Each lab is a folder in `src/labs/`: `spec.md`, `model.ttl` and `lab.md`. In `model.ttl`, the lines between
-`# >>> fields` and `# <<< fields` are the part that Fields shows. The texts link to a field by its key, the local name
-of its `sh:path`: `[the date of birth](field:birthDate)`. A test checks that each model reads without problems and
-that its texts link to the fields of its form.
+| Lab           | Construct                                                                        | Domain                       | The amendment                                                             |
+| ------------- | -------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| 1 Types       | `sh:datatype`: the type of the answer chooses the widget                         | The other parent's allowance | Half days of leave count; a new yes/no question                           |
+| 2 Constraints | `sh:minCount`, `sh:minInclusive`, `sh:maxLength`, `sh:pattern`, `sh:description` | The vested benefit in cash   | An answer becomes required, a Swiss account, a longer remark, a help text |
+| 3 Choices     | `sh:in`: choices as resources with labels                                        | The parental allowance       | A new situation, a renamed choice, a checkbox that becomes a choice       |
+| 4 Groups      | `sh:PropertyGroup`, `sh:group`, `sh:order`                                       | Pension money for a home     | A new chapter with a moved and a new field; paragraphs in a new order     |
+
+Each lab is a folder in `src/labs/`: `spec.md` (the ordinance and its amendment), `model.ttl` (Claude's model of the
+ordinance), `amended.ttl` (Claude's model of the amended ordinance) and `lab.md`. In the models, the lines between
+`# >>> fields` and `# <<< fields` are the part that Fields shows. The texts link to a field by its key, the local
+name of its `sh:path`: `[the date of birth](field:birthDate)`; a link to a field that the model does not have yet,
+one that the amendment adds, shows as missing. A test checks that both models read without problems, that the
+amendment changes only the fields, and that the Spec links to every field of the amended model.
 
 ## The code
 

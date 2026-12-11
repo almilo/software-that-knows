@@ -1,4 +1,5 @@
-# The allowance for the other parent: the knowledge model that Claude wrote from the ordinance (Spec).
+# The allowance for the other parent: the knowledge model that Claude wrote from the ordinance (Spec). It
+# wrote model.ttl from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
 # Lab 1 is about one thing: the type of each answer (sh:datatype).
 
 @prefix eo:   <https://example.org/ontoforms/other-parent#> .
@@ -35,7 +36,7 @@ eo:ApplicationShape sh:property
     sh:order 2 ;
     prov:wasDerivedFrom ord:Art2-2 ] ,
   [ sh:path eo:leaveStart ;
-    sh:datatype xsd:string ;
+    sh:datatype xsd:date ;
     sh:name "First day of your leave"@en ;
     sh:order 3 ;
     prov:wasDerivedFrom ord:Art3-1 ] ,
@@ -45,12 +46,12 @@ eo:ApplicationShape sh:property
     sh:order 4 ;
     prov:wasDerivedFrom ord:Art3-2 ] ,
   [ sh:path eo:monthlyIncome ;
-    sh:datatype xsd:string ;
+    sh:datatype xsd:decimal ;
     sh:name "Average monthly income before the birth (CHF)"@en ;
     sh:order 5 ;
     prov:wasDerivedFrom ord:Art4-1 ] ,
   [ sh:path eo:insured ;
-    sh:datatype xsd:string ;
+    sh:datatype xsd:boolean ;
     sh:name "Insured under the AHV in the 9 months before the birth"@en ;
     sh:order 6 ;
     prov:wasDerivedFrom ord:Art4-2 ] .

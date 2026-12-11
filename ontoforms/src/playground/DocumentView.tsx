@@ -39,15 +39,18 @@ function inlines(content: Inline[], { fields, onShowField }: Links) {
         return <code key={index}>{inline.text}</code>;
       case "field":
         return fields.includes(inline.field) ? (
-          <button
+          <a
             key={index}
-            type="button"
+            href={`#${inline.field}`}
             className="field-link"
             title={`Show the field ${inline.field} in Fields`}
-            onClick={() => onShowField(inline.field)}
+            onClick={(event) => {
+              event.preventDefault(); // The address names the lab, not the field.
+              onShowField(inline.field);
+            }}
           >
             {inline.text}
-          </button>
+          </a>
         ) : (
           <span key={index} className="field-missing" title={`The form has no field ${inline.field}`}>
             {inline.text}

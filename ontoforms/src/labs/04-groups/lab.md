@@ -1,18 +1,28 @@
 # Lab 4: Groups and order
 
-A long form reads better in parts. In SHACL, a part is a `sh:PropertyGroup` with a label and a `sh:order`, and a field joins it with `sh:group`. Within a group, the fields follow their `sh:order`. The form shows the fields without a group first, then each group in its order. RDF itself has no order: the order of the lines in the Turtle file does not count.
+A long form reads better in parts. Claude wrote each chapter of the ordinance as a `sh:PropertyGroup`, with a label and a `sh:order`, and put each field in its chapter with `sh:group`. Within a group, the fields follow their `sh:order`, as the paragraphs of the articles. RDF itself has no order: the order of the lines in the Turtle file does not count.
 
-## Your task
+## Explore
 
-The ordinance has three chapters, and the model only two groups.
+1. Read the chapters of the Spec, then the groups of the form: You, The home, The money.
+2. In Spec, click [what they use the money for](field:purpose). Its property shape has `sh:group wef:home` and `sh:order 1`: the first paragraph of Art. 3.
+3. Open To spec: a chapter for each group, the articles numbered across them.
 
-1. Add the group for Chapter 3, The money, after the other two.
-2. Put [the amount](field:amount) and [the earlier withdrawal](field:earlierWithdrawal) in it: they are the two fields that the form shows first, without a group.
-3. In The home, the fields are not in the order of Art. 3. Change their `sh:order` so that [the purpose](field:purpose) comes first and [the address](field:address) last.
+## The amendment
 
-You are done when the form reads like the ordinance: You, The home, The money, each with its fields in the order of the articles.
+The amendment of 1 March 2027 changes the layout. Carry it into the model:
 
-## Do and don't
+1. Chapter 1a is new: add a group for it, between You and The home. Its `sh:order` must put it there.
+2. Art. 2 para. 2 moves into the new chapter: put [the marriage](field:married) in the new group.
+3. Art. 2a para. 2 is new: add a field for [the children](field:children), with the `sh:path wef:children`, in the new group.
+4. Art. 3 changes the order of its paragraphs: change the `sh:order` of the fields of The home.
 
-- Do number the fields of each group from 1: `sh:order` counts within a group.
-- Don't move the lines around to change the order: try it, and see that the form does not change.
+Give the moved and the new fields the new articles as sources: `ord:Art2a-1` and `ord:Art2a-2`, each with a label, as in Model.
+
+You are done when the form reads like the amended Spec, and so does To spec. Then compare your fields with Claude's, below.
+
+## Try
+
+- Move the lines of a field to another place in Fields: the form does not change.
+- Give two groups the same `sh:order`: the form puts them in the order of their names.
+- Remove `sh:group` from a field: it moves to the top of the form, outside every group.

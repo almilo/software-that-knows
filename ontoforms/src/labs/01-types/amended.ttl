@@ -1,0 +1,73 @@
+# The allowance for the other parent: the knowledge model that Claude wrote from the ordinance (Spec). It
+# wrote model.ttl from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
+# Lab 1 is about one thing: the type of each answer (sh:datatype).
+
+@prefix eo:   <https://example.org/ontoforms/other-parent#> .
+@prefix ord:  <https://example.org/ontoforms/other-parent/ordinance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+eo: a owl:Ontology ;
+  rdfs:label "The allowance for the other parent" .
+
+# The vocabulary: the class of the thing that the form describes.
+eo:Application a rdfs:Class ;
+  rdfs:comment "An application for the allowance of the other parent." .
+
+# The form: one node shape for the class. Its property shapes, below, are the fields.
+eo:ApplicationShape a sh:NodeShape ;
+  sh:targetClass eo:Application ;
+  rdfs:label "Application for the allowance of the other parent"@en ;
+  rdfs:comment "What a person declares when they apply for the allowance of the other parent."@en .
+
+# >>> fields: the Fields tab shows and edits this part.
+eo:ApplicationShape sh:property
+  [ sh:path eo:fullName ;
+    sh:datatype xsd:string ;
+    sh:name "Full name"@en ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art2-1 ] ,
+  [ sh:path eo:childBirthDate ;
+    sh:datatype xsd:date ;
+    sh:name "Date of birth of the child"@en ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art2-2 ] ,
+  [ sh:path eo:leaveStart ;
+    sh:datatype xsd:date ;
+    sh:name "First day of your leave"@en ;
+    sh:order 3 ;
+    prov:wasDerivedFrom ord:Art3-1 ] ,
+  [ sh:path eo:leaveDays ;
+    sh:datatype xsd:decimal ;
+    sh:name "Days of leave"@en ;
+    sh:order 4 ;
+    prov:wasDerivedFrom ord:Art3-2 ] ,
+  [ sh:path eo:monthlyIncome ;
+    sh:datatype xsd:decimal ;
+    sh:name "Average monthly income before the birth (CHF)"@en ;
+    sh:order 5 ;
+    prov:wasDerivedFrom ord:Art4-1 ] ,
+  [ sh:path eo:insured ;
+    sh:datatype xsd:boolean ;
+    sh:name "Insured under the AHV in the 9 months before the birth"@en ;
+    sh:order 6 ;
+    prov:wasDerivedFrom ord:Art4-2 ] ,
+  [ sh:path eo:partTime ;
+    sh:datatype xsd:boolean ;
+    sh:name "Do you work part-time?"@en ;
+    sh:order 7 ;
+    prov:wasDerivedFrom ord:Art4-3 ] .
+
+ord:Art4-3 a prov:Entity ; rdfs:label "Art. 4 para. 3"@en .
+# <<< fields
+
+# The sources: each field says which article of the ordinance it comes from (prov:wasDerivedFrom).
+ord:Art2-1 a prov:Entity ; rdfs:label "Art. 2 para. 1"@en .
+ord:Art2-2 a prov:Entity ; rdfs:label "Art. 2 para. 2"@en .
+ord:Art3-1 a prov:Entity ; rdfs:label "Art. 3 para. 1"@en .
+ord:Art3-2 a prov:Entity ; rdfs:label "Art. 3 para. 2"@en .
+ord:Art4-1 a prov:Entity ; rdfs:label "Art. 4 para. 1"@en .
+ord:Art4-2 a prov:Entity ; rdfs:label "Art. 4 para. 2"@en .

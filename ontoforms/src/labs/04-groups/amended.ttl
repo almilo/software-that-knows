@@ -1,0 +1,114 @@
+# Pension money for a home: the knowledge model that Claude wrote from the ordinance (Spec). It wrote model.ttl
+# from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
+# Lab 4 is about the layout of the form: groups of fields (sh:PropertyGroup, sh:group) and their order
+# (sh:order).
+
+@prefix ord:  <https://example.org/ontoforms/home-ownership/ordinance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wef:  <https://example.org/ontoforms/home-ownership#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+wef: a owl:Ontology ;
+  rdfs:label "Pension money for a home" .
+
+wef:Withdrawal a rdfs:Class ;
+  rdfs:comment "A withdrawal of pension money to own a home." .
+
+wef:WithdrawalShape a sh:NodeShape ;
+  sh:targetClass wef:Withdrawal ;
+  rdfs:label "Withdrawal of pension money for a home"@en ;
+  rdfs:comment "What an insured person declares when they withdraw money from their pension fund for their home."@en .
+
+wef:buy rdfs:label "To buy or build a home"@en .
+wef:repay rdfs:label "To pay back a mortgage on the home"@en .
+wef:yes rdfs:label "Yes"@en .
+wef:no rdfs:label "No"@en .
+
+# >>> fields: the Fields tab shows and edits this part.
+wef:you a sh:PropertyGroup ;
+  rdfs:label "You"@en ;
+  sh:order 1 .
+wef:household a sh:PropertyGroup ;
+  rdfs:label "The household"@en ;
+  sh:order 2 .
+wef:home a sh:PropertyGroup ;
+  rdfs:label "The home"@en ;
+  sh:order 3 .
+wef:money a sh:PropertyGroup ;
+  rdfs:label "The money"@en ;
+  sh:order 4 .
+
+wef:WithdrawalShape sh:property
+  [ sh:path wef:birthDate ;
+    sh:datatype xsd:date ;
+    sh:minCount 1 ;
+    sh:name "Date of birth"@en ;
+    sh:group wef:you ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art2-1 ] ,
+  [ sh:path wef:married ;
+    sh:in ( wef:yes wef:no ) ;
+    sh:minCount 1 ;
+    sh:name "Are you married or in a registered partnership?"@en ;
+    sh:group wef:household ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art2a-1 ] ,
+  [ sh:path wef:children ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:minInclusive 0 ;
+    sh:name "Children under 18 who live with you"@en ;
+    sh:group wef:household ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art2a-2 ] ,
+  [ sh:path wef:purpose ;
+    sh:in ( wef:buy wef:repay ) ;
+    sh:minCount 1 ;
+    sh:name "What do you use the money for?"@en ;
+    sh:group wef:home ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art3-1 ] ,
+  [ sh:path wef:address ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:name "Address of the home"@en ;
+    sh:group wef:home ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art3-2 ] ,
+  [ sh:path wef:ownUse ;
+    sh:in ( wef:yes wef:no ) ;
+    sh:minCount 1 ;
+    sh:name "Do you live in the home yourself?"@en ;
+    sh:group wef:home ;
+    sh:order 3 ;
+    prov:wasDerivedFrom ord:Art3-3 ] ,
+  [ sh:path wef:amount ;
+    sh:datatype xsd:decimal ;
+    sh:minCount 1 ;
+    sh:minInclusive 20000 ;
+    sh:name "Amount that you withdraw (CHF)"@en ;
+    sh:group wef:money ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art4-1 ] ,
+  [ sh:path wef:earlierWithdrawal ;
+    sh:in ( wef:yes wef:no ) ;
+    sh:minCount 1 ;
+    sh:name "Did you withdraw money for a home in the last 5 years?"@en ;
+    sh:group wef:money ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art4-2 ] .
+
+ord:Art2a-1 a prov:Entity ; rdfs:label "Art. 2a para. 1"@en .
+ord:Art2a-2 a prov:Entity ; rdfs:label "Art. 2a para. 2"@en .
+# <<< fields
+
+ord:Art2-1 a prov:Entity ; rdfs:label "Art. 2 para. 1"@en .
+ord:Art2-2 a prov:Entity ; rdfs:label "Art. 2 para. 2"@en .
+ord:Art3-1 a prov:Entity ; rdfs:label "Art. 3 para. 1"@en .
+ord:Art3-2 a prov:Entity ; rdfs:label "Art. 3 para. 2"@en .
+ord:Art3-3 a prov:Entity ; rdfs:label "Art. 3 para. 3"@en .
+ord:Art4-1 a prov:Entity ; rdfs:label "Art. 4 para. 1"@en .
+ord:Art4-2 a prov:Entity ; rdfs:label "Art. 4 para. 2"@en .

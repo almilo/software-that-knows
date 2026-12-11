@@ -1,28 +1,41 @@
 import { describe, expect, test } from "vite-plus/test";
 import { linkedFields } from "../document/document";
 import { parseMarkup } from "../document/parse-markup";
+import type { Form } from "../form/form";
 import { readForm } from "../form/read-form";
 import { locateField, splitModel } from "../source/model-source";
 import { labs } from "./labs";
 
 describe.each(labs)("lab $id", (lab) => {
-  const reading = readForm(lab.model);
-  // A model that cannot be read fails the first test, with the parser's message.
-  const form = reading.status === "read" ? reading.form : { fields: [], problems: [reading.message] };
-  const keys = form.fields.map((f) => f.key);
+  const before = read(lab.model);
+  const after = read(lab.amended);
+  const keys = after.fields.map((f) => f.key);
 
-  test("its model reads as a form, without problems", () => {
-    expect(form.problems).toEqual([]);
-    expect(keys.length).toBeGreaterThan(0);
+  test("both models read as a form, without problems", () => {
+    expect([...before.problems, ...after.problems]).toEqual([]);
   });
 
-  test("the Fields tab finds each field in the fields of its model", () => {
-    const { fields } = splitModel(lab.model);
+  test("the amendment changes only the fields, which the learner edits", () => {
+    const original = splitModel(lab.model);
+    const amended = splitModel(lab.amended);
 
-    expect(keys.filter((key) => locateField(fields, key) === undefined)).toEqual([]);
+    expect({ before: amended.before, after: amended.after }).toEqual({
+      before: original.before,
+      after: original.after,
+    });
+    expect(amended.fields).not.toBe(original.fields);
   });
 
-  test("its spec links to every field, and its texts only to fields of the form", () => {
+  test("Fields finds each field of both models", () => {
+    const missing = [
+      ...before.fields.filter((f) => locateField(splitModel(lab.model).fields, f.key) === undefined),
+      ...after.fields.filter((f) => locateField(splitModel(lab.amended).fields, f.key) === undefined),
+    ];
+
+    expect(missing.map((f) => f.key)).toEqual([]);
+  });
+
+  test("the spec links to every field of the amended model, and the texts only to its fields", () => {
     const spec = linkedFields(parseMarkup(lab.spec));
     const instructions = linkedFields(parseMarkup(lab.instructions));
 
@@ -30,3 +43,9 @@ describe.each(labs)("lab $id", (lab) => {
     expect(instructions.filter((key) => !keys.includes(key))).toEqual([]);
   });
 });
+
+// A model that cannot be read fails the first test, with the parser's message.
+function read(model: string): Pick<Form, "fields" | "problems"> {
+  const reading = readForm(model);
+  return reading.status === "read" ? reading.form : { fields: [], problems: [reading.message] };
+}

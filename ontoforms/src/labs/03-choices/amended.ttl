@@ -1,0 +1,73 @@
+# The parental allowance: the knowledge model that Claude wrote from the ordinance (Spec). It wrote model.ttl
+# from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
+# Lab 3 is about answers from a list (sh:in): each choice is a resource of the model, with a label.
+
+@prefix eo:   <https://example.org/ontoforms/parental-allowance#> .
+@prefix ord:  <https://example.org/ontoforms/parental-allowance/ordinance#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+eo: a owl:Ontology ;
+  rdfs:label "The parental allowance" .
+
+eo:Application a rdfs:Class ;
+  rdfs:comment "An application for the maternity allowance or the allowance of the other parent." .
+
+eo:ApplicationShape a sh:NodeShape ;
+  sh:targetClass eo:Application ;
+  rdfs:label "Application for the parental allowance"@en ;
+  rdfs:comment "What a parent declares when they apply for the maternity allowance or the allowance of the other parent."@en .
+
+# >>> fields: the Fields tab shows and edits this part.
+eo:ApplicationShape sh:property
+  [ sh:path eo:parent ;
+    sh:in ( eo:mother eo:otherParent ) ;
+    sh:minCount 1 ;
+    sh:name "Are you the mother or the other legal parent?"@en ;
+    sh:order 1 ;
+    prov:wasDerivedFrom ord:Art2-1 ] ,
+  [ sh:path eo:childBirthDate ;
+    sh:datatype xsd:date ;
+    sh:minCount 1 ;
+    sh:name "Date of birth of the child"@en ;
+    sh:order 2 ;
+    prov:wasDerivedFrom ord:Art2-2 ] ,
+  [ sh:path eo:insured ;
+    sh:in ( eo:yes eo:no ) ;
+    sh:minCount 1 ;
+    sh:name "In the 9 months before the birth, were you insured under the AHV?"@en ;
+    sh:order 3 ;
+    prov:wasDerivedFrom ord:Art3-1 ] ,
+  [ sh:path eo:worked ;
+    sh:in ( eo:yes eo:no ) ;
+    sh:minCount 1 ;
+    sh:name "Did you work for at least 5 of those 9 months?"@en ;
+    sh:order 4 ;
+    prov:wasDerivedFrom ord:Art3-2 ] ,
+  [ sh:path eo:status ;
+    sh:in ( eo:employed eo:selfEmployed eo:spouseBusiness eo:unemployed eo:otherStatus ) ;
+    sh:minCount 1 ;
+    sh:name "What was your situation on the day of the birth?"@en ;
+    sh:order 5 ;
+    prov:wasDerivedFrom ord:Art4 ] .
+
+# The choices: each is a resource with a label, which the form shows.
+eo:mother rdfs:label "The mother"@en .
+eo:otherParent rdfs:label "The other legal parent: the father, or the mother's wife"@en .
+eo:yes rdfs:label "Yes"@en .
+eo:no rdfs:label "No"@en .
+eo:employed rdfs:label "Employed"@en .
+eo:selfEmployed rdfs:label "Self-employed"@en .
+eo:spouseBusiness rdfs:label "Working in my spouse's business, for a cash wage"@en .
+eo:unemployed rdfs:label "Unemployed, with daily allowances of the unemployment insurance"@en .
+eo:otherStatus rdfs:label "Something else"@en .
+# <<< fields
+
+ord:Art2-1 a prov:Entity ; rdfs:label "Art. 2 para. 1"@en .
+ord:Art2-2 a prov:Entity ; rdfs:label "Art. 2 para. 2"@en .
+ord:Art3-1 a prov:Entity ; rdfs:label "Art. 3 para. 1"@en .
+ord:Art3-2 a prov:Entity ; rdfs:label "Art. 3 para. 2"@en .
+ord:Art4 a prov:Entity ; rdfs:label "Art. 4"@en .

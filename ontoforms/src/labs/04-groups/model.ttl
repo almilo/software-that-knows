@@ -1,4 +1,5 @@
-# Pension money for a home: the knowledge model that Claude wrote from the ordinance (Spec).
+# Pension money for a home: the knowledge model that Claude wrote from the ordinance (Spec). It wrote model.ttl
+# from the ordinance before its amendment of 1 March 2027, and amended.ttl from the amended one.
 # Lab 4 is about the layout of the form: groups of fields (sh:PropertyGroup, sh:group) and their order
 # (sh:order).
 
@@ -33,6 +34,9 @@ wef:you a sh:PropertyGroup ;
 wef:home a sh:PropertyGroup ;
   rdfs:label "The home"@en ;
   sh:order 2 .
+wef:money a sh:PropertyGroup ;
+  rdfs:label "The money"@en ;
+  sh:order 3 .
 
 wef:WithdrawalShape sh:property
   [ sh:path wef:birthDate ;
@@ -54,33 +58,35 @@ wef:WithdrawalShape sh:property
     sh:minCount 1 ;
     sh:name "What do you use the money for?"@en ;
     sh:group wef:home ;
-    sh:order 2 ;
+    sh:order 1 ;
     prov:wasDerivedFrom ord:Art3-1 ] ,
   [ sh:path wef:ownUse ;
     sh:in ( wef:yes wef:no ) ;
     sh:minCount 1 ;
     sh:name "Do you live in the home yourself?"@en ;
     sh:group wef:home ;
-    sh:order 3 ;
+    sh:order 2 ;
     prov:wasDerivedFrom ord:Art3-2 ] ,
   [ sh:path wef:address ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
     sh:name "Address of the home"@en ;
     sh:group wef:home ;
-    sh:order 1 ;
+    sh:order 3 ;
     prov:wasDerivedFrom ord:Art3-3 ] ,
   [ sh:path wef:amount ;
     sh:datatype xsd:decimal ;
     sh:minCount 1 ;
     sh:minInclusive 20000 ;
     sh:name "Amount that you withdraw (CHF)"@en ;
+    sh:group wef:money ;
     sh:order 1 ;
     prov:wasDerivedFrom ord:Art4-1 ] ,
   [ sh:path wef:earlierWithdrawal ;
     sh:in ( wef:yes wef:no ) ;
     sh:minCount 1 ;
     sh:name "Did you withdraw money for a home in the last 5 years?"@en ;
+    sh:group wef:money ;
     sh:order 2 ;
     prov:wasDerivedFrom ord:Art4-2 ] .
 # <<< fields

@@ -11,7 +11,7 @@ export function parseMarkup(markup: string): Document {
 
 function parseBlock(block: string): Block {
   const heading = /^(#{1,3}) (.*)$/.exec(block);
-  if (heading) return { kind: "heading", level: heading[1]!.length as 1 | 2 | 3, content: parseInline(heading[2]!) };
+  if (heading) return { kind: "heading", level: headingLevel(heading[1]!), content: parseInline(heading[2]!) };
   const marker = /^(- |\d+\. )/.exec(block)?.[1];
   if (marker) {
     const ordered = marker !== "- ";
@@ -31,6 +31,12 @@ function parseInline(text: string): Inline[] {
     if (part.startsWith("`") && part.endsWith("`")) return { kind: "code", text: part.slice(1, -1) };
     return { kind: "text", text: part };
   });
+}
+
+// "#" is 1, "##" is 2 and "###" is 3: the pattern of a heading allows no more.
+function headingLevel(marks: string) {
+  if (marks.length === 1) return 1;
+  return marks.length === 2 ? 2 : 3;
 }
 
 function joinLines(text: string) {

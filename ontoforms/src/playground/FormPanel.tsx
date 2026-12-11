@@ -10,6 +10,7 @@ import {
   fieldOfControl,
   keepAnswers,
   shownErrors,
+  isAnswers,
   type Answers,
   type JsonFormsSchemas,
 } from "../jsonforms/to-jsonforms";
@@ -54,7 +55,7 @@ export function FormPanel({ form, rendered, error, focused, onShowField }: Props
   }
 
   function fieldAt(event: MouseEvent) {
-    const control = (event.target as Element).closest(".control");
+    const control = isElement(event.target) ? event.target.closest(".control") : null;
     return finding && control ? fieldOfControl(control.id, keys) : undefined;
   }
 
@@ -117,7 +118,7 @@ export function FormPanel({ form, rendered, error, focused, onShowField }: Props
               config={{ showUnfocusedDescription: true }}
               validationMode="NoValidation"
               additionalErrors={errors}
-              onChange={(event) => change(event.data)}
+              onChange={(event) => change(isAnswers(event.data) ? event.data : {})}
             />
           </div>
           <label className="check-missing">
@@ -132,4 +133,9 @@ export function FormPanel({ form, rendered, error, focused, onShowField }: Props
       )}
     </section>
   );
+}
+
+// The target of a mouse event is an element, or the document when the pointer is outside every element.
+function isElement(target: EventTarget): target is Element {
+  return "closest" in target;
 }

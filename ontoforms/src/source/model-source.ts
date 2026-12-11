@@ -27,7 +27,7 @@ export function joinModel(parts: ModelParts, fields: string) {
 export function inFieldsLines(message: string, parts: ModelParts) {
   const first = parts.before.split("\n").length; // the first line of the fields, counting from 1
   const count = parts.fields.split("\n").length;
-  return message.replace(/\bline (\d+)/g, (text, line: string) => {
+  return message.replaceAll(/\bline (\d+)/g, (text, line: string) => {
     const inFields = Number(line) - first + 1;
     if (parts.before === "") return text;
     return inFields >= 1 && inFields <= count ? `line ${inFields} of Fields` : `line ${line} of Model`;
@@ -121,5 +121,5 @@ function isEscaped(turtle: string, index: number) {
 }
 
 function escape(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }

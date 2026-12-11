@@ -47,8 +47,14 @@ export function englishText(literals: Term[]) {
 }
 
 function select(store: Store, query: string) {
-  const rows = store.query(PREFIXES + query) as Map<string, Term>[];
+  const rows = store.query(PREFIXES + query);
+  if (!isSolutions(rows)) throw new Error(`Not a SELECT query: ${query}`);
   return rows.map((row): Record<string, Term> => Object.fromEntries(row));
+}
+
+// A SELECT query gives solutions, each a map from variable to term. The other forms give quads, a boolean or text.
+function isSolutions(result: ReturnType<Store["query"]>): result is Map<string, Term>[] {
+  return Array.isArray(result) && result.every((row) => !("termType" in row));
 }
 
 // An RDF list ( a b c ) is a chain of rdf:first and rdf:rest nodes that ends with rdf:nil. SPARQL cannot read it

@@ -121,7 +121,7 @@ const revealedMark = StateField.define<DecorationSet>({
   update(marks, transaction) {
     const effect = transaction.effects.find((e) => e.is(markRevealed));
     if (!effect) return marks.map(transaction.changes);
-    const { from, to } = effect.value as Range;
+    const { from, to } = effect.value;
     return Decoration.set(to > from ? [revealed.range(from, to)] : []);
   },
   provide: (field) => EditorView.decorations.from(field),
@@ -135,7 +135,7 @@ const excerptLines = StateField.define<DecorationSet>({
   update(lines, transaction) {
     const effect = transaction.effects.find((e) => e.is(markExcerpt));
     if (!effect) return lines.map(transaction.changes);
-    const range = effect.value as Range | undefined;
+    const range = effect.value;
     const builder = new RangeSetBuilder<Decoration>();
     if (range && range.to > range.from) {
       const { doc } = transaction.state;

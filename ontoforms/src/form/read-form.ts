@@ -67,14 +67,14 @@ function readField(graph: Graph, node: Term): ReadField {
   return { placed: { field, position }, problems };
 }
 
-function fieldType(graph: Graph, node: Term, label: string): { type: FieldType; problems: string[] } {
+function fieldType(graph: Graph, node: Term, label: string) {
   const [choices] = graph.objects(node, `${SH}in`);
   if (choices) {
     const members = graph.list(choices).map((choice): Choice => ({
       key: localName(choice),
       label: text(graph, choice, `${RDFS}label`) ?? localName(choice),
     }));
-    return { type: { kind: "choice", choices: members }, problems: [] };
+    return { type: { kind: "choice", choices: members } satisfies FieldType, problems: [] };
   }
   const datatype = graph.objects(node, `${SH}datatype`)[0]?.value ?? `${XSD}string`;
   const range = {
@@ -98,7 +98,7 @@ function fieldType(graph: Graph, node: Term, label: string): { type: FieldType; 
   if (type) return { type, problems: [] };
   const name = datatype.startsWith(XSD) ? `xsd:${localName(datatype)}` : `<${datatype}>`;
   return {
-    type: { kind: "text" },
+    type: { kind: "text" } satisfies FieldType,
     problems: [`${label}: the form does not know the datatype ${name}, and shows a text field.`],
   };
 }
@@ -142,7 +142,9 @@ function number(graph: Graph, subject: Term, predicate: string) {
 
 // Adds a property only when it has a value: the form has no properties set to undefined.
 function optional<K extends string, V>(key: K, value: V | undefined) {
-  return (value === undefined ? {} : { [key]: value }) as { [P in K]?: V };
+  const property: Partial<Record<K, V>> = {};
+  if (value !== undefined) property[key] = value;
+  return property;
 }
 
 // Numbers in labels sort as numbers: "Art. 5" before "Art. 10".

@@ -5,7 +5,7 @@ import type { Field, FieldType, Form } from "../form/form";
 export type Answers = Record<string, unknown>;
 export type Schema = { type: "object"; properties: Record<string, PropertySchema>; required?: string[] };
 export type UiSchema = { type: string; scope?: string; label?: string; elements?: UiSchema[] };
-type PropertySchema = Record<string, unknown> & { type: string };
+type PropertySchema = { type: string; oneOf?: { const: string; title: string }[]; [keyword: string]: unknown };
 
 export type JsonFormsSchemas = { schema: Schema; uischema: UiSchema };
 
@@ -43,6 +43,11 @@ export function shownErrors<E extends { keyword: string; instancePath: string }>
   return errors.filter((error) =>
     error.keyword === "required" ? checkMissing : error.instancePath.slice(1) in answers,
   );
+}
+
+// JSON Forms hands the answers back untyped: they are an object of answers by key, or nothing yet.
+export function isAnswers(data: unknown): data is Answers {
+  return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 
 // When the model changes, the answers that no longer fit their field go: a text in a field that became a
@@ -96,7 +101,7 @@ function control(field: Field): UiSchema {
 }
 
 function fits(value: unknown, property: PropertySchema) {
-  const oneOf = property.oneOf as { const: string }[] | undefined;
+  const { oneOf } = property;
   if (oneOf) return oneOf.some((choice) => choice.const === value);
   if (property.type === "integer") return Number.isInteger(value);
   if (property.type === "number") return typeof value === "number";
@@ -104,5 +109,5 @@ function fits(value: unknown, property: PropertySchema) {
 }
 
 function escape(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }

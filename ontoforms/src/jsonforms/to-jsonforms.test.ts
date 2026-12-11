@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import type { Field, Form } from "../form/form";
-import { fieldOfControl, keepAnswers, shownErrors, toJsonForms } from "./to-jsonforms";
+import { fieldOfControl, isAnswers, keepAnswers, shownErrors, toJsonForms } from "./to-jsonforms";
 
 describe("toJsonForms()", () => {
   test("makes one schema property for each field, of its type, with its label and limits", () => {
@@ -55,6 +55,19 @@ describe("toJsonForms()", () => {
         { type: "Group", label: "You", elements: [{ type: "Control", scope: "#/properties/b" }] },
       ],
     });
+  });
+});
+
+describe("isAnswers()", () => {
+  test("accepts an object of answers, and nothing else", () => {
+    expect([{ name: "Ada", children: 2 }, {}, undefined, null, [], "Ada"].map(isAnswers)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });
 

@@ -2,6 +2,8 @@
 // link to it, unless the form has no such field (the learner changed its sh:path).
 import type { Block, Document, Inline } from "../document/document";
 
+const headings = { 1: "h2", 2: "h3", 3: "h4" } as const; // h1 is the app's
+
 type Links = { fields: string[]; onShowField: (key: string) => void };
 type Props = Links & { document: Document };
 
@@ -12,7 +14,7 @@ export function DocumentView({ document, ...links }: Props) {
 function blockElement(block: Block, key: number, links: Links) {
   switch (block.kind) {
     case "heading": {
-      const Heading = `h${block.level + 1}` as "h2" | "h3" | "h4"; // h1 is the app's
+      const Heading = headings[block.level];
       return <Heading key={key}>{inlines(block.content, links)}</Heading>;
     }
     case "paragraph":

@@ -7,7 +7,9 @@ export type Schema = { type: "object"; properties: Record<string, PropertySchema
 export type UiSchema = { type: string; scope?: string; label?: string; elements?: UiSchema[] };
 type PropertySchema = Record<string, unknown> & { type: string };
 
-export function toJsonForms(form: Form) {
+export type JsonFormsSchemas = { schema: Schema; uischema: UiSchema };
+
+export function toJsonForms(form: Form): JsonFormsSchemas {
   const required = form.fields.filter((f) => f.required).map((f) => f.key);
   const schema: Schema = {
     type: "object",

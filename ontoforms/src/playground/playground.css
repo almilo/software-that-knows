@@ -161,7 +161,7 @@ pre {
   color: var(--muted);
 }
 
-.turtle-editor {
+.code-editor {
   flex: 1;
   min-height: 0;
   margin: 0 16px 16px;
@@ -169,11 +169,11 @@ pre {
   background: var(--surface);
 }
 
-.turtle-editor .cm-editor {
+.code-editor .cm-editor {
   height: 100%;
 }
 
-.turtle-editor .cm-scroller {
+.code-editor .cm-scroller {
   font:
     13px/1.5 ui-monospace,
     SFMono-Regular,
@@ -230,7 +230,7 @@ pre {
   color: var(--text);
 }
 
-.claude-fields .turtle-editor {
+.claude-fields .code-editor {
   height: 420px;
   flex: none;
 }
@@ -405,7 +405,42 @@ pre {
   color: var(--text);
 }
 
+.schemas {
+  padding: 16px 16px 32px;
+  border-top: 1px solid var(--line);
+}
+
+.schemas h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.schemas .hint {
+  margin: 0 0 12px;
+}
+
+.schema-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.schema-panels h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.schema-panels .code-editor {
+  height: 70vh;
+  flex: none;
+  margin: 0;
+}
+
 @media (max-width: 800px) {
+  .schema-panels {
+    grid-template-columns: 1fr;
+  }
+
   .playground {
     height: auto;
   }
@@ -423,7 +458,7 @@ pre {
     border-bottom: 1px solid var(--line);
   }
 
-  .turtle-editor {
+  .code-editor {
     height: 60vh;
   }
 }

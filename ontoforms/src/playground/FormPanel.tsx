@@ -6,10 +6,17 @@ import { JsonForms } from "@jsonforms/react";
 import { vanillaCells, vanillaRenderers } from "@jsonforms/vanilla-renderers";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { Form } from "../form/form";
-import { fieldOfControl, keepAnswers, shownErrors, toJsonForms, type Answers } from "../jsonforms/to-jsonforms";
+import {
+  fieldOfControl,
+  keepAnswers,
+  shownErrors,
+  type Answers,
+  type JsonFormsSchemas,
+} from "../jsonforms/to-jsonforms";
 
 type Props = {
   form: Form | undefined;
+  rendered: JsonFormsSchemas | undefined; // the form for JSON Forms
   error: string | undefined;
   focused: string | undefined; // the key of the field in focus
   onShowField: (key: string) => void;
@@ -17,13 +24,12 @@ type Props = {
 
 const ajv = createAjv();
 
-export function FormPanel({ form, error, focused, onShowField }: Props) {
+export function FormPanel({ form, rendered, error, focused, onShowField }: Props) {
   const [answers, setAnswers] = useState<Answers>({});
   const [checkMissing, setCheckMissing] = useState(false);
   const [finding, setFinding] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const keys = useMemo(() => form?.fields.map((f) => f.key) ?? [], [form]);
-  const rendered = useMemo(() => form && toJsonForms(form), [form]);
   const validate = useMemo(() => rendered && ajv.compile(rendered.schema), [rendered]);
   const data = useMemo(() => rendered && keepAnswers(answers, rendered.schema), [answers, rendered]);
   const errors = useMemo(() => {

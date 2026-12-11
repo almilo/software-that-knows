@@ -6,7 +6,7 @@ import type { Lab } from "../labs/labs";
 import { toSpec } from "../prose/to-spec";
 import { splitModel, type Range } from "../source/model-source";
 import { DocumentView } from "./DocumentView";
-import { TurtleEditor } from "./TurtleEditor";
+import { CodeEditor } from "./CodeEditor";
 import type { Focus, Tab } from "./use-playground";
 
 type Props = {
@@ -48,7 +48,7 @@ export function ModelPanel(props: Props) {
             Fields has no property shape with the sh:path {lost}. Did its sh:path change?
           </p>
         )}
-        <TurtleEditor
+        <CodeEditor
           key={lab.id}
           label="Fields"
           value={fields}
@@ -61,7 +61,7 @@ export function ModelPanel(props: Props) {
     model: (
       <>
         <p className="hint">The whole model. The marked lines are the fields, which you edit in Fields.</p>
-        <TurtleEditor label="Model" value={model} excerpt={excerpt} />
+        <CodeEditor label="Model" value={model} excerpt={excerpt} />
       </>
     ),
     toSpec: (
@@ -118,7 +118,7 @@ function ClaudeFields({ lab }: { lab: Lab }) {
       {shown && (
         <>
           <p className="hint">The fields that Claude wrote from the amended ordinance.</p>
-          <TurtleEditor label="Claude's fields" value={fields} />
+          <CodeEditor label="Claude's fields" value={fields} />
         </>
       )}
     </div>

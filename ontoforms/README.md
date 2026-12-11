@@ -22,6 +22,10 @@ The header chooses the lab (the address keeps it: `#types`). On the left, the la
 On the right, the form, rendered by JSON Forms, and the answers as data. Every edit of Fields changes it; while the
 Turtle is invalid, the form stays as it was and the error names the line in Fields.
 
+Below the playground, for whoever scrolls down, are the two files that JSON Forms renders the form from:
+`schema.json` (JSON Schema: the answers, their types, limits and choices) and `uischema.json` (the layout: the
+controls in order, in groups). The model makes them, and they change with every edit.
+
 The parts of Spec, To spec and Lab that are about a field link to it: a click opens Fields at its property shape and
 marks the field in the form. With Find in model on, a click on a field of the form does the same.
 

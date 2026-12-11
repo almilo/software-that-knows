@@ -1,9 +1,10 @@
 // The state of the playground: the lab (in the address, #types), the learner's edits of the fields of each lab,
-// the open tab, the form that the model makes, and the field in focus: the one that the learner last asked to
+// the open tab, the form that the model makes and its JSON Forms schemas, and the field in focus: the one that the learner last asked to
 // see, from a text or from the form.
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Form, FormReading } from "../form/form";
 import { readForm } from "../form/read-form";
+import { toJsonForms } from "../jsonforms/to-jsonforms";
 import { labs } from "../labs/labs";
 import { inFieldsLines, joinModel, locateField, splitModel, type Range } from "../source/model-source";
 
@@ -26,6 +27,7 @@ export function usePlayground() {
     [parts, fields],
   ); // where the fields are in the model
   const form = useLastForm(reading);
+  const jsonForms = useMemo(() => form && toJsonForms(form), [form]);
 
   function editFields(text: string) {
     setEdits((all) => ({ ...all, [lab.id]: text }));
@@ -55,6 +57,7 @@ export function usePlayground() {
     excerpt,
     error: reading.status === "unreadable" ? inFieldsLines(reading.message, parts) : undefined,
     form,
+    jsonForms,
     focus: focus?.lab === lab.id ? focus : undefined,
     showField,
   };

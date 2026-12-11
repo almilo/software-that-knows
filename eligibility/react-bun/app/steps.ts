@@ -1,6 +1,7 @@
 // The steps of the wizard: one for each category of the generated UI schema (one sh:PropertyGroup
 // of the model), in their order, then the review. A step is complete when each question that it
 // asks has an answer, and no answer has an error.
+import { RuleEffect, type Layout } from "@jsonforms/core";
 import type { Answers, Evaluation } from "../core/engine";
 import { fieldOf, type Validator } from "../core/validate";
 
@@ -9,11 +10,14 @@ export type UiSchema = { elements: { i18n: string; elements: Control[] }[] };
 export type Step = { id: string; fields: string[]; controls: Control[] };
 
 export function createSteps(uischema: UiSchema) {
-  return uischema.elements.map((category) => ({
-    id: category.i18n,
-    fields: category.elements.map(fieldOfControl),
-    controls: category.elements,
-  }) satisfies Step);
+  return uischema.elements.map(
+    (category) =>
+      ({
+        id: category.i18n,
+        fields: category.elements.map(fieldOfControl),
+        controls: category.elements,
+      }) satisfies Step,
+  );
 }
 
 // The questions of the step that the model asks for these answers.
@@ -26,8 +30,10 @@ export function asked(step: Step, e: Evaluation) {
 export function layout(step: Step, e: Evaluation) {
   return {
     type: "VerticalLayout",
-    elements: step.controls.map((c) => (e.shown.includes(fieldOfControl(c)) ? c : { ...c, rule: { effect: "HIDE", condition: always } })),
-  };
+    elements: step.controls.map((c) =>
+      e.shown.includes(fieldOfControl(c)) ? c : { ...c, rule: { effect: RuleEffect.HIDE, condition: always } },
+    ),
+  } satisfies Layout;
 }
 
 // The questions of the step that still need an answer, or whose answer has an error.

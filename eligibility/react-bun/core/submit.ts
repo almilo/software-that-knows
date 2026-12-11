@@ -23,7 +23,11 @@ export function createSubmit(evaluate: Evaluate, { validate }: Validator) {
     if (!validate(answers)) return refuse("invalid", [...new Set((validate.errors ?? []).map(fieldOf))]);
     const e = evaluate(answers, today(now));
     if (e.missing.length > 0) return refuse("incomplete", e.missing);
-    if (!e.allowed) return refuse("refused", e.findings.filter((f) => f.blocks).map((f) => f.id));
+    if (!e.allowed)
+      return refuse(
+        "refused",
+        e.findings.filter((f) => f.blocks).map((f) => f.id),
+      );
     const { values, findings, nextSteps } = e;
     return accept({ reference: reference(now), received: today(now), values, findings, nextSteps });
   };

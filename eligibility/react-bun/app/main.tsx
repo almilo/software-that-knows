@@ -8,12 +8,12 @@ import { Wizard } from "./Wizard";
 function App({ domain }: { domain: Domain }) {
   const { languages, messages, region, numbers, schema } = domain;
   const [language, setLanguage] = useState(() => preferred(languages));
-  const i18n = useMemo(() => translator(language, messages, region, numbers), [language]);
+  const i18n = useMemo(() => translator(language, messages, region, numbers), [language, messages, region, numbers]);
   const { t } = i18n;
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = t(`${schema.i18n}.label`);
-  }, [language]);
+  }, [language, t, schema.i18n]);
   return (
     <DomainContext.Provider value={domain}>
       <I18n.Provider value={i18n}>

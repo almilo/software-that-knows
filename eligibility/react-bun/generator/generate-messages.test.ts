@@ -47,7 +47,9 @@ describe("generateMessages()", () => {
   });
 
   test("a shape without a title in any language is an error", () => {
-    expect(() => messages(model.replace(' rdfs:label "Thing"@en , "Ding"@de ;', ""))).toThrow("needs an rdfs:label with a language tag");
+    expect(() => messages(model.replace(' rdfs:label "Thing"@en , "Ding"@de ;', ""))).toThrow(
+      "needs an rdfs:label with a language tag",
+    );
   });
 });
 

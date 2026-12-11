@@ -16,7 +16,7 @@ export function Processes() {
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = t("processes.label");
-  }, [language]);
+  }, [language, t]);
   return (
     <main>
       <header>

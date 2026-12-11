@@ -35,7 +35,9 @@ const { evaluate } = createEngine([model]);
 
 describe("evaluate()", () => {
   test("rules run until no rule adds a triple, whatever their order", () => {
-    expect(evaluate({ a: 30 }).values).toEqual([{ id: "quadruple", value: 120, datatype: "integer", sources: ["Source"] }]);
+    expect(evaluate({ a: 30 }).values).toEqual([
+      { id: "quadruple", value: 120, datatype: "integer", sources: ["Source"] },
+    ]);
     expect(evaluate({ a: 30 }).findings.map((f) => f.id)).toEqual(["Big"]);
   });
 

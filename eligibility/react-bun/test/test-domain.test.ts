@@ -18,7 +18,11 @@ describe("the test domain library-card", async () => {
   const model = await Promise.all(paths.map((p) => Bun.file(`${copy}${p}`).text()));
 
   test("gets the same files as every domain: its form, texts, entry page and the files it loads", () => {
-    expect(Object.keys(files).filter((f) => f.startsWith("domains/library-card/")).sort()).toEqual([
+    expect(
+      Object.keys(files)
+        .filter((f) => f.startsWith("domains/library-card/"))
+        .sort(),
+    ).toEqual([
       "domains/library-card/domain.ts",
       "domains/library-card/generated/domain.json",
       "domains/library-card/generated/messages.json",
@@ -29,16 +33,29 @@ describe("the test domain library-card", async () => {
     ]);
     expect(JSON.parse(files["generated/index.json"]!).domains).toContain("library-card");
     const schema = JSON.parse(files["domains/library-card/generated/schema.json"]!);
-    expect(Object.keys(schema.properties)).toEqual(["birthDate", "resident", "parentConsent", "cardType", "books", "deposit"]);
-    expect(JSON.parse(files["domains/library-card/generated/messages.json"]!).de["ApplicationShape.label"]).toBe("Bibliotheksausweis");
+    expect(Object.keys(schema.properties)).toEqual([
+      "birthDate",
+      "resident",
+      "parentConsent",
+      "cardType",
+      "books",
+      "deposit",
+    ]);
+    expect(JSON.parse(files["domains/library-card/generated/messages.json"]!).de["ApplicationShape.label"]).toBe(
+      "Bibliotheksausweis",
+    );
   });
 
   test("runs in the engine: it asks, decides and derives", () => {
     const { evaluate } = createEngine(model);
-    expect(evaluate({ birthDate: "2015-01-01", resident: "yes", cardType: "student" }, "2026-10-17").missing).toEqual(["parentConsent"]);
+    expect(evaluate({ birthDate: "2015-01-01", resident: "yes", cardType: "student" }, "2026-10-17").missing).toEqual([
+      "parentConsent",
+    ]);
     const adult = evaluate({ birthDate: "1990-01-01", resident: "yes", cardType: "adult" }, "2026-10-17");
     expect(adult).toMatchObject({ allowed: true, nextSteps: [{ id: "BringId" }], values: [{ id: "fee", value: 30 }] });
-    expect(evaluate({ birthDate: "1990-01-01", resident: "no", cardType: "adult" }, "2026-10-17").findings.map((f) => f.id)).toEqual(["NotResident"]);
+    expect(
+      evaluate({ birthDate: "1990-01-01", resident: "no", cardType: "adult" }, "2026-10-17").findings.map((f) => f.id),
+    ).toEqual(["NotResident"]);
   });
 
   test("is not in the knowledge model itself", async () => {

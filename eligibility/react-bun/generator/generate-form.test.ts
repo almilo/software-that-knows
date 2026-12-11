@@ -40,6 +40,8 @@ describe("generateForm()", () => {
 
   test("a field without sh:in or a known sh:datatype is an error", () => {
     const untyped = model.replace("sh:datatype xsd:date ;", "");
-    expect(() => generateForm(readShape(loadModel([untyped])))).toThrow("The field day has no sh:in and no known sh:datatype");
+    expect(() => generateForm(readShape(loadModel([untyped])))).toThrow(
+      "The field day has no sh:in and no known sh:datatype",
+    );
   });
 });

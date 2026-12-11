@@ -12,10 +12,20 @@ import { PROV, Store, byNumber, list, local, objects, select, type Term } from "
 export function loadModel(files: string[]) {
   const store = new Store();
   [vocabulary, ...files].forEach((file) => store.load(file, { format: "text/turtle" }));
-  const missing = select(store, `SELECT ?by ?ontology WHERE { ?by a owl:Ontology ; owl:imports ?ontology FILTER NOT EXISTS { ?ontology a owl:Ontology } }`);
-  if (missing.length > 0) throw new Error(`Not loaded: ${missing.map((r) => `${r.ontology!.value}, imported by ${r.by!.value}`).join("; ")}`);
-  const roots = select(store, `SELECT ?ontology WHERE { ?ontology a owl:Ontology FILTER NOT EXISTS { ?any owl:imports ?ontology } }`);
-  if (roots.length !== 1) throw new Error(`One ontology must import all the others, directly or not. Not imported: ${roots.map((r) => r.ontology!.value).join(", ")}`);
+  const missing = select(
+    store,
+    `SELECT ?by ?ontology WHERE { ?by a owl:Ontology ; owl:imports ?ontology FILTER NOT EXISTS { ?ontology a owl:Ontology } }`,
+  );
+  if (missing.length > 0)
+    throw new Error(`Not loaded: ${missing.map((r) => `${r.ontology!.value}, imported by ${r.by!.value}`).join("; ")}`);
+  const roots = select(
+    store,
+    `SELECT ?ontology WHERE { ?ontology a owl:Ontology FILTER NOT EXISTS { ?any owl:imports ?ontology } }`,
+  );
+  if (roots.length !== 1)
+    throw new Error(
+      `One ontology must import all the others, directly or not. Not imported: ${roots.map((r) => r.ontology!.value).join(", ")}`,
+    );
   return store;
 }
 
@@ -49,8 +59,14 @@ export type Shape = {
 // class applies to the members of its subclasses: a module's shape for person:Applicant applies to
 // wef:Application, a subclass. Its fields and rules become part of the domain's form.
 export function readShape(store: Store) {
-  const shapes = select(store, `SELECT ?shape ?class ?region WHERE { ?shape a sh:NodeShape ; sh:targetClass ?class ; form:region ?region }`);
-  if (shapes.length !== 1) throw new Error(`The model must have one sh:NodeShape with a sh:targetClass and a form:region, not ${shapes.length}`);
+  const shapes = select(
+    store,
+    `SELECT ?shape ?class ?region WHERE { ?shape a sh:NodeShape ; sh:targetClass ?class ; form:region ?region }`,
+  );
+  if (shapes.length !== 1)
+    throw new Error(
+      `The model must have one sh:NodeShape with a sh:targetClass and a form:region, not ${shapes.length}`,
+    );
   const { shape, class: targetClass, region } = shapes[0]!;
   const applies = `<${targetClass!.value}> rdfs:subClassOf* ?class . ?shape sh:targetClass ?class .`;
   const declared = declaredPrefixes(store);
@@ -73,17 +89,20 @@ export function readShape(store: Store) {
        OPTIONAL { ?field sh:minCount ?minCount }
        OPTIONAL { ?field form:askedWhen ?asked . ?asked sh:ask ?ask }
      } ORDER BY ?groupOrder ?order`,
-  ).map((f) => ({
-    name: local(f.path!),
-    path: f.path!.value,
-    group: local(f.group!),
-    datatype: f.datatype?.value,
-    choices: f.in && list(store, f.in).map((c) => c.value),
-    minimum: number(f.min),
-    maximum: number(f.max),
-    required: (number(f.minCount) ?? 0) >= 1,
-    askedWhen: f.ask && withPrefixes(f.asked!, f.ask),
-  }) satisfies Field);
+  ).map(
+    (f) =>
+      ({
+        name: local(f.path!),
+        path: f.path!.value,
+        group: local(f.group!),
+        datatype: f.datatype?.value,
+        choices: f.in && list(store, f.in).map((c) => c.value),
+        minimum: number(f.min),
+        maximum: number(f.max),
+        required: (number(f.minCount) ?? 0) >= 1,
+        askedWhen: f.ask && withPrefixes(f.asked!, f.ask),
+      }) satisfies Field,
+  );
 
   const rules = select(
     store,
@@ -135,7 +154,10 @@ function declaredPrefixes(store: Store) {
   );
   return rows.reduce(
     (declared, { executable, prefix, namespace }) =>
-      declared.set(executable!.value, (declared.get(executable!.value) ?? "") + `PREFIX ${prefix!.value}: <${namespace!.value}>\n`),
+      declared.set(
+        executable!.value,
+        (declared.get(executable!.value) ?? "") + `PREFIX ${prefix!.value}: <${namespace!.value}>\n`,
+      ),
     new Map<string, string>(),
   );
 }

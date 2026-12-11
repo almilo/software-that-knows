@@ -8,9 +8,14 @@
 //    not asked does not count: it is removed, and the rules run again.
 // 4. What the rules derived is read back: values, findings, next steps.
 import { loadModel, readShape, sources, type Field } from "./model";
-import { FORM, RDF, XSD, byNumber, literal, local, namedNode, quad, select, toJson, type Quad } from "./rdf";
+import { FORM, RDF, XSD, byNumber, construct, literal, local, namedNode, quad, select, toJson, type Quad } from "./rdf";
 
 export type Answers = Record<string, unknown>;
+
+// What a form gives back: answers, or nothing yet.
+export function isAnswers(data: unknown): data is Answers {
+  return typeof data === "object" && data !== null && !Array.isArray(data);
+}
 
 export type Evaluation = {
   answers: Answers; // the answers to the fields that are asked; the others do not count
@@ -36,7 +41,9 @@ export function createEngine(domain: string[]) {
 
   function evaluate(input: Answers, date = today()) {
     const known = new Set(shape.fields.map((f) => f.name));
-    const answers = Object.fromEntries(Object.entries(input).filter(([k, v]) => known.has(k) && v !== undefined && v !== null && v !== ""));
+    const answers = Object.fromEntries(
+      Object.entries(input).filter(([k, v]) => known.has(k) && v !== undefined && v !== null && v !== ""),
+    );
     return evaluateAsked(answers, date);
   }
 
@@ -47,10 +54,15 @@ export function createEngine(domain: string[]) {
     const shown = shape.fields.filter(isAsked).map((f) => f.name);
     const hidden = Object.keys(answers).filter((name) => !shown.includes(name));
     if (hidden.length > 0) {
-      return evaluateAsked(Object.fromEntries(Object.entries(answers).filter(([name]) => !hidden.includes(name))), date);
+      return evaluateAsked(
+        Object.fromEntries(Object.entries(answers).filter(([name]) => !hidden.includes(name))),
+        date,
+      );
     }
     const findings = readFindings();
-    const missing = shape.fields.filter((f) => f.required && shown.includes(f.name) && !(f.name in answers)).map((f) => f.name);
+    const missing = shape.fields
+      .filter((f) => f.required && shown.includes(f.name) && !(f.name in answers))
+      .map((f) => f.name);
     return {
       answers,
       shown,
@@ -77,12 +89,16 @@ export function createEngine(domain: string[]) {
 
   // SHACL-AF: the rules in sh:order, again and again until no rule adds a new triple.
   function applyRules(): void {
-    const added = rules.reduce((any, rule) => addNew(store.query(rule, union) as Quad[]) || any, false);
+    const added = rules.reduce((any, rule) => addNew(construct(store, rule, union)) || any, false);
     if (added) applyRules();
   }
 
   function addNew(quads: Quad[]) {
-    const fresh = quads.map(inGraph).filter((q) => !store.has(q));
+    const fresh = quads
+      .values()
+      .map(inGraph)
+      .filter((q) => !store.has(q))
+      .toArray();
     fresh.forEach((q) => store.add(q));
     return fresh.length > 0;
   }
@@ -122,7 +138,9 @@ export function createEngine(domain: string[]) {
   }
 
   function readNextSteps() {
-    return read(`SELECT ?step WHERE { $this form:nextStep ?step . OPTIONAL { ?step sh:order ?order } } ORDER BY ?order`).map(({ step }) => ({
+    return read(
+      `SELECT ?step WHERE { $this form:nextStep ?step . OPTIONAL { ?step sh:order ?order } } ORDER BY ?order`,
+    ).map(({ step }) => ({
       id: local(step!),
       sources: sources(store, step!),
     }));

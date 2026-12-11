@@ -7,7 +7,10 @@ const root = import.meta.dir;
 await rm(`${root}/dist`, { recursive: true, force: true });
 
 const pages = await Array.fromAsync(new Bun.Glob("domains/*/index.html").scan({ cwd: root }));
-await Promise.all([buildPage("index.html", "dist"), ...pages.map((page) => buildPage(page, `dist/${page.split("/")[1]}`))]);
+await Promise.all([
+  buildPage("index.html", "dist"),
+  ...pages.map((page) => buildPage(page, `dist/${page.split("/")[1]}`)),
+]);
 
 async function buildPage(page: string, outdir: string) {
   const build = await Bun.build({

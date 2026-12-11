@@ -7,16 +7,16 @@ below are relative to it. The other stacks and the shared test cases are describ
 
 A browser-only proof of concept, built like [`imci-fever`](../../imci-fever/) and made generic: a
 step-by-step wizard for an application under a law or an ordinance. A knowledge model describes
-one process (a *domain*): its questions, its rules, what follows, and the articles that each part
+one process (a _domain_): its questions, its rules, what follows, and the articles that each part
 comes from. The app knows none of it: it reads the fields, the rules and the texts from the model,
 and runs the rules (SPARQL) in the browser. It is a demonstration of the approach, not an
 application for real use.
 
-| Domain | Process | Shared modules | Page |
-| --- | --- | --- | --- |
-| [`wef`](../knowledge/domains/wef/) | Pension money for a home (BVG Art. 30a–30g, WEFV) | `person`, `pension` | `/eligibility/wef/` |
-| [`vested-benefits`](../knowledge/domains/vested-benefits/) | The vested benefit in cash (FZG Art. 2–5, 25f) | `person`, `pension` | `/eligibility/vested-benefits/` |
-| [`parental-allowance`](../knowledge/domains/parental-allowance/) | Maternity and other parent's allowance (EOG Art. 16b–16l) | none | `/eligibility/parental-allowance/` |
+| Domain                                                           | Process                                                   | Shared modules      | Page                               |
+| ---------------------------------------------------------------- | --------------------------------------------------------- | ------------------- | ---------------------------------- |
+| [`wef`](../knowledge/domains/wef/)                               | Pension money for a home (BVG Art. 30a–30g, WEFV)         | `person`, `pension` | `/eligibility/wef/`                |
+| [`vested-benefits`](../knowledge/domains/vested-benefits/)       | The vested benefit in cash (FZG Art. 2–5, 25f)            | `person`, `pension` | `/eligibility/vested-benefits/`    |
+| [`parental-allowance`](../knowledge/domains/parental-allowance/) | Maternity and other parent's allowance (EOG Art. 16b–16l) | none                | `/eligibility/parental-allowance/` |
 
 > **Demonstration only. Not legal or financial advice.** See each domain for what was checked.
 
@@ -28,11 +28,11 @@ are. The generator only makes the files that JSON Forms needs.
 
 The knowledge has three layers. Each layer only uses the layers below it:
 
-| Layer | Folder | What it holds | Used by |
-| --- | --- | --- | --- |
-| The form vocabulary | `ontology/form.ttl` | The terms that the app understands, and the texts of the app itself | Every domain |
-| Shared modules | `modules/` | Knowledge that more than one process needs: fields, rules, findings, next steps, and the articles of each act | The domains that import them |
-| Domains | `domains/<name>/ontology/` | One process: what is new in it, and why it uses each shared part | Its own page |
+| Layer               | Folder                     | What it holds                                                                                                 | Used by                      |
+| ------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| The form vocabulary | `ontology/form.ttl`        | The terms that the app understands, and the texts of the app itself                                           | Every domain                 |
+| Shared modules      | `modules/`                 | Knowledge that more than one process needs: fields, rules, findings, next steps, and the articles of each act | The domains that import them |
+| Domains             | `domains/<name>/ontology/` | One process: what is new in it, and why it uses each shared part                                              | Its own page                 |
 
 ```mermaid
 flowchart TB
@@ -79,16 +79,16 @@ flowchart TB
   JSON2 --> DOM
 ```
 
-| Folder | Part | What it holds |
-| --- | --- | --- |
-| `../knowledge/ontology/` | Knowledge | `form.ttl`: the few terms that the app understands, and the texts of the app itself, for every domain |
-| `../knowledge/modules/` | Knowledge | The shared modules (see below) |
-| `../knowledge/domains/<name>/` | One domain | Its model (`ontology/`, the source of truth) and its `README.md` |
-| `domains/<name>/` | Its entry in this app | Generated: `generated/`, `domain.ts`, `main.tsx`, `index.html`; written by hand: `test/` |
-| `generator/` | Code generator | `bun run generate` writes, for each domain, the JSON Forms schema and UI schema from the SHACL shapes, the texts by language, and the region; and `generated/index.json`, the list of processes. Do not edit the output; a test fails if it is older than the model. `bun run reuse` prints what each domain takes from the modules |
-| `core/` | Model and rules | Runs in the browser and in Bun (the generator, the tests, or a server), without React. `rdf.ts` loads Oxigraph; `model.ts` loads a domain with its modules and reads the fields and the rules; `engine.ts` runs the rules; `validate.ts` checks the answers against the schema; `submit.ts` decides on a submitted application |
-| `app/` | App | React. `domain.ts` makes the engine, the steps and the checks of one domain. `Wizard.tsx`, `steps.ts` and `Form.tsx` are the wizard; `Outcome.tsx` the result; `i18n.tsx` the languages; `Apply.tsx` submits the application. `index.tsx` is the list of processes (`index.html`) |
-| `test/` | Tests | `domains.test.ts`: the same checks for every domain, the imports, and the reuse |
+| Folder                         | Part                  | What it holds                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../knowledge/ontology/`       | Knowledge             | `form.ttl`: the few terms that the app understands, and the texts of the app itself, for every domain                                                                                                                                                                                                                               |
+| `../knowledge/modules/`        | Knowledge             | The shared modules (see below)                                                                                                                                                                                                                                                                                                      |
+| `../knowledge/domains/<name>/` | One domain            | Its model (`ontology/`, the source of truth) and its `README.md`                                                                                                                                                                                                                                                                    |
+| `domains/<name>/`              | Its entry in this app | Generated: `generated/`, `domain.ts`, `main.tsx`, `index.html`; written by hand: `test/`                                                                                                                                                                                                                                            |
+| `generator/`                   | Code generator        | `bun run generate` writes, for each domain, the JSON Forms schema and UI schema from the SHACL shapes, the texts by language, and the region; and `generated/index.json`, the list of processes. Do not edit the output; a test fails if it is older than the model. `bun run reuse` prints what each domain takes from the modules |
+| `core/`                        | Model and rules       | Runs in the browser and in Bun (the generator, the tests, or a server), without React. `rdf.ts` loads Oxigraph; `model.ts` loads a domain with its modules and reads the fields and the rules; `engine.ts` runs the rules; `validate.ts` checks the answers against the schema; `submit.ts` decides on a submitted application      |
+| `app/`                         | App                   | React. `domain.ts` makes the engine, the steps and the checks of one domain. `Wizard.tsx`, `steps.ts` and `Form.tsx` are the wizard; `Outcome.tsx` the result; `i18n.tsx` the languages; `Apply.tsx` submits the application. `index.tsx` is the list of processes (`index.html`)                                                   |
+| `test/`                        | Tests                 | `domains.test.ts`: the same checks for every domain, the imports, and the reuse                                                                                                                                                                                                                                                     |
 
 Each test is next to the code it tests, on a small model of its own; the tests of a domain are in
 its `test/` folder. `test-setup.ts` loads Oxigraph before the tests.
@@ -110,11 +110,11 @@ A module is a Turtle file with its own `owl:Ontology`. A domain uses it in two s
    fzg:Application rdfs:subClassOf pension:PensionApplication .   # pension:PensionApplication ⊑ person:PersonalApplication
    ```
 
-| Module | Class | What it gives |
-| --- | --- | --- |
-| `person.ttl` | `person:PersonalApplication` | The step "You": date of birth, marriage or registered partnership, the spouse's written consent; the finding "written consent missing" and the next step "attach the consent", with their rules |
-| `pension.ttl` | `pension:PensionApplication`, a subclass of the one above | The reference age (years and months) in the step "You"; the step "Pension fund" with the vested benefit |
-| `law/<act>.ttl` | none | The articles of one act (BVG, WEFV, FZG, DBG, EOG), with their labels in four languages |
+| Module          | Class                                                     | What it gives                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `person.ttl`    | `person:PersonalApplication`                              | The step "You": date of birth, marriage or registered partnership, the spouse's written consent; the finding "written consent missing" and the next step "attach the consent", with their rules |
+| `pension.ttl`   | `pension:PensionApplication`, a subclass of the one above | The reference age (years and months) in the step "You"; the step "Pension fund" with the vested benefit                                                                                         |
+| `law/<act>.ttl` | none                                                      | The articles of one act (BVG, WEFV, FZG, DBG, EOG), with their labels in four languages                                                                                                         |
 
 **A module says what a concept is; a domain says why it uses it.** The modules have no
 `prov:wasDerivedFrom`. Each domain states the legal basis of the shared parts it uses, so the same
@@ -188,17 +188,17 @@ at the top of this README.
 `form.ttl` defines what a domain model can tell the app, in addition to SHACL, SHACL Advanced
 Features and PROV-O:
 
-| Term | Meaning |
-| --- | --- |
-| `form:today` | The date of the evaluation. The engine adds it to `$this`; the person does not enter it |
-| `form:region` | On the shape: the region whose way of writing dates and numbers the app uses, for example `CH` |
-| `form:summary` | On the shape: one sentence about the process, in each language, for its card in the list of processes |
-| `form:askedWhen` | On a field: a SPARQL ASK query. The field is asked only when it is true |
-| `form:finding`, `form:Finding`, `form:severity` | What the rules found: `form:Refusal` and `form:NotYet` block the application, `form:Notice` does not |
-| `form:nextStep`, `form:NextStep` | What follows when the application is allowed |
-| `form:Value` | A derived property of `$this` that the app shows, for example the maximum amount |
-| `form:yes`, `form:no` | The answers to yes/no questions |
-| `form:Text` | A text of the app itself (buttons, headings, messages), in each language |
+| Term                                            | Meaning                                                                                               |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `form:today`                                    | The date of the evaluation. The engine adds it to `$this`; the person does not enter it               |
+| `form:region`                                   | On the shape: the region whose way of writing dates and numbers the app uses, for example `CH`        |
+| `form:summary`                                  | On the shape: one sentence about the process, in each language, for its card in the list of processes |
+| `form:askedWhen`                                | On a field: a SPARQL ASK query. The field is asked only when it is true                               |
+| `form:finding`, `form:Finding`, `form:severity` | What the rules found: `form:Refusal` and `form:NotYet` block the application, `form:Notice` does not  |
+| `form:nextStep`, `form:NextStep`                | What follows when the application is allowed                                                          |
+| `form:Value`                                    | A derived property of `$this` that the app shows, for example the maximum amount                      |
+| `form:yes`, `form:no`                           | The answers to yes/no questions                                                                       |
+| `form:Text`                                     | A text of the app itself (buttons, headings, messages), in each language                              |
 
 ### The engine
 
@@ -242,7 +242,8 @@ bun install
 bun run dev        # generate, then serve each domain at http://127.0.0.1:3518/<name>/
 bun run test       # run the tests (they fail if a generated file is old)
 bun run build      # generate, then write one static site per domain to dist/<name>/
-bun run typecheck
+bun run lint       # check the format (Oxfmt), the types and the lint rules (Oxlint, oxlint.config.ts)
+bun run format     # format the code
 ```
 
 Each `dist/<name>/` contains only static files with relative paths, so any static host can serve it

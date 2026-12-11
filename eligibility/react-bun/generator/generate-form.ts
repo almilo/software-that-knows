@@ -17,7 +17,11 @@ const types: Record<string, Record<string, string>> = {
 function property(f: Field) {
   const type = f.choices ? { type: "string", enum: f.choices.map(local) } : types[f.datatype ?? ""];
   if (!type) throw new Error(`The field ${f.name} has no sh:in and no known sh:datatype`);
-  return { ...type, ...(f.minimum !== undefined && { minimum: f.minimum }), ...(f.maximum !== undefined && { maximum: f.maximum }) };
+  return {
+    ...type,
+    ...(f.minimum !== undefined && { minimum: f.minimum }),
+    ...(f.maximum !== undefined && { maximum: f.maximum }),
+  };
 }
 
 export function generateForm(shape: Shape) {

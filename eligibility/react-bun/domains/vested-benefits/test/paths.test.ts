@@ -16,7 +16,7 @@ const ok = {
   leaving: "yes",
   reason: "leavingSwitzerland",
   destination: "otherCountry",
-  vestedBenefit: 80000,
+  vestedBenefit: 80_000,
 };
 
 describe("evaluate(): the paths of the law", () => {
@@ -29,11 +29,24 @@ describe("evaluate(): the paths of the law", () => {
 
   test("the form starts with the fields of the shared modules, then the domain's own step", () => {
     expect(shape.groups).toEqual(["you", "cashPayment", "pensionFund"]);
-    expect(shape.fields.slice(0, 5).map((f) => f.name)).toEqual(["birthDate", "retirementAge", "retirementAgeMonths", "married", "spouseConsent"]);
+    expect(shape.fields.slice(0, 5).map((f) => f.name)).toEqual([
+      "birthDate",
+      "retirementAge",
+      "retirementAgeMonths",
+      "married",
+      "spouseConsent",
+    ]);
   });
 
   test("an incomplete application names the questions that need an answer", () => {
-    expect(evaluate({}).missing).toEqual(["birthDate", "retirementAge", "married", "heldBy", "reason", "vestedBenefit"]);
+    expect(evaluate({}).missing).toEqual([
+      "birthDate",
+      "retirementAge",
+      "married",
+      "heldBy",
+      "reason",
+      "vestedBenefit",
+    ]);
   });
 
   test("the vested benefit falls due only when the person leaves the fund (FZG Art. 2 para. 1 and 3)", () => {
@@ -47,7 +60,9 @@ describe("evaluate(): the paths of the law", () => {
   test("not at or after the reference age, in years and months (FZG Art. 2 para. 1, BVG Art. 13)", () => {
     expect(findings({ ...ok, birthDate: "1961-10-03" })).toEqual([]);
     expect(findings({ ...ok, birthDate: "1961-10-02" })).toEqual(["AtReferenceAge"]);
-    expect(findings({ ...ok, birthDate: "1962-04-02", retirementAge: 64, retirementAgeMonths: 6 })).toEqual(["AtReferenceAge"]);
+    expect(findings({ ...ok, birthDate: "1962-04-02", retirementAge: 64, retirementAgeMonths: 6 })).toEqual([
+      "AtReferenceAge",
+    ]);
     expect(findings({ ...ok, birthDate: "1962-04-03", retirementAge: 64, retirementAgeMonths: 6 })).toEqual([]);
   });
 
@@ -90,7 +105,9 @@ describe("evaluate(): the paths of the law", () => {
     const married = { ...ok, married: "yes" };
     expect(evaluate(married).missing).toEqual(["spouseConsent"]);
     const refused = evaluate({ ...married, spouseConsent: "no" });
-    expect(refused.findings).toEqual([{ id: "ConsentMissing", severity: "NotYet", blocks: true, sources: ["FZG-5-2", "FZG-5-3"] }]);
+    expect(refused.findings).toEqual([
+      { id: "ConsentMissing", severity: "NotYet", blocks: true, sources: ["FZG-5-2", "FZG-5-3"] },
+    ]);
     const agreed = evaluate({ ...married, spouseConsent: "yes" });
     expect(agreed.nextSteps.find((s) => s.id === "AttachConsent")?.sources).toEqual(["FZG-5-2"]);
   });

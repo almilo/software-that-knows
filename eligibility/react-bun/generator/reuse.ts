@@ -17,7 +17,10 @@ export async function reuse() {
   await ready;
   const all = await domains();
   // The law modules that each domain loads, to find the acts that more than one domain cites.
-  const lawUsers = Map.groupBy([...all].flatMap(([name, files]) => files.filter(isLaw).map((f) => ({ f, name }))), (x) => x.f);
+  const lawUsers = Map.groupBy(
+    [...all].flatMap(([name, files]) => files.filter(isLaw).map((f) => ({ f, name }))),
+    (x) => x.f,
+  );
   return Promise.all(
     [...all].map(async ([name, files]) => {
       const own = files.filter((f) => f.startsWith("domains/"));
@@ -38,21 +41,39 @@ export async function reuse() {
 
 async function total(files: string[]) {
   const each = await Promise.all(files.map(count));
-  return Object.fromEntries(Object.keys(counts).map((k) => [k, each.reduce((sum, c) => sum + c[k as keyof Count], 0)])) as Count;
+  return Object.fromEntries(
+    Object.keys(counts).map((k) => [k, each.reduce((sum, c) => sum + c[k as keyof Count], 0)]),
+  ) as Count;
 }
 
 async function count(file: string): Promise<Count> {
   const store = await load([file]);
-  return Object.fromEntries(Object.entries(counts).map(([k, q]) => [k, Number(select(store, q)[0]!.n!.value)])) as Count;
+  return Object.fromEntries(
+    Object.entries(counts).map(([k, q]) => [k, Number(select(store, q)[0]!.n!.value)]),
+  ) as Count;
 }
 
 // The articles that the domain cites, and how many of them are in an act that another domain
 // cites too.
 async function citedArticles(model: string[], laws: string[], users: Map<string, { name: string }[]>) {
   const store = await load([...model, ...laws]);
-  const rows = select(store, `SELECT DISTINCT ?article ?act WHERE { ?x prov:wasDerivedFrom ?article . ?article prov:wasDerivedFrom ?act }`);
+  const rows = select(
+    store,
+    `SELECT DISTINCT ?article ?act WHERE { ?x prov:wasDerivedFrom ?article . ?article prov:wasDerivedFrom ?act }`,
+  );
   const actFile = new Map(
-    await Promise.all(laws.map(async (f) => [select(await load([f]), `SELECT ?act WHERE { ?act a prov:Entity FILTER NOT EXISTS { ?act prov:wasDerivedFrom ?any } }`)[0]!.act!.value, f] as const)),
+    await Promise.all(
+      laws.map(
+        async (f) =>
+          [
+            select(
+              await load([f]),
+              `SELECT ?act WHERE { ?act a prov:Entity FILTER NOT EXISTS { ?act prov:wasDerivedFrom ?any } }`,
+            )[0]!.act!.value,
+            f,
+          ] as const,
+      ),
+    ),
   );
   const shared = rows.filter((r) => (users.get(actFile.get(r.act!.value) ?? "")?.length ?? 0) > 1);
   return { cited: rows.length, inSharedActs: shared.length };
@@ -64,13 +85,16 @@ async function load(files: string[]) {
   return store;
 }
 
+function of(shared: number, own: number) {
+  return `${shared} of ${shared + own}`;
+}
+
 function isLaw(file: string) {
   return file.startsWith("modules/law/");
 }
 
 if (import.meta.main) {
   const rows = await reuse();
-  const of = (shared: number, own: number) => `${shared} of ${shared + own}`;
   console.log("From the shared modules, of all in the domain:");
   console.table(
     Object.fromEntries(

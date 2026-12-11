@@ -26,7 +26,24 @@ export const PREFIXES = Object.entries({ rdf: RDF, rdfs: RDFS, xsd: XSD, owl: OW
 
 // The rows of a SELECT query, each as an object from variable name to term.
 export function select(store: Store, query: string, options?: Parameters<Store["query"]>[1]) {
-  return (store.query(PREFIXES + query, options) as Map<string, Term>[]).map((row): Record<string, Term> => Object.fromEntries(row));
+  const result = store.query(PREFIXES + query, options);
+  if (!isSolutions(result)) throw new Error("Not a SELECT query");
+  return result.map((row): Record<string, Term> => Object.fromEntries(row));
+}
+
+// The triples of a CONSTRUCT query.
+export function construct(store: Store, query: string, options?: Parameters<Store["query"]>[1]) {
+  const result = store.query(query, options);
+  if (!isQuads(result)) throw new Error("Not a CONSTRUCT query");
+  return result;
+}
+
+function isSolutions(result: ReturnType<Store["query"]>): result is Map<string, Term>[] {
+  return Array.isArray(result) && result.every((row) => !("termType" in row));
+}
+
+function isQuads(result: ReturnType<Store["query"]>): result is Quad[] {
+  return Array.isArray(result) && result.every((q) => "termType" in q);
 }
 
 // https://example.org/domain#birthDate → birthDate

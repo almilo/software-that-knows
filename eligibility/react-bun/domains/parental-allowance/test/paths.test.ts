@@ -22,7 +22,12 @@ describe("evaluate(): the paths of the law", () => {
   test("an employed mother: 80 % of her daily income for 98 days, until the 98th day (EOG Art. 16b, 16c, 16d, 16e)", () => {
     const e = evaluate(mother);
     expect(e).toMatchObject({ missing: [], findings: [], allowed: true });
-    expect(values(e)).toEqual({ dailyAllowance: 160, days: 98, totalAllowance: 15680, lastAllowanceDay: "2026-12-07" });
+    expect(values(e)).toEqual({
+      dailyAllowance: 160,
+      days: 98,
+      totalAllowance: 15_680,
+      lastAllowanceDay: "2026-12-07",
+    });
     expect(e.nextSteps.map((s) => s.id)).toEqual(["Claim", "EndsEarly"]);
   });
 
@@ -30,16 +35,16 @@ describe("evaluate(): the paths of the law", () => {
     // 5000 / 30 = 166.67 a day, 80 % of it 133.33. As xsd:decimal, Oxigraph gave no amount at all.
     const v = values(evaluate({ ...mother, monthlyIncome: 5000 }));
     expect(v.dailyAllowance).toBeCloseTo(133.33, 2);
-    expect(v.totalAllowance).toBeCloseTo(13066.67, 2);
+    expect(v.totalAllowance).toBeCloseTo(13_066.67, 2);
   });
 
   test("at most CHF 220 a day (EOG Art. 16f, 16l)", () => {
-    expect(values(evaluate({ ...mother, monthlyIncome: 12000 })).dailyAllowance).toBe(220);
+    expect(values(evaluate({ ...mother, monthlyIncome: 12_000 })).dailyAllowance).toBe(220);
     expect(values(evaluate({ ...mother, monthlyIncome: 8250 })).dailyAllowance).toBe(220);
   });
 
   test("a self-employed parent: the annual income divided by 360 (EOG Art. 16e)", () => {
-    const e = evaluate({ ...mother, status: "selfEmployed", monthlyIncome: undefined, annualIncome: 72000 });
+    const e = evaluate({ ...mother, status: "selfEmployed", monthlyIncome: undefined, annualIncome: 72_000 });
     expect(e.shown).not.toContain("monthlyIncome");
     expect(values(e).dailyAllowance).toBe(160);
   });
@@ -71,7 +76,9 @@ describe("evaluate(): the paths of the law", () => {
   });
 
   test("not before the birth (EOG Art. 16c para. 1)", () => {
-    expect(evaluate({ ...mother, childBirthDate: "2026-10-03" }).findings.map((f) => [f.id, f.severity])).toEqual([["NotBornYet", "NotYet"]]);
+    expect(evaluate({ ...mother, childBirthDate: "2026-10-03" }).findings.map((f) => [f.id, f.severity])).toEqual([
+      ["NotBornYet", "NotYet"],
+    ]);
   });
 
   test("other situations go to the compensation office, without an amount", () => {

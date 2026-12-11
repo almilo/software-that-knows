@@ -9,7 +9,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["bun"]
+    "types": ["bun"],
+    "noUncheckedIndexedAccess": true
   },
-  "include": ["app", "core", "domains", "generator", "build.ts", "dev.ts", "test-setup.ts"]
+  "include": ["app", "core", "domains", "generator", "test", "build.ts", "dev.ts", "test-setup.ts", "oxlint.config.ts"]
 }

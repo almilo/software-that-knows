@@ -22,7 +22,7 @@ export function Apply({ answers }: { answers: Answers }) {
   }
   return (
     <section className="apply">
-      <button className="primary" onClick={() => setReply(submit(answers))}>
+      <button type="button" className="primary" onClick={() => setReply(submit(answers))}>
         {t("submit.label")}
       </button>
       <p className="hint">{t("demo.label")}</p>

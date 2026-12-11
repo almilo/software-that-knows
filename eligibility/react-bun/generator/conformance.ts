@@ -17,15 +17,34 @@ const drawn = 400; // applications drawn for each domain; one is kept for each d
 const kept = 80; // at most
 const dates = ["2026-10-02", "2027-03-01"];
 const datePool = [
-  "1960-06-15", "1962-03-15", "1964-10-01", "1964-10-02", "1972-02-29", "1976-10-02", "1976-10-03", "1986-03-15",
-  "1990-01-31", "2010-05-01", "2019-01-01", "2021-10-02", "2024-08-29", "2026-01-31", "2026-08-31", "2026-10-02", "2027-01-01",
+  "1960-06-15",
+  "1962-03-15",
+  "1964-10-01",
+  "1964-10-02",
+  "1972-02-29",
+  "1976-10-02",
+  "1976-10-03",
+  "1986-03-15",
+  "1990-01-31",
+  "2010-05-01",
+  "2019-01-01",
+  "2021-10-02",
+  "2024-08-29",
+  "2026-01-31",
+  "2026-08-31",
+  "2026-10-02",
+  "2027-01-01",
 ];
-const amountPool = [0, 1000, 19999, 20000, 50000, 150000, 400000];
+const amountPool = [0, 1000, 19_999, 20_000, 50_000, 150_000, 400_000];
 
 if (import.meta.main) {
   const files = await conformanceFiles();
   await Promise.all(Object.entries(files).map(([path, text]) => Bun.write(`${directory}${path}`, text)));
-  console.log(`Wrote ${Object.keys(files).map((f) => `../conformance/${f}`).join(", ")}`);
+  console.log(
+    `Wrote ${Object.keys(files)
+      .map((f) => `../conformance/${f}`)
+      .join(", ")}`,
+  );
 }
 
 // The content of each file of cases, by its name in ../conformance/.
@@ -59,7 +78,11 @@ function record(name: string, files: { model: string[] }, examples: { date: stri
     date: dates[i % dates.length]!,
     answers: Object.fromEntries(shape.fields.flatMap((field) => draw(field, next))),
   }));
-  const candidates = [...examples, ...drafts].map(({ date, answers }) => ({ date, answers, expected: evaluate(answers, date) }));
+  const candidates = [...examples, ...drafts].map(({ date, answers }) => ({
+    date,
+    answers,
+    expected: evaluate(answers, date),
+  }));
   const outcomes = Map.groupBy(candidates, ({ expected: e }) =>
     JSON.stringify([e.allowed, e.shown, e.findings.map((f) => f.id), e.nextSteps.map((s) => s.id)]),
   );
@@ -86,7 +109,9 @@ function values(field: Field): unknown[] {
   if (field.choices) return field.choices.map((c) => c.replace(/^.*[#/]/, ""));
   const type = field.datatype?.replace(/^.*#/, "");
   if (type === "date") return datePool;
-  const within = (n: number) => (field.minimum === undefined || n >= field.minimum) && (field.maximum === undefined || n <= field.maximum);
+  function within(n: number) {
+    return (field.minimum === undefined || n >= field.minimum) && (field.maximum === undefined || n <= field.maximum);
+  }
   if (type === "integer") {
     const low = field.minimum ?? 0;
     const high = field.maximum ?? low + 10;
@@ -98,11 +123,16 @@ function values(field: Field): unknown[] {
 function random(seed: number) {
   const state = { seed };
   return () => {
-    state.seed = (state.seed + 0x6d2b79f5) | 0;
+    state.seed = (state.seed + 0x6d_2b_79_f5) | 0;
     const a = Math.imul(state.seed ^ (state.seed >>> 15), 1 | state.seed);
     const b = (a + Math.imul(a ^ (a >>> 7), 61 | a)) ^ a;
-    return ((b ^ (b >>> 14)) >>> 0) / 4294967296;
+    return ((b ^ (b >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 
-export type Case = { id: string; date: string; answers: Answers; expected: ReturnType<ReturnType<typeof createEngine>["evaluate"]> };
+export type Case = {
+  id: string;
+  date: string;
+  answers: Answers;
+  expected: ReturnType<ReturnType<typeof createEngine>["evaluate"]>;
+};

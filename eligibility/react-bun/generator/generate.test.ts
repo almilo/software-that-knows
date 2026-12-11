@@ -6,7 +6,9 @@ import { generateFiles, root } from "./generate";
 describe("generateFiles()", () => {
   test("gives the same files as Git has, for every domain", async () => {
     const generated = await generateFiles();
-    const onDisk = Object.fromEntries(await Promise.all(Object.keys(generated).map(async (path) => [path, await Bun.file(`${root}${path}`).text()])));
+    const onDisk = Object.fromEntries(
+      await Promise.all(Object.keys(generated).map(async (path) => [path, await Bun.file(`${root}${path}`).text()])),
+    );
     expect(onDisk).toEqual(generated);
   });
 });
@@ -20,7 +22,9 @@ describe("generateIndex()", () => {
       .map((path) => path.split("/")[1]);
     expect(index.domains).toEqual(names);
     Object.values(index.messages as Record<string, Record<string, string>>).forEach((texts) =>
-      names.forEach((name) => expect(texts).toMatchObject({ [`${name}.label`]: expect.any(String), [`${name}.summary`]: expect.any(String) })),
+      names.forEach((name) =>
+        expect(texts).toMatchObject({ [`${name}.label`]: expect.any(String), [`${name}.summary`]: expect.any(String) }),
+      ),
     );
   });
 });

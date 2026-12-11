@@ -5,7 +5,9 @@ import { describe, expect, test } from "bun:test";
 import { createEngine } from "../core/engine";
 import { conformanceFiles, directory, type Case } from "../generator/conformance";
 
-const names = (await Array.fromAsync(new Bun.Glob("*.json").scan({ cwd: directory }))).filter((f) => !f.endsWith(".examples.json")).sort();
+const names = (await Array.fromAsync(new Bun.Glob("*.json").scan({ cwd: directory })))
+  .filter((f) => !f.endsWith(".examples.json"))
+  .sort();
 
 describe.each(names)("the cases of %s", async (file) => {
   const { domain, cases } = (await Bun.file(`${directory}${file}`).json()) as { domain: string; cases: Case[] };
@@ -20,7 +22,9 @@ describe.each(names)("the cases of %s", async (file) => {
 describe("conformanceFiles()", () => {
   test("records the same cases as the files have: the draw and the examples have not changed", async () => {
     const files = await conformanceFiles();
-    const onDisk = Object.fromEntries(await Promise.all(Object.keys(files).map(async (f) => [f, await Bun.file(`${directory}${f}`).text()])));
+    const onDisk = Object.fromEntries(
+      await Promise.all(Object.keys(files).map(async (f) => [f, await Bun.file(`${directory}${f}`).text()])),
+    );
     expect(onDisk).toEqual(files);
   });
 });

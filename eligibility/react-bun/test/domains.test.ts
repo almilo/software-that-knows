@@ -38,24 +38,36 @@ describe.each([...all.keys()])("the domain %s", async (name) => {
          FILTER NOT EXISTS { ?x prov:wasDerivedFrom ?s } }`,
     );
     expect(unsourced.map((r) => r.x!.value)).toEqual([]);
-    const unlabelled = select(store, `SELECT ?source WHERE { ?node prov:wasDerivedFrom ?source FILTER NOT EXISTS { ?source rdfs:label ?label } }`);
+    const unlabelled = select(
+      store,
+      `SELECT ?source WHERE { ?node prov:wasDerivedFrom ?source FILTER NOT EXISTS { ?source rdfs:label ?label } }`,
+    );
     expect(unlabelled.map((r) => r.source!.value)).toEqual([]);
   });
 
   test("every finding has a severity", () => {
-    expect(select(store, `SELECT ?f WHERE { ?f a form:Finding FILTER NOT EXISTS { ?f form:severity ?s } }`)).toEqual([]);
+    expect(select(store, `SELECT ?f WHERE { ?f a form:Finding FILTER NOT EXISTS { ?f form:severity ?s } }`)).toEqual(
+      [],
+    );
   });
 });
 
 describe("loadModel()", () => {
   test("refuses a domain that misses a module it imports, or loads one that it does not import", async () => {
     const [wef, person, pension, bvg, wefv, eog] = await Promise.all(
-      ["domains/wef/ontology/wef.ttl", "modules/person.ttl", "modules/pension.ttl", "modules/law/bvg.ttl", "modules/law/wefv.ttl", "modules/law/eog.ttl"].map((f) =>
-        Bun.file(`${knowledge}${f}`).text(),
-      ),
+      [
+        "domains/wef/ontology/wef.ttl",
+        "modules/person.ttl",
+        "modules/pension.ttl",
+        "modules/law/bvg.ttl",
+        "modules/law/wefv.ttl",
+        "modules/law/eog.ttl",
+      ].map((f) => Bun.file(`${knowledge}${f}`).text()),
     );
     expect(() => loadModel([wef!, person!, bvg!, wefv!])).toThrow("Not loaded: https://example.org/pension#");
-    expect(() => loadModel([wef!, person!, pension!, bvg!, wefv!, eog!])).toThrow("Not imported: https://example.org/ch-law/eog");
+    expect(() => loadModel([wef!, person!, pension!, bvg!, wefv!, eog!])).toThrow(
+      "Not imported: https://example.org/ch-law/eog",
+    );
   });
 });
 

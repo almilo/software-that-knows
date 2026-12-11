@@ -23,7 +23,10 @@ describe("the wef model", () => {
   });
 
   test("every source that the model cites has a label, so the app can show it", () => {
-    const unlabelled = select(store, `SELECT ?source WHERE { ?node prov:wasDerivedFrom ?source FILTER NOT EXISTS { ?source rdfs:label ?label } }`);
+    const unlabelled = select(
+      store,
+      `SELECT ?source WHERE { ?node prov:wasDerivedFrom ?source FILTER NOT EXISTS { ?source rdfs:label ?label } }`,
+    );
     expect(unlabelled.map((r) => r.source!.value)).toEqual([]);
   });
 });

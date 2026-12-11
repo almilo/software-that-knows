@@ -29,15 +29,20 @@ if (import.meta.main) {
 // model to read; the tests give another one, with a test domain added.
 export async function generateFiles(from = knowledge) {
   await ready;
-  const generated = await Promise.all([...(await domains(from))].map(([name, paths]) => generateDomain(name, paths, from)));
+  const generated = await Promise.all(
+    [...(await domains(from))].map(([name, paths]) => generateDomain(name, paths, from)),
+  );
   return Object.fromEntries([...generated.flatMap((d) => d.files), generateIndex(generated)]);
 }
 
 // The list of processes: for each domain, its title and summary, and the texts of the list, in the
 // languages that every domain has. The keys are the names of the domain folders.
 function generateIndex(domains: { name: string; shape: string; messages: Record<string, Record<string, string>> }[]) {
-  const languages = domains.map((d) => Object.keys(d.messages)).reduce((common, l) => common.filter((c) => l.includes(c)));
-  if (languages.length === 0) throw new Error("The domains have no language in common: the list of processes needs one");
+  const languages = domains
+    .map((d) => Object.keys(d.messages))
+    .reduce((common, l) => common.filter((c) => l.includes(c)));
+  if (languages.length === 0)
+    throw new Error("The domains have no language in common: the list of processes needs one");
   const texts = ["language.label", "processes.label", "processesIntro.label", "open.label"];
   const messages = Object.fromEntries(
     languages.map((language) => {
@@ -45,15 +50,25 @@ function generateIndex(domains: { name: string; shape: string; messages: Record<
         [`${name}.label`, messages[language]![`${shape}.label`]!],
         [`${name}.summary`, summary(name, messages[language]![`${shape}.summary`])],
       ]);
-      return [language, Object.fromEntries([...texts.map((key) => [key, domains[0]!.messages[language]![key]!]), ...own])];
+      return [
+        language,
+        Object.fromEntries([...texts.map((key) => [key, domains[0]!.messages[language]![key]!]), ...own]),
+      ];
     }),
   );
-  const index = { $comment: "Generated from knowledge/domains/*/ontology/ by generator/generate.ts. Do not edit.", domains: domains.map((d) => d.name), messages };
+  const index = {
+    $comment: "Generated from knowledge/domains/*/ontology/ by generator/generate.ts. Do not edit.",
+    domains: domains.map((d) => d.name),
+    messages,
+  };
   return ["generated/index.json", JSON.stringify(index, null, 2) + "\n"] as const;
 }
 
 function summary(domain: string, text: string | undefined) {
-  if (text === undefined) throw new Error(`The shape of ${domain} needs a form:summary in each of its languages: the list of processes shows it`);
+  if (text === undefined)
+    throw new Error(
+      `The shape of ${domain} needs a form:summary in each of its languages: the list of processes shows it`,
+    );
   return text;
 }
 
@@ -64,7 +79,10 @@ export async function domains(from = knowledge) {
   const index = await moduleIndex(from);
   const own = Map.groupBy(paths, (path) => path.split("/")[1]!);
   const entries = await Promise.all(
-    [...own].map(async ([name, files]): Promise<[string, string[]]> => [name, [...files, ...(await imported(files, index, from))]]),
+    [...own].map(async ([name, files]): Promise<[string, string[]]> => [
+      name,
+      [...files, ...(await imported(files, index, from))],
+    ]),
   );
   return new Map(entries);
 }
@@ -72,12 +90,19 @@ export async function domains(from = knowledge) {
 // Each module by the IRI of its ontology.
 async function moduleIndex(from: string) {
   const paths = (await Array.fromAsync(new Bun.Glob("modules/**/*.ttl").scan({ cwd: from }))).sort();
-  const entries = await Promise.all(paths.map(async (path) => ontologies(await text(path, from)).map((iri) => [iri, path] as const)));
+  const entries = await Promise.all(
+    paths.map(async (path) => ontologies(await text(path, from)).map((iri) => [iri, path] as const)),
+  );
   return new Map(entries.flat());
 }
 
 // The modules that the files import, and the modules that those import, without repeats.
-async function imported(files: string[], index: Map<string, string>, from: string, seen = new Set<string>()): Promise<string[]> {
+async function imported(
+  files: string[],
+  index: Map<string, string>,
+  from: string,
+  seen = new Set<string>(),
+): Promise<string[]> {
   const next = (await Promise.all(files.map(async (f) => imports(await text(f, from)))))
     .flat()
     .flatMap((iri) => (index.has(iri) ? [index.get(iri)!] : []))
@@ -107,7 +132,11 @@ async function generateDomain(name: string, paths: string[], from: string) {
   const messages = generateMessages(store, shape);
   const outputs = { ...generateForm(shape), messages, domain: { region: shape.region, numbers: shape.numbers } };
   const files = Object.entries(outputs).map(
-    ([file, value]) => [`domains/${name}/generated/${file}.json`, JSON.stringify({ $comment: comment, ...value }, null, 2) + "\n"] as const,
+    ([file, value]) =>
+      [
+        `domains/${name}/generated/${file}.json`,
+        JSON.stringify({ $comment: comment, ...value }, null, 2) + "\n",
+      ] as const,
   );
   return { name, shape: shape.name, messages, files: [...files, ...entry(name, paths, messages, shape.name)] };
 }
@@ -141,7 +170,14 @@ function entry(name: string, paths: string[], messages: Record<string, Record<st
     `};`,
     ``,
   ].join("\n");
-  const main = [`// ${note}`, `import { start } from "../../app/main";`, `import { ${variable} } from "./domain";`, ``, `start(${variable});`, ``].join("\n");
+  const main = [
+    `// ${note}`,
+    `import { start } from "../../app/main";`,
+    `import { ${variable} } from "./domain";`,
+    ``,
+    `await start(${variable});`,
+    ``,
+  ].join("\n");
   const page = `<!doctype html>
 <!-- ${note} -->
 <html lang="${language}">
@@ -167,5 +203,5 @@ function entry(name: string, paths: string[], messages: Record<string, Record<st
 
 // vested-benefits → vestedBenefits
 function camel(name: string) {
-  return name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+  return name.replaceAll(/-(\w)/g, (_, c: string) => c.toUpperCase());
 }

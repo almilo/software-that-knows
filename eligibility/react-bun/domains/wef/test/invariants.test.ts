@@ -8,7 +8,17 @@ const { evaluate } = createEngine(wef.model);
 
 const today = "2026-10-02";
 const choices: Record<string, unknown[]> = {
-  birthDate: [undefined, "2010-05-01", "1990-01-31", "1976-10-02", "1976-10-03", "1972-02-29", "1964-10-02", "1964-10-01", "1960-06-15"],
+  birthDate: [
+    undefined,
+    "2010-05-01",
+    "1990-01-31",
+    "1976-10-02",
+    "1976-10-03",
+    "1972-02-29",
+    "1964-10-02",
+    "1964-10-01",
+    "1960-06-15",
+  ],
   retirementAge: [undefined, 60, 64, 65],
   retirementAgeMonths: [undefined, 0, 3, 9],
   married: [undefined, "no", "yes"],
@@ -17,19 +27,21 @@ const choices: Record<string, unknown[]> = {
   propertyType: [undefined, "apartment", "house", "otherProperty"],
   ownership: [undefined, "soleOwnership", "coOwnership", "jointOwnership", "buildingRight", "otherOwnership"],
   ownUse: [undefined, "yes", "no"],
-  vestedBenefit: [undefined, 0, 30000, 150000, 400000],
-  vestedBenefitAt50: [undefined, 0, 50000, 200000],
-  requestedAmount: [undefined, 5000, 19999, 20000, 80000, 150000, 300000],
+  vestedBenefit: [undefined, 0, 30_000, 150_000, 400_000],
+  vestedBenefitAt50: [undefined, 0, 50_000, 200_000],
+  requestedAmount: [undefined, 5000, 19_999, 20_000, 80_000, 150_000, 300_000],
   withdrawnBefore: [undefined, "no", "yes"],
   lastWithdrawal: [undefined, "2019-01-01", "2021-10-02", "2021-10-03", "2027-01-01"],
-  alreadyInvested: [undefined, 0, 40000, 500000],
+  alreadyInvested: [undefined, 0, 40_000, 500_000],
   otherHome: [undefined, "no", "yes"],
   fundUnderfunded: [undefined, "yes", "no"],
 };
 
 const next = random(30);
 const samples: { answers: Answers; e: Evaluation }[] = Array.from({ length: 1000 }, () => {
-  const picked = Object.entries(choices).map(([field, values]) => [field, values[Math.floor(next() * values.length)]] as const);
+  const picked = Object.entries(choices).map(
+    ([field, values]) => [field, values[Math.floor(next() * values.length)]] as const,
+  );
   const answers: Answers = Object.fromEntries(picked.filter(([, value]) => value !== undefined));
   return { answers, e: evaluate(answers, today) };
 });
@@ -44,7 +56,9 @@ describe("evaluate(): the law written again", () => {
   });
 
   test("the maximum withdrawal is the one the law gives, whenever it is known", () => {
-    samples.forEach(({ answers, e }) => expect(e.values.find((v) => v.id === "maximumAmount")?.value).toBe(law(answers).maximum));
+    samples.forEach(({ answers, e }) =>
+      expect(e.values.find((v) => v.id === "maximumAmount")?.value).toBe(law(answers).maximum),
+    );
   });
 
   test("allowed only when complete and when no finding but the notice applies", () => {
@@ -86,22 +100,30 @@ function law(a: Answers) {
   };
   const v = Object.fromEntries(Object.entries(a).filter(([f]) => asked[f] ?? true)) as Record<string, any>;
   const maximum =
-    v.birthDate === undefined || v.vestedBenefit === undefined ? undefined
-    : !over50 ? v.vestedBenefit
-    : v.vestedBenefitAt50 === undefined ? undefined
-    : v.withdrawnBefore === "no" ? Math.max(v.vestedBenefitAt50, v.vestedBenefit / 2)
-    : v.alreadyInvested === undefined ? undefined
-    : Math.max(v.vestedBenefitAt50, (v.vestedBenefit - v.alreadyInvested) / 2);
+    v.birthDate === undefined || v.vestedBenefit === undefined
+      ? undefined
+      : !over50
+        ? v.vestedBenefit
+        : v.vestedBenefitAt50 === undefined
+          ? undefined
+          : v.withdrawnBefore === "no"
+            ? Math.max(v.vestedBenefitAt50, v.vestedBenefit / 2)
+            : v.alreadyInvested === undefined
+              ? undefined
+              : Math.max(v.vestedBenefitAt50, (v.vestedBenefit - v.alreadyInvested) / 2);
   const findings = new Set<string>();
-  if (v.birthDate && v.retirementAge && today > addYears(v.birthDate, v.retirementAge - 3, v.retirementAgeMonths ?? 0)) findings.add("TooCloseToRetirement");
+  if (v.birthDate && v.retirementAge && today > addYears(v.birthDate, v.retirementAge - 3, v.retirementAgeMonths ?? 0))
+    findings.add("TooCloseToRetirement");
   if (v.ownUse === "no") findings.add("NotOwnUse");
-  if (property && (v.propertyType === "otherProperty" || v.ownership === "otherOwnership")) findings.add("HomeNotEligible");
+  if (property && (v.propertyType === "otherProperty" || v.ownership === "otherOwnership"))
+    findings.add("HomeNotEligible");
   if (v.lastWithdrawal && today < addYears(v.lastWithdrawal, 5)) findings.add("TooSoon");
-  if (property && v.requestedAmount < 20000) findings.add("BelowMinimum");
+  if (property && v.requestedAmount < 20_000) findings.add("BelowMinimum");
   if (maximum !== undefined && v.requestedAmount > maximum) findings.add("AboveMaximum");
   if (v.otherHome === "yes") findings.add("OtherHome");
   if (v.married === "yes" && v.spouseConsent === "no") findings.add("ConsentMissing");
-  if ((v.birthDate && today < addYears(v.birthDate, 18)) || (v.lastWithdrawal && v.lastWithdrawal > today)) findings.add("CheckDates");
+  if ((v.birthDate && today < addYears(v.birthDate, 18)) || (v.lastWithdrawal && v.lastWithdrawal > today))
+    findings.add("CheckDates");
   if (v.purpose === "repayMortgage" && v.fundUnderfunded === "yes") findings.add("MayBeLimited");
   return { asked: Object.keys(choices).filter((f) => asked[f] ?? true), maximum, findings };
 }
@@ -110,9 +132,9 @@ function law(a: Answers) {
 function random(seed: number) {
   const state = { seed };
   return () => {
-    state.seed = (state.seed + 0x6d2b79f5) | 0;
+    state.seed = (state.seed + 0x6d_2b_79_f5) | 0;
     const a = Math.imul(state.seed ^ (state.seed >>> 15), 1 | state.seed);
     const b = (a + Math.imul(a ^ (a >>> 7), 61 | a)) ^ a;
-    return ((b ^ (b >>> 14)) >>> 0) / 4294967296;
+    return ((b ^ (b >>> 14)) >>> 0) / 4_294_967_296;
   };
 }

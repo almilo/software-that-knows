@@ -1,5 +1,0 @@
-import { expect, test } from "vite-plus/test";
-
-test("the test runner runs", () => {
-  expect(1 + 1).toBe(2);
-});

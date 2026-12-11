@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import type { Field, Form } from "../form/form";
-import { keepAnswers, toJsonForms } from "./to-jsonforms";
+import { fieldOfControl, keepAnswers, shownErrors, toJsonForms } from "./to-jsonforms";
 
 describe("toJsonForms()", () => {
   test("makes one schema property for each field, of its type, with its label and limits", () => {
@@ -63,6 +63,31 @@ describe("keepAnswers()", () => {
     const { schema } = toJsonForms(form([field("insured", { kind: "boolean" }), field("name", { kind: "text" })]));
 
     expect(keepAnswers({ insured: "yes", name: "Ada", gone: 1 }, schema)).toEqual({ name: "Ada" });
+  });
+});
+
+describe("shownErrors()", () => {
+  const errors = [
+    { keyword: "minimum", instancePath: "/income" },
+    { keyword: "pattern", instancePath: "/iban" },
+    { keyword: "required", instancePath: "" },
+  ];
+
+  test("shows the errors of answered fields, and the missing answers only when asked", () => {
+    expect(shownErrors(errors, { income: -1 }, false)).toEqual([errors[0]]);
+    expect(shownErrors(errors, { income: -1 }, true)).toEqual([errors[0], errors[2]]);
+  });
+});
+
+describe("fieldOfControl()", () => {
+  test("finds the field of a control by its id, with or without a number", () => {
+    const keys = ["age", "ageGroup", "art2", "art21"];
+
+    expect(fieldOfControl("#/properties/age", keys)).toBe("age");
+    expect(fieldOfControl("#/properties/ageGroup3", keys)).toBe("ageGroup");
+    expect(fieldOfControl("#/properties/art21", keys)).toBe("art21");
+    expect(fieldOfControl("#/properties/art22", keys)).toBe("art2");
+    expect(fieldOfControl("#/properties/income", keys)).toBeUndefined();
   });
 });
 

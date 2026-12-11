@@ -24,13 +24,23 @@ export function toJsonForms(form: Form) {
   return { schema, uischema };
 }
 
-// The scope of the control of a field, and back: "#/properties/birthDate" ↔ "birthDate".
-export function scopeOf(key: string) {
-  return `#/properties/${key}`;
+// The field of a control that JSON Forms rendered. A control's element has an id made from its scope,
+// "#/properties/birthDate", with a number added when the same id is in use already ("#/properties/birthDate2").
+export function fieldOfControl(id: string, keys: string[]) {
+  const exact = keys.find((key) => id === scopeOf(key));
+  return exact ?? keys.find((key) => new RegExp(`^${escape(scopeOf(key))}\\d+$`).test(id));
 }
 
-export function keyOfScope(scope: string) {
-  return scope.startsWith("#/properties/") ? scope.slice("#/properties/".length) : undefined;
+// The errors of the answers that the form shows: those of the fields with an answer, as the learner types, and the
+// missing answers only once the learner asks to check them.
+export function shownErrors<E extends { keyword: string; instancePath: string }>(
+  errors: E[],
+  answers: Answers,
+  checkMissing: boolean,
+) {
+  return errors.filter((error) =>
+    error.keyword === "required" ? checkMissing : error.instancePath.slice(1) in answers,
+  );
 }
 
 // When the model changes, the answers that no longer fit their field go: a text in a field that became a
@@ -75,6 +85,10 @@ function typeSchema(type: FieldType): PropertySchema {
   }
 }
 
+function scopeOf(key: string) {
+  return `#/properties/${key}`;
+}
+
 function control(field: Field): UiSchema {
   return { type: "Control", scope: scopeOf(field.key) };
 }
@@ -85,4 +99,8 @@ function fits(value: unknown, property: PropertySchema) {
   if (property.type === "integer") return Number.isInteger(value);
   if (property.type === "number") return typeof value === "number";
   return typeof value === property.type;
+}
+
+function escape(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

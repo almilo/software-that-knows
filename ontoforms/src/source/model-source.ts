@@ -23,6 +23,17 @@ export function joinModel(parts: ModelParts, fields: string) {
   return `${parts.before}${fields}${parts.after}`;
 }
 
+// A message of the parser names a line of the whole model. Names the line of Fields instead, when it is one.
+export function inFieldsLines(message: string, parts: ModelParts) {
+  const first = parts.before.split("\n").length; // the first line of the fields, counting from 1
+  const count = parts.fields.split("\n").length;
+  return message.replace(/\bline (\d+)/g, (text, line: string) => {
+    const inFields = Number(line) - first + 1;
+    if (parts.before === "") return text;
+    return inFields >= 1 && inFields <= count ? `line ${inFields} of Fields` : `line ${line} of Model`;
+  });
+}
+
 // Where the property shape of a field is: the brackets around its sh:path, or, for a named shape, its statement.
 export function locateField(turtle: string, key: string): Range | undefined {
   const structure = scan(turtle);

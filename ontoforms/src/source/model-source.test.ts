@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { joinModel, locateField, splitModel } from "./model-source";
+import { inFieldsLines, joinModel, locateField, splitModel } from "./model-source";
 
 const model = `@prefix ex: <https://example.org/lab#> .
 
@@ -30,6 +30,17 @@ describe("splitModel()", () => {
 
   test("takes the whole model as the fields when it has no markers", () => {
     expect(splitModel("ex:a ex:b ex:c .")).toEqual({ before: "", fields: "ex:a ex:b ex:c .", after: "" });
+  });
+});
+
+describe("inFieldsLines()", () => {
+  test("names the line of Fields when the error is in the fields, and the line of Model otherwise", () => {
+    const parts = splitModel(model);
+
+    expect(inFieldsLines("Parser error at line 7 between columns 3 and 5", parts)).toBe(
+      "Parser error at line 2 of Fields between columns 3 and 5",
+    );
+    expect(inFieldsLines("Parser error at line 13", parts)).toBe("Parser error at line 13 of Model");
   });
 });
 

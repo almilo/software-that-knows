@@ -80,20 +80,22 @@ export function ModelPanel(props: Props) {
 
   return (
     <section className="panel model-panel" aria-label="Model">
-      <div role="tablist" className="tabs">
-        {tabs.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls={`panel-${id}`}
-            onClick={() => onTab(id)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="tabs-bar">
+        <div role="tablist" className="tabs">
+          {tabs.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`panel-${id}`}
+              onClick={() => onTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       {tabs.map(({ id }) => (
         <div key={id} role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} hidden={tab !== id}>

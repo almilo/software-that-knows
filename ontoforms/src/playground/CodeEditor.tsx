@@ -2,7 +2,8 @@
 // otherwise.
 // `excerpt` marks the lines of a part of the text. `reveal` marks a part, scrolls to it and puts the cursor there:
 // each new object reveals again, so the same field can be shown twice.
-import { StreamLanguage } from "@codemirror/language";
+import { HighlightStyle, StreamLanguage, syntaxHighlighting, type StreamParser } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { json } from "@codemirror/legacy-modes/mode/javascript";
 import { turtle } from "@codemirror/legacy-modes/mode/turtle";
 import { EditorSelection, EditorState, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
@@ -11,7 +12,29 @@ import { basicSetup } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { Range } from "../source/model-source";
 
-const languages = { turtle, json };
+// The legacy Turtle mode calls a local name a comment when it starts in upper case, and a keyword otherwise: here they
+// are a class and a property.
+const turtleNames: StreamParser<unknown> = {
+  ...turtle,
+  token(stream, state) {
+    const start = stream.pos;
+    const style = turtle.token(stream, state);
+    if (style === "comment" && stream.string[start] !== "#") return "typeName";
+    if (style === "keyword") return "propertyName";
+    return style;
+  },
+};
+
+// The legacy JSON mode calls keys and values strings: here a string before a colon is a key.
+const jsonKeys: StreamParser<unknown> = {
+  ...json,
+  token(stream, state) {
+    const style = json.token(stream, state);
+    return style === "string" && /^\s*:/.test(stream.string.slice(stream.pos)) ? "propertyName" : style;
+  },
+};
+
+const languages = { turtle: turtleNames, json: jsonKeys };
 
 type Props = {
   label: string;
@@ -35,6 +58,7 @@ export function CodeEditor({ label, language = "turtle", value, onChange, excerp
         extensions: [
           basicSetup,
           StreamLanguage.define(languages[language]),
+          syntaxHighlighting(quiet),
           EditorState.readOnly.of(onChange === undefined),
           EditorView.contentAttributes.of({ "aria-label": label }),
           excerptLines,
@@ -70,6 +94,21 @@ export function CodeEditor({ label, language = "turtle", value, onChange, excerp
 
   return <div className="code-editor" ref={parent} />;
 }
+
+// A quiet palette on the neutral look of the playground: prefixes muted, properties blue, classes teal, values green
+// and amber.
+const quiet = HighlightStyle.define([
+  { tag: tags.comment, color: "#a1a1aa", fontStyle: "italic" },
+  { tag: [tags.string, tags.special(tags.string)], color: "#15803d" },
+  { tag: [tags.number, tags.bool, tags.null], color: "#b45309" },
+  { tag: [tags.keyword, tags.meta], color: "#7c3aed" },
+  { tag: tags.propertyName, color: "#1d4ed8" },
+  { tag: tags.typeName, color: "#0e7490", fontWeight: "500" },
+  { tag: tags.atom, color: "#9333ea" },
+  { tag: tags.special(tags.variableName), color: "#71717a" },
+  { tag: tags.variableName, color: "#18181b" },
+  { tag: [tags.operator, tags.punctuation, tags.bracket], color: "#71717a" },
+]);
 
 const markRevealed = StateEffect.define<Range>();
 const revealed = Decoration.mark({ class: "cm-revealed" });

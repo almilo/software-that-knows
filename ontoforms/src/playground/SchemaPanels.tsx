@@ -7,24 +7,31 @@ export function SchemaPanels({ schemas }: { schemas: JsonFormsSchemas | undefine
   if (!schemas) return null;
   return (
     <section className="schemas" aria-label="JSON Forms">
-      <h2>What JSON Forms gets</h2>
-      <p className="hint">
-        The form on the right is rendered by JSON Forms from these two files, which the model makes. They change with
-        every edit of Fields.
-      </p>
+      <div className="schemas-intro">
+        <p className="eyebrow">Under the hood</p>
+        <h2>What JSON Forms gets</h2>
+        <p className="hint">
+          The form above is rendered by JSON Forms from these two files, which the model makes. They change with every
+          edit of Fields.
+        </p>
+      </div>
       <div className="schema-panels">
         <div className="panel">
-          <h3>
-            <code>schema.json</code>: the answers
-          </h3>
-          <p className="hint">JSON Schema: a property for each field, with its type, its limits and its choices.</p>
+          <header>
+            <h3>
+              <code>schema.json</code> The answers
+            </h3>
+            <p className="hint">JSON Schema: a property for each field, with its type, its limits and its choices.</p>
+          </header>
           <CodeEditor label="JSON Schema" language="json" value={json(schemas.schema)} />
         </div>
         <div className="panel">
-          <h3>
-            <code>uischema.json</code>: the layout
-          </h3>
-          <p className="hint">UI schema: the controls in their order, in a group for each property group.</p>
+          <header>
+            <h3>
+              <code>uischema.json</code> The layout
+            </h3>
+            <p className="hint">UI schema: the controls in their order, in a group for each property group.</p>
+          </header>
           <CodeEditor label="UI schema" language="json" value={json(schemas.uischema)} />
         </div>
       </div>

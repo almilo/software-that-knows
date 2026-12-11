@@ -114,6 +114,10 @@ pre {
   border-right: 1px solid var(--line);
 }
 
+.model-panel .error {
+  margin: 0 16px 8px;
+}
+
 .model-panel [role="tabpanel"] {
   display: flex;
   flex: 1;
@@ -210,8 +214,29 @@ pre {
   background: #f0f0f0;
 }
 
-.field-text {
-  border-bottom: 1px dotted var(--muted);
+.field-link {
+  padding: 0;
+  border: none;
+  border-bottom: 1px dotted var(--accent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.field-link:hover,
+.field-link:focus-visible {
+  border-bottom-style: solid;
+  background: var(--focus);
+  color: var(--accent);
+}
+
+.field-missing {
+  border-bottom: 1px dashed var(--error);
+}
+
+.cm-revealed {
+  background: var(--focus);
 }
 
 .form-panel {
@@ -219,9 +244,51 @@ pre {
   background: var(--surface);
 }
 
-.form-panel h2 {
+.form-title {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.form-title h2 {
   margin: 0 0 4px;
   font-size: 20px;
+}
+
+.form-title button {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.form-title button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.finding {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--excerpt);
+  color: var(--accent);
+}
+
+.form[data-finding] .control {
+  cursor: crosshair;
+}
+
+.form[data-finding] .control * {
+  cursor: crosshair;
+}
+
+.form[data-finding] .control:hover {
+  outline: 2px dashed var(--accent);
 }
 
 .form-panel .hint {
@@ -265,6 +332,10 @@ pre {
   gap: 4px;
   padding: 8px;
   border-radius: 4px;
+}
+
+.form .control.is-focused {
+  background: var(--focus);
 }
 
 .form .control > label {

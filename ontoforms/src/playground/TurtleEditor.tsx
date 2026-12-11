@@ -1,16 +1,23 @@
 // A Turtle editor (CodeMirror). It edits `value` when it has `onChange`, and shows it read-only otherwise.
-// `excerpt` marks the lines of a part of the text.
+// `excerpt` marks the lines of a part of the text. `reveal` marks a part, scrolls to it and puts the cursor there:
+// each new object reveals again, so the same field can be shown twice.
 import { StreamLanguage } from "@codemirror/language";
 import { turtle } from "@codemirror/legacy-modes/mode/turtle";
-import { EditorState, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
+import { EditorSelection, EditorState, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, type DecorationSet } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { Range } from "../source/model-source";
 
-type Props = { label: string; value: string; onChange?: (value: string) => void; excerpt?: Range };
+type Props = {
+  label: string;
+  value: string;
+  onChange?: (value: string) => void;
+  excerpt?: Range;
+  reveal?: { range?: Range };
+};
 
-export function TurtleEditor({ label, value, onChange, excerpt }: Props) {
+export function TurtleEditor({ label, value, onChange, excerpt, reveal }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const changed = useEffectEvent((text: string) => onChange?.(text));
@@ -26,6 +33,7 @@ export function TurtleEditor({ label, value, onChange, excerpt }: Props) {
           EditorState.readOnly.of(onChange === undefined),
           EditorView.contentAttributes.of({ "aria-label": label }),
           excerptLines,
+          revealedMark,
           EditorView.updateListener.of((update) => {
             if (update.docChanged) changed(update.state.doc.toString());
           }),
@@ -44,8 +52,33 @@ export function TurtleEditor({ label, value, onChange, excerpt }: Props) {
     editor.dispatch({ effects: markExcerpt.of(excerpt) });
   }, [value, excerpt]);
 
+  useEffect(() => {
+    const range = reveal?.range;
+    if (!range) return;
+    const editor = view.current!;
+    editor.dispatch({
+      selection: EditorSelection.cursor(range.from),
+      effects: [markRevealed.of(range), EditorView.scrollIntoView(range.from, { y: "center" })],
+    });
+    editor.focus();
+  }, [reveal]);
+
   return <div className="turtle-editor" ref={parent} />;
 }
+
+const markRevealed = StateEffect.define<Range>();
+const revealed = Decoration.mark({ class: "cm-revealed" });
+
+const revealedMark = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, transaction) {
+    const effect = transaction.effects.find((e) => e.is(markRevealed));
+    if (!effect) return marks.map(transaction.changes);
+    const { from, to } = effect.value as Range;
+    return Decoration.set(to > from ? [revealed.range(from, to)] : []);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
 
 const markExcerpt = StateEffect.define<Range | undefined>();
 const excerptLine = Decoration.line({ class: "cm-excerpt" });

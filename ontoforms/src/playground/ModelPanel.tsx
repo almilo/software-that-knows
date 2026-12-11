@@ -7,7 +7,7 @@ import { toSpec } from "../prose/to-spec";
 import type { Range } from "../source/model-source";
 import { DocumentView } from "./DocumentView";
 import { TurtleEditor } from "./TurtleEditor";
-import type { Tab } from "./use-playground";
+import type { Focus, Tab } from "./use-playground";
 
 type Props = {
   lab: Lab;
@@ -18,6 +18,8 @@ type Props = {
   model: string;
   excerpt: Range;
   form: Form | undefined;
+  focus: Focus | undefined;
+  onShowField: (key: string) => void;
 };
 
 const tabs: { id: Tab; label: string }[] = [
@@ -28,9 +30,12 @@ const tabs: { id: Tab; label: string }[] = [
   { id: "lab", label: "Lab" },
 ];
 
-export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excerpt, form }: Props) {
+export function ModelPanel(props: Props) {
+  const { lab, tab, onTab, fields, onEditFields, model, excerpt, form, focus, onShowField } = props;
   const spec = useMemo(() => parseMarkup(lab.spec), [lab]);
   const written = useMemo(() => form && toSpec(form), [form]);
+  const links = { fields: form?.fields.map((f) => f.key) ?? [], onShowField };
+  const lost = focus && !focus.range ? focus.key : undefined;
   const instructions = useMemo(() => parseMarkup(lab.instructions), [lab]);
   const panels: Record<Tab, ReactNode> = {
     fields: (
@@ -38,10 +43,21 @@ export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excer
         <p className="hint">
           The fields of the form: the property shapes of the model. Edit them, and the form follows.
         </p>
-        <TurtleEditor key={lab.id} label="Fields" value={fields} onChange={onEditFields} />
+        {lost && (
+          <p className="error" role="status">
+            Fields has no property shape with the sh:path {lost}. Did its sh:path change?
+          </p>
+        )}
+        <TurtleEditor
+          key={lab.id}
+          label="Fields"
+          value={fields}
+          onChange={onEditFields}
+          {...(focus && { reveal: focus })}
+        />
       </>
     ),
-    spec: <DocumentView document={spec} />,
+    spec: <DocumentView document={spec} {...links} />,
     model: (
       <>
         <p className="hint">The whole model. The marked lines are the fields, which you edit in Fields.</p>
@@ -51,10 +67,10 @@ export function ModelPanel({ lab, tab, onTab, fields, onEditFields, model, excer
     toSpec: (
       <>
         <p className="hint">The model written back as an ordinance, by a program. Compare it with the Spec.</p>
-        {written && <DocumentView document={written} />}
+        {written && <DocumentView document={written} {...links} />}
       </>
     ),
-    lab: <DocumentView document={instructions} />,
+    lab: <DocumentView document={instructions} {...links} />,
   };
 
   return (

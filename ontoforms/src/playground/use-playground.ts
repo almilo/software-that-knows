@@ -1,17 +1,22 @@
 // The state of the playground: the lab (in the address, #types), the learner's edits of the fields of each lab,
-// the open tab, and the form that the model makes.
+// the open tab, the form that the model makes, and the field in focus: the one that the learner last asked to
+// see, from a text or from the form.
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Form, FormReading } from "../form/form";
 import { readForm } from "../form/read-form";
 import { labs } from "../labs/labs";
-import { inFieldsLines, joinModel, splitModel } from "../source/model-source";
+import { inFieldsLines, joinModel, locateField, splitModel, type Range } from "../source/model-source";
 
 export type Tab = "fields" | "spec" | "model" | "toSpec" | "lab";
+
+// The field in focus, and where its property shape is in Fields: nowhere when its sh:path changed.
+export type Focus = { lab: string; key: string; range?: Range };
 
 export function usePlayground() {
   const lab = useLab();
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<Tab>("fields");
+  const [focus, setFocus] = useState<Focus>();
   const parts = useMemo(() => splitModel(lab.model), [lab]);
   const fields = edits[lab.id] ?? parts.fields;
   const model = joinModel(parts, fields);
@@ -24,6 +29,13 @@ export function usePlayground() {
 
   function editFields(text: string) {
     setEdits((all) => ({ ...all, [lab.id]: text }));
+  }
+
+  // Opens Fields at the property shape of the field. A new object each time: showing a field again reveals it again.
+  function showField(key: string) {
+    const range = locateField(fields, key);
+    setTab("fields");
+    setFocus({ lab: lab.id, key, ...(range && { range }) });
   }
 
   function resetLab() {
@@ -43,6 +55,8 @@ export function usePlayground() {
     excerpt,
     error: reading.status === "unreadable" ? inFieldsLines(reading.message, parts) : undefined,
     form,
+    focus: focus?.lab === lab.id ? focus : undefined,
+    showField,
   };
 }
 

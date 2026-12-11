@@ -21,8 +21,16 @@ export function Playground() {
           model={playground.model}
           excerpt={playground.excerpt}
           form={playground.form}
+          focus={playground.focus}
+          onShowField={playground.showField}
         />
-        <FormPanel key={lab.id} form={playground.form} error={playground.error} />
+        <FormPanel
+          key={lab.id}
+          form={playground.form}
+          error={playground.error}
+          focused={playground.focus?.key}
+          onShowField={playground.showField}
+        />
       </main>
     </div>
   );

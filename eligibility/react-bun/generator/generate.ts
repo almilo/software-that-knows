@@ -186,6 +186,9 @@ function entry(name: string, paths: string[], messages: Record<string, Record<st
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${messages[language]![`${shape}.label`]}</title>
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="../../app/styles.css" />
   </head>
   <body>

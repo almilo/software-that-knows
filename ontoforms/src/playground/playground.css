@@ -640,9 +640,8 @@ pre {
   box-shadow: 0 0 0 3px rgb(161 161 170 / 0.3);
 }
 
-.form .control input.invalid:not(:placeholder-shown),
-.form .control:has(.validation:not(:empty)) input:not([type="checkbox"]),
-.form .control:has(.validation:not(:empty)) select {
+.form .control:has(.validation_error:not(:empty)) input:not([type="checkbox"]),
+.form .control:has(.validation_error:not(:empty)) select {
   border-color: #fca5a5;
 }
 
@@ -686,7 +685,8 @@ pre {
   display: none;
 }
 
-.form .validation:not(:empty) {
+/* JSON Forms shows the description and the error in the same element: the error has its own class */
+.form .validation_error:not(:empty) {
   color: var(--destructive);
   font-size: 12.5px;
   font-weight: 500;

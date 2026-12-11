@@ -85,11 +85,14 @@ export function CodeEditor({ label, language = "turtle", value, onChange, excerp
     const range = reveal?.range;
     if (!range) return;
     const editor = view.current!;
+    // CodeMirror centres the range in every scrolling ancestor, the window too: the window stays where it is.
+    const { scrollX, scrollY } = window;
     editor.dispatch({
       selection: EditorSelection.cursor(range.from),
       effects: [markRevealed.of(range), EditorView.scrollIntoView(range.from, { y: "center" })],
     });
-    editor.focus();
+    editor.contentDOM.focus({ preventScroll: true });
+    requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
   }, [reveal]);
 
   return <div className="code-editor" ref={parent} />;

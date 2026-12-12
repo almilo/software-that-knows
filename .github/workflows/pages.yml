@@ -29,7 +29,9 @@ jobs:
       - name: Check and build each demo
         run: |
           for demo in imci-fever cloud-architecture choices eligibility/react-bun; do
-            (cd "$demo" && bun install --frozen-lockfile && bun run typecheck && bun run test && bun run build)
+            # A demo checks with `lint` (format, types and rules) where it has one, else with `typecheck`.
+            check=typecheck; grep -q '"lint":' "$demo/package.json" && check=lint
+            (cd "$demo" && bun install --frozen-lockfile && bun run "$check" && bun run test && bun run build)
           done
 
       - name: Assemble site

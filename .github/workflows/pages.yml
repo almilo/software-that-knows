@@ -34,9 +34,18 @@ jobs:
             (cd "$demo" && bun install --frozen-lockfile && bun run "$check" && bun run test && bun run build)
           done
 
+      # Ontoforms uses Vite+ and npm, not Bun; Vite+ needs Node 24 or newer.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check and build Ontoforms
+        working-directory: ontoforms
+        run: npm ci && npm run lint && npm test && npm run build
+
       - name: Assemble site
         run: |
-          for demo in imci-fever cloud-architecture choices eligibility; do
+          for demo in imci-fever cloud-architecture choices eligibility ontoforms; do
             app="$demo"; [ "$demo" = eligibility ] && app=eligibility/react-bun
             mkdir -p "_site/$demo"
             cp -r "$app/dist/." "_site/$demo/"

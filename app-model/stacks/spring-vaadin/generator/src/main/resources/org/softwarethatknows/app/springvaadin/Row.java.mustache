@@ -1,0 +1,13 @@
+package {{base}}.{{feature}}.domain;
+
+{{#nullable}}
+import org.jspecify.annotations.Nullable;
+
+{{/nullable}}
+{{#dates}}
+import java.time.LocalDateTime;
+
+{{/dates}}
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+public record {{row}}(long id{{#columns}}, {{#nullable}}@Nullable {{/nullable}}{{type}} {{field}}{{/columns}}) {
+}

@@ -1,0 +1,151 @@
+package {{base}}.{{feature}}.ui;
+
+{{#offersActions}}
+import {{base}}.core.model.ActionRefusedException;
+import {{base}}.core.ui.components.Notifier;
+{{/offersActions}}
+{{#actions}}
+import {{base}}.{{feature}}.domain.{{name}}Service;
+{{/actions}}
+import {{base}}.{{feature}}.domain.{{row}};
+import {{base}}.{{feature}}.domain.{{name}}Query;
+{{#offersActions}}
+import com.vaadin.flow.component.button.Button;
+{{/offersActions}}
+{{#numbers}}
+import com.vaadin.flow.component.grid.ColumnTextAlign;
+{{/numbers}}
+import com.vaadin.flow.component.grid.Grid;
+{{#interactive}}
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+{{/interactive}}
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+{{#search}}
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+{{/search}}
+import com.vaadin.flow.router.Menu;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+{{#offersActions}}
+import com.vaadin.flow.spring.security.AuthenticationContext;
+{{/offersActions}}
+import jakarta.annotation.security.RolesAllowed;
+{{#dates}}
+import org.jspecify.annotations.Nullable;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+{{/dates}}
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+@RolesAllowed({ {{#roles}}"{{.}}"{{^-last}}, {{/-last}}{{/roles}} })
+@Route("{{route}}")
+@PageTitle("{{label}}")
+@Menu(title = "{{label}}", order = {{menuOrder}})
+public class {{name}}View extends VerticalLayout {
+
+	static final String EMPTY_TEXT = "{{emptyText}}";
+
+{{#search}}
+	static final String NO_MATCH_TEXT = "{{noMatchText}}";
+
+{{/search}}
+{{#dateTimePattern}}
+	private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("{{.}}");
+
+{{/dateTimePattern}}
+	private final transient {{name}}Query query;
+
+{{#actions}}
+	private final transient {{name}}Service {{method}}Service;
+
+{{/actions}}
+	private final Grid<{{row}}> grid = new Grid<>({{row}}.class, false);
+
+{{#search}}
+	private final TextField search = new TextField("Search");
+
+{{/search}}
+	public {{name}}View({{name}}Query query{{#actions}}, {{name}}Service {{method}}Service{{/actions}}{{#offersActions}}, AuthenticationContext authenticationContext{{/offersActions}}) {
+		this.query = query;
+{{#actions}}
+		this.{{method}}Service = {{method}}Service;
+{{/actions}}
+		setSizeFull();
+
+		grid.setId("{{feature}}-grid");
+{{#columns}}
+		grid.addColumn({{#date}}row -> format(row.{{field}}()){{/date}}{{^date}}{{row}}::{{field}}{{/date}}).setHeader("{{header}}").setKey("{{field}}"){{#number}}.setTextAlign(ColumnTextAlign.END){{/number}};
+{{/columns}}
+		grid.setItems(q -> this.query.list(q.getOffset(), q.getLimit(){{#search}}, search.getValue(){{/search}}).stream(),
+				_ -> this.query.count({{#search}}search.getValue(){{/search}}));
+		grid.setSizeFull();
+
+{{#interactive}}
+		var toolbar = new HorizontalLayout();
+		toolbar.setAlignItems(Alignment.BASELINE);
+{{#search}}
+		search.setId("{{feature}}-search");
+		search.setClearButtonVisible(true);
+		search.setValueChangeMode(ValueChangeMode.LAZY);
+		search.addValueChangeListener(_ -> refresh());
+		toolbar.add(search);
+{{/search}}
+{{#actions}}
+		var {{method}}Button = new Button("{{label}}", _ -> grid.asSingleSelect().getOptionalValue().ifPresent(this::{{method}}));
+		{{method}}Button.setEnabled(false);
+		grid.asSingleSelect().addValueChangeListener(event -> {{method}}Button.setEnabled(event.getValue() != null));
+		{{method}}Button.setVisible(authenticationContext.hasAnyRole({{#roles}}"{{.}}"{{^-last}}, {{/-last}}{{/roles}}));
+		toolbar.add({{method}}Button);
+{{/actions}}
+		add(toolbar);
+{{/interactive}}
+		add(grid);
+		setFlexGrow(1, grid);
+{{#search}}
+		updateEmptyStateText();
+{{/search}}
+{{^search}}
+		grid.setEmptyStateText(EMPTY_TEXT);
+{{/search}}
+	}
+
+{{#actions}}
+	// The action of the row: its confirmation, or the message of the invariant it would break.
+	private void {{method}}({{row}} row) {
+		try {
+			{{#confirmation}}Notifier.success({{/confirmation}}{{method}}Service.{{method}}(row.id()){{#confirmation}}){{/confirmation}};
+			refresh();
+		}
+		catch (ActionRefusedException e) {
+			Notifier.error(e.getMessage());
+		}
+	}
+
+{{/actions}}
+{{#dates}}
+	private static String format(@Nullable LocalDateTime value) {
+		return value == null ? "" : DATE_TIME.format(value);
+	}
+
+{{/dates}}
+{{#interactive}}
+	private void refresh() {
+{{#search}}
+		updateEmptyStateText();
+{{/search}}
+		grid.getDataProvider().refreshAll();
+	}
+
+{{/interactive}}
+{{#search}}
+	// app:emptyText when the account can see no row at all; app:noMatchText when it can see
+	// rows, but none agrees with the search text.
+	private void updateEmptyStateText() {
+		boolean noRow = search.getValue().isBlank() || query.count("") == 0;
+		grid.setEmptyStateText(noRow ? EMPTY_TEXT : NO_MATCH_TEXT);
+	}
+
+{{/search}}
+}

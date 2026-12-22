@@ -1,0 +1,26 @@
+# The decisions of this stack that a person can see or must know: how its screens work, and how its code
+# keeps the rules of a model. They hold for every domain. The generator follows them (its templates).
+
+@prefix stack: <https://example.org/stack/spring-vaadin#> .
+@prefix app:   <https://example.org/app#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+stack:SelectThenAct a app:StackDecision ;
+  rdfs:label "An action: select a row, then click the button" ;
+  rdfs:comment "The buttons of the actions are above the list. A button is active when a row is selected. The action starts immediately, without a question before it. A person without the role for the action does not see its button." ;
+  app:alternative "A button in each row; a question before each action." .
+
+stack:SearchWhileTyping a app:StackDecision ;
+  rdfs:label "A search starts while the person types" ;
+  rdfs:comment "The list changes when the person stops typing for a moment. There is no search button." ;
+  app:alternative "A search that starts with a button or with the Enter key." .
+
+stack:Names a app:StackDecision ;
+  rdfs:label "Names: the menu, the buttons and the addresses come from the knowledge model" ;
+  rdfs:comment "The menu and the title of a page show the name of the view, and a button shows the name of the action. The address of a page comes from the technical name of the view." ;
+  app:alternative "Addresses and names that a person chooses for each view." .
+
+stack:OneAfterTheOther a app:StackDecision ;
+  rdfs:label "Actions at the same time have the same result as one after the other" ;
+  rdfs:comment "Each action is one SERIALIZABLE transaction of PostgreSQL. If two actions conflict, the database refuses one of them, and it runs again from the start, at most 10 times. The code checks every rule on all rows after each action: this is correct, but not fast with many people at the same time." ;
+  app:alternative "Locks on rows, written for each rule: faster, but each new rule needs its own locks." .

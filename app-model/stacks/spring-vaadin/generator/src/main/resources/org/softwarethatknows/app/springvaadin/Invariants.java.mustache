@@ -1,0 +1,37 @@
+package {{base}}.core.model;
+
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+// The invariants that read more than one row (the others are CHECK constraints of the
+// tables). An action checks them after its effect, in its transaction: a violation refuses
+// the action, and the transaction changes nothing.
+@Component
+public class Invariants {
+
+	private final DSLContext ctx;
+
+	public Invariants(DSLContext ctx) {
+		this.ctx = ctx;
+	}
+
+	public void check() {
+{{#invariants}}
+		check("{{violations}}",
+				"{{message}}");
+{{/invariants}}
+	}
+
+	private void check(String violations, String message) {
+		var found = ctx.fetch(violations);
+		if (found.isNotEmpty()) {
+			var text = message;
+			for (var field : found.fields()) {
+				text = text.replace("{?" + field.getName() + "}", String.valueOf(found.get(0).get(field)));
+			}
+			throw new ActionRefusedException(text);
+		}
+	}
+
+}

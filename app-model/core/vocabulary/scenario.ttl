@@ -1,0 +1,56 @@
+# The scenario vocabulary: the terms of a scenario, which the reference engine runs and a generator
+# writes as a test for a stack. Nothing in this file knows a domain.
+#
+# A scenario is a list of steps on stored data. A step is done by one account, and either does an
+# action (on a target) or opens a view (with a search text). The scenario does not say what the
+# result must be: the reference engine runs the model and gives the expected result of each step.
+# A test for a stack does the same steps on the same data and compares its results with the results
+# of the engine. So the engine is the oracle of every stack.
+#
+# The stored data is the test data of the application. A scenario can add resources to it for itself
+# only (sc:givenFor): a resource with sc:givenFor <scenario> is in the data of that scenario, and of
+# no other.
+
+@prefix sc:   <https://example.org/scenario#> .
+@prefix app:  <https://example.org/app#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+sc: a owl:Ontology ;
+  rdfs:label "Scenario vocabulary" .
+
+sc:Scenario a rdfs:Class ;
+  rdfs:comment "Steps on the test data, in order. rdfs:label names it; a test of a stack takes this name." .
+
+sc:useCase a rdf:Property ; rdfs:domain sc:Scenario ; rdfs:range app:UseCase ;
+  rdfs:comment "The use case of the scenario. A stack runs the scenario when it has every view and action of its steps." .
+
+sc:steps a rdf:Property ; rdfs:domain sc:Scenario ;
+  rdfs:comment "An rdf:List of sc:Step." .
+
+sc:basedOn a rdf:Property ; rdfs:domain sc:Scenario ; rdfs:range xsd:string ;
+  rdfs:comment "A test of the source whose expectation the scenario repeats: <class>.<method>." .
+
+sc:shows a rdf:Property ; rdfs:domain sc:Scenario ;
+  rdfs:comment "A requirement or a decision that a person can check with this scenario. The acceptance page shows the scenario there." .
+
+sc:givenFor a rdf:Property ; rdfs:range sc:Scenario ;
+  rdfs:comment "The resource and its statements are added to the test data of this scenario only." .
+
+sc:Step a rdfs:Class ;
+  rdfs:comment "One thing that one account does: sc:do an action, or sc:open a view." .
+
+sc:as a rdf:Property ; rdfs:domain sc:Step ;
+  rdfs:comment "The account that does the step: a member of the app:accountClass." .
+
+sc:do a rdf:Property ; rdfs:domain sc:Step ; rdfs:range app:Action .
+
+sc:on a rdf:Property ; rdfs:domain sc:Step ;
+  rdfs:comment "The target of the action." .
+
+sc:open a rdf:Property ; rdfs:domain sc:Step ; rdfs:range app:View .
+
+sc:search a rdf:Property ; rdfs:domain sc:Step ; rdfs:range xsd:string ;
+  rdfs:comment "The text in the search field of the view, as the person types it. Without it: no text." .

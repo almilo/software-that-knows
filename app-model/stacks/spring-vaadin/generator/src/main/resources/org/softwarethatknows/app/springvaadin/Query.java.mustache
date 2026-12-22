@@ -1,0 +1,27 @@
+package {{base}}.{{feature}}.domain;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+@Service
+@Transactional(readOnly = true)
+public class {{name}}Query {
+
+	private final {{name}}Repository repository;
+
+	public {{name}}Query({{name}}Repository repository) {
+		this.repository = repository;
+	}
+
+	public List<{{row}}> list(int offset, int limit{{#search}}, String searchTerm{{/search}}) {
+		return repository.findAll(offset, limit{{#search}}, searchTerm{{/search}});
+	}
+
+	public int count({{#search}}String searchTerm{{/search}}) {
+		return repository.count({{#search}}searchTerm{{/search}});
+	}
+
+}

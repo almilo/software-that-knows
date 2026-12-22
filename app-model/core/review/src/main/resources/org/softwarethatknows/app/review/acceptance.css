@@ -1,0 +1,35 @@
+#acceptance {
+  h2 + p { margin-top: 0; color: #555; }
+  h3:first-child { margin-top: .8rem; }
+  .note { color: #666; }
+  .item { border: 1px solid #ddd; border-radius: 6px; margin: .5rem 0; }
+  .item > summary { padding: .5rem 1rem; cursor: pointer; font-weight: 600; }
+  .content { padding: 0 1rem 1rem; }
+  .content .pair { align-items: start; }
+  .content .left { position: sticky; top: calc(var(--header) + .5rem); }
+  #states .status { margin: 0; }
+  .example { background: #fff; border-radius: 4px; padding: .1rem 1rem .6rem; margin: .5rem 0; }
+  .example h4 { margin: .6rem 0 .2rem; }
+  .example ol { padding-left: 1.4rem; margin: .3rem 0; }
+  .typed { white-space: pre; }
+  .result { font-weight: 600; color: #174ea6; }
+  .rows { overflow: auto; max-height: 15rem; margin: .3rem 0; border: 1px solid #d5dfec; border-radius: 4px; }
+  .rows table { border-collapse: collapse; font-size: .85rem; width: 100%; }
+  .rows th, .rows td { text-align: left; padding: .2rem .6rem; border-bottom: 1px solid #eee; }
+  .rows th { position: sticky; top: 0; background: #f6f6f4; }
+  .text { margin-top: 1rem; }
+  .text summary, #send summary { cursor: pointer; }
+  .review p { margin: .8rem 0 .4rem; }
+  textarea, #by { font: inherit; border: 1px solid #aaa; border-radius: 4px; padding: .3rem .6rem; }
+  #by { margin: 0 .4rem; }
+  textarea { display: block; width: 100%; min-height: 3.4rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+  .review button, #copy { padding: .3rem .8rem; }
+  #answers { background: #f6f6f4; border-radius: 4px; padding: .8rem; }
+  @media (max-width: 700px) {
+    .content .left { position: static; }
+    .item > summary { padding: .5rem .6rem; }
+    .content { padding: 0 .6rem .6rem; }
+    .example { padding: .1rem .6rem .6rem; }
+  }
+}

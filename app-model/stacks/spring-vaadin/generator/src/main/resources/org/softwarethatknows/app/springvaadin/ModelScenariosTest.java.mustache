@@ -1,0 +1,187 @@
+package {{base}};
+
+import {{base}}.core.model.ActionRefusedException;
+import {{base}}.core.model.NotFoundException;
+import {{base}}.core.model.PreconditionFailedException;
+{{#beans}}
+import {{base}}.{{feature}}.domain.{{type}};
+{{/beans}}
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetailsService;
+
+import java.lang.reflect.RecordComponent;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Generated from the scenarios of the knowledge model by ScenarioTestGenerator. Do not change it
+ * here: change the scenarios or the model, and generate again.
+ * <p>
+ * The expected results are the results of the reference engine for the same steps on the same
+ * test data: the stack must decide as the model does. The rows of a view are compared without
+ * their id; "{{now}}" is a time that the stack wrote during the test. A refused action shows one
+ * of the messages of the engine.
+{{#notGenerated}}
+{{#-first}}
+ * <p>
+ * Not in this test, because the stack has not every view and action of their steps:
+{{/-first}}
+ *   {{{.}}}
+{{/notGenerated}}
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class ModelScenariosTest {
+
+	// Each table after the tables it refers to.
+	private static final List<String> TABLES = List.of({{#tables}}"{{.}}"{{^-last}}, {{/-last}}{{/tables}});
+
+	@Autowired
+	private JdbcClient jdbc;
+
+	@Autowired
+	private UserDetailsService users;
+
+{{#beans}}
+	@Autowired
+	private {{type}} {{name}};
+
+{{/beans}}
+	private LocalDateTime started;
+
+	// A copy of the stored data, to put it back after each scenario.
+	@BeforeAll
+	void copyTheTestData() {
+		TABLES.forEach(table -> {
+			jdbc.sql("DROP TABLE IF EXISTS scenario_copy_" + table).update();
+			jdbc.sql("CREATE TABLE scenario_copy_" + table + " AS SELECT * FROM " + table).update();
+		});
+	}
+
+	@BeforeEach
+	void start() {
+		started = LocalDateTime.now();
+	}
+
+	@AfterEach
+	void putTheTestDataBack() {
+		SecurityContextHolder.clearContext();
+		TABLES.reversed().forEach(table -> jdbc.sql("DELETE FROM " + table).update());
+		TABLES.forEach(table -> jdbc.sql("INSERT INTO " + table + " SELECT * FROM scenario_copy_" + table).update());
+	}
+
+	@AfterAll
+	void removeTheCopy() {
+		TABLES.forEach(table -> jdbc.sql("DROP TABLE scenario_copy_" + table).update());
+	}
+
+{{#methods}}
+{{#basedOn}}
+	// {{{.}}}
+{{/basedOn}}
+	@Test
+	@DisplayName("{{label}}")
+	void {{name}}() {
+{{#given}}
+		jdbc.sql("INSERT INTO {{table}} ({{#values}}{{column}}{{^-last}}, {{/-last}}{{/values}}) VALUES ({{#values}}?{{^-last}}, {{/-last}}{{/values}})")
+			.params({{#values}}{{{argument}}}{{^-last}}, {{/-last}}{{/values}})
+			.update();
+{{/given}}
+{{#steps}}
+		signIn("{{username}}");
+{{#act}}
+		assertOutcome(() -> {{service}}.{{method}}({{target}}L), "{{outcome}}"{{#messages}}, "{{.}}"{{/messages}});
+{{/act}}
+{{#open}}
+		assertRows({{query}}.list(0, Integer.MAX_VALUE{{#search}}, "{{.}}"{{/search}}), List.of({{#rows}}
+				List.of({{#values}}"{{.}}"{{^-last}}, {{/-last}}{{/values}}){{^-last}},{{/-last}}{{/rows}}));
+{{/open}}
+{{/steps}}
+	}
+
+{{/methods}}
+	private void signIn(String username) {
+		var user = users.loadUserByUsername(username);
+		SecurityContextHolder.getContext()
+			.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities()));
+	}
+
+	// The kind of the outcome, and for DONE and REFUSED the message that the stack shows.
+	private void assertOutcome(Supplier<String> action, String kind, String... messages) {
+		var outcome = outcome(action);
+		assertThat(outcome[0]).as("the outcome").isEqualTo(kind);
+		if (messages.length > 0) {
+			assertThat(outcome[1]).as("the message").isIn(Arrays.asList(messages));
+		}
+	}
+
+	private static String[] outcome(Supplier<String> action) {
+		try {
+			return new String[] { "DONE", action.get() };
+		}
+		catch (ActionRefusedException refused) {
+			return new String[] { "REFUSED", refused.getMessage() };
+		}
+		catch (NotFoundException notFound) {
+			return new String[] { "NOT_FOUND", "" };
+		}
+		catch (PreconditionFailedException failed) {
+			return new String[] { "PRECONDITION_FAILED", "" };
+		}
+		catch (AccessDeniedException denied) {
+			return new String[] { "DENIED", "" };
+		}
+	}
+
+	private void assertRows(List<? extends Record> rows, List<List<String>> expected) {
+		assertThat(rows.stream().map(this::values).toList()).isEqualTo(expected);
+	}
+
+	// The values of a row without its id, as text, as the engine gives them.
+	private List<String> values(Record row) {
+		return Arrays.stream(row.getClass().getRecordComponents())
+			.filter(component -> !component.getName().equals("id"))
+			.map(component -> text(read(component, row)))
+			.toList();
+	}
+
+	private String text(Object value) {
+		if (value == null) {
+			return "";
+		}
+		if (value instanceof LocalDateTime time) {
+			return time.isBefore(started) || time.isAfter(LocalDateTime.now()) ? DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(time)
+					: "{{now}}";
+		}
+		return String.valueOf(value);
+	}
+
+	private static Object read(RecordComponent component, Record row) {
+		try {
+			return component.getAccessor().invoke(row);
+		}
+		catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+}

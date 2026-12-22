@@ -1,0 +1,84 @@
+package {{base}}.{{feature}}.domain;
+
+import {{base}}.core.model.Invariants;
+import {{base}}.core.model.NotFoundException;
+{{#checked}}
+import {{base}}.core.model.PreconditionFailedException;
+{{/checked}}
+import {{base}}.core.model.Transactions;
+import {{base}}.core.security.CurrentUser;
+import org.jooq.DSLContext;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+
+{{#now}}
+import java.time.LocalDateTime;
+{{/now}}
+import java.util.List;
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+// The action "{{{label}}}" (app:Action): role; target; preconditions; effect; invariants, all or
+// nothing, in one serializable transaction (Transactions); confirmation.
+@Service
+public class {{name}}Service {
+
+	private final DSLContext ctx;
+
+	private final CurrentUser currentUser;
+
+	private final Invariants invariants;
+
+	private final Transactions transactions;
+
+	public {{name}}Service(DSLContext ctx, CurrentUser currentUser, Invariants invariants, Transactions transactions) {
+		this.ctx = ctx;
+		this.currentUser = currentUser;
+		this.invariants = invariants;
+		this.transactions = transactions;
+	}
+
+	public String {{method}}(long target) {
+		var user = currentUser.require();
+		String role = user.role().name();
+		if (!List.of({{#roles}}"{{.}}"{{^-last}}, {{/-last}}{{/roles}}).contains(role)) {
+			throw new AccessDeniedException("The role " + role + " may not do {{label}}");
+		}
+{{#account}}
+		long account = user.appUserId();
+{{/account}}
+{{#now}}
+		LocalDateTime now = LocalDateTime.now();
+{{/now}}
+		return transactions.serializable(() -> {
+			// The target: readable by the account, in the state of the action; else it does not exist for it.
+			if (!exists({{{found.arguments}}})) {
+				throw new NotFoundException("{{target}} " + target + " not found");
+			}
+{{#preconditions}}
+			// Precondition: {{{ask}}}
+			if (!exists({{{sql.arguments}}})) {
+				throw new PreconditionFailedException("{{label}}: a precondition is false");
+			}
+{{/preconditions}}
+			// The effect
+{{#effect}}
+			ctx.execute({{{arguments}}});
+{{/effect}}
+			invariants.check();
+{{#confirmation}}
+{{#values}}
+			var values = ctx.fetchSingle({{{arguments}}});
+{{/values}}
+			return "{{text}}"{{#values}}{{#names}}.replace("{?{{.}}}", String.valueOf(values.get("{{.}}"))){{/names}}{{/values}};
+{{/confirmation}}
+{{^confirmation}}
+			return "";
+{{/confirmation}}
+		});
+	}
+
+	private boolean exists(String sql, Object... bindings) {
+		return Boolean.TRUE.equals(ctx.fetchValue(sql, bindings));
+	}
+
+}

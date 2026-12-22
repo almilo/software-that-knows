@@ -1,0 +1,78 @@
+package {{base}}.{{feature}}.domain;
+
+{{#access}}
+import {{base}}.core.security.CurrentUser;
+{{/access}}
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.jooq.Records;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Repository;
+
+{{#dates}}
+import java.time.LocalDateTime;
+{{/dates}}
+import java.util.List;
+
+import static {{base}}.db.Tables.{{source}};
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+@Repository
+public class {{name}}Repository {
+
+	private final DSLContext ctx;
+
+{{#access}}
+	private final CurrentUser currentUser;
+
+{{/access}}
+	public {{name}}Repository(DSLContext ctx{{#access}}, CurrentUser currentUser{{/access}}) {
+		this.ctx = ctx;
+{{#access}}
+		this.currentUser = currentUser;
+{{/access}}
+	}
+
+	public List<{{row}}> findAll(int offset, int limit{{#search}}, String searchTerm{{/search}}) {
+		return ctx.select({{source}}.ID{{#columns}}, {{{value}}}{{/columns}})
+			.from({{source}})
+			.where(conditions({{#search}}searchTerm{{/search}}))
+			.orderBy({{#order}}{{{.}}}{{^-last}}, {{/-last}}{{/order}})
+			.offset(offset)
+			.limit(limit)
+			.fetch(Records.mapping({{row}}::new));
+	}
+
+	public int count({{#search}}String searchTerm{{/search}}) {
+		return ctx.fetchCount({{source}}, conditions({{#search}}searchTerm{{/search}}));
+	}
+
+	private Condition conditions({{#search}}String searchTerm{{/search}}) {
+		return DSL.noCondition(){{#access}}
+			.and(access()){{/access}}{{#state}}
+			.and("{{.}}"){{/state}}{{#search}}
+			.and(search(searchTerm.strip())){{/search}};
+	}
+
+{{#access}}
+	// Access to rows (app:readableBy): for the role of the account, the rows it may read.
+	private Condition access() {
+		var user = currentUser.require();
+		String role = user.role().name();
+		long account = user.appUserId();
+		return DSL.condition({{{arguments}}});
+	}
+
+{{/access}}
+{{#search}}
+	// The search; an empty text keeps every row.
+	private static Condition search(String searchTerm) {
+		if (searchTerm.isEmpty()) {
+			return DSL.noCondition();
+		}
+		return DSL.or({{#values}}{{{.}}}.containsIgnoreCase(searchTerm){{^-last}},
+				{{/-last}}{{/values}});
+	}
+
+{{/search}}
+}

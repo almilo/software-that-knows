@@ -1,0 +1,55 @@
+items_in_the_root_order
+  account-3 opens Items
+    Title | Code | Free
+    axe | AX01 | 0
+    Bucket | BU01 | 1
+    Ćart | CA01 | 1
+    drill | DR01 | 3
+
+search_matches_a_part_of_the_code
+  account-1 opens Items and searches " u0 "
+    Title | Code | Free
+    Bucket | BU01 | 1
+
+take_a_free_unit
+  account-3 does TakeItem on item-4
+    DONE: You took drill.
+  account-3 opens Items and searches "drill"
+    Title | Code | Free
+    drill | DR01 | 2
+
+keeper_cannot_take
+  account-1 does TakeItem on item-4
+    DENIED
+
+hold_limit_reached
+  account-2 does TakeItem on item-4
+    REFUSED: You hold two items. Release one first.
+
+account_without_a_holder_record
+  account-4 does TakeItem on item-4
+    PRECONDITION_FAILED
+
+no_free_unit
+  account-3 does TakeItem on item-1
+    REFUSED: No unit of axe is free.
+
+hold_of_another_holder
+  account-3 does ReleaseHold on hold-1
+    NOT_FOUND
+
+open_holds_of_the_holder
+  account-2 opens OpenHolds
+    Title | Taken
+    Bucket | 2026-11-01T09:00:00
+    axe | 2026-11-02T10:00:00
+
+released_hold
+  account-3 does ReleaseHold on hold-3
+    NOT_FOUND
+
+release_then_take_again
+  account-2 does ReleaseHold on hold-1
+    DONE: You released axe.
+  account-3 does TakeItem on item-1
+    DONE: You took axe.

@@ -1,0 +1,19 @@
+package {{base}}.core.model;
+
+// Generated from the knowledge model by JavaGenerator. Do not change it here.
+// {{{meaning}}}
+public class {{name}} extends RuntimeException {
+
+	private final String text;
+
+	public {{name}}(String message) {
+		super(message);
+		this.text = message;
+	}
+
+	@Override
+	public String getMessage() {
+		return text;
+	}
+
+}

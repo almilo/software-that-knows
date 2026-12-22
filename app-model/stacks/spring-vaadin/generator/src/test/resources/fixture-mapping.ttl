@@ -1,0 +1,10 @@
+# The mapping of the fixture of the core (core/fixture/model.ttl) to a project of this stack: the
+# Java package, and how an account signs in. The account is a table of the fixture's own.
+
+@prefix map: <https://example.org/map#> .
+@prefix ex:  <https://example.org/fixture#> .
+
+ex: map:basePackage "org.example.fixture" ;
+  map:sequenceStart 1000 .
+
+ex:Account map:signIn ex:username .

@@ -1,0 +1,59 @@
+/* What the views have in common, and the header. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* A view without a scrollbar has the same width as one with a scrollbar. */
+html { scrollbar-gutter: stable; }
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fff; color-scheme: light; }
+header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #ddd; padding: .5rem 2rem; }
+header h1 { display: inline-block; font-size: 1.3rem; margin: .2rem 0; }
+/* The header has the same rows, at the same places, in each view: what the view is for and its state, then its controls. */
+.about { display: flex; justify-content: space-between; gap: 1.5rem; height: 1.6rem; margin-top: .3rem; font-size: .9rem; white-space: nowrap; }
+.controls { display: flex; align-items: center; gap: .4rem; height: 2.2rem; font-size: .9rem; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.about p, .controls p { margin: 0; }
+.about p:first-child { overflow: hidden; text-overflow: ellipsis; }
+.about p + p { flex: none; }
+.controls p { display: flex; align-items: center; gap: .4rem; }
+.label { min-width: 3.8rem; }
+nav { display: inline-block; margin-left: 1rem; }
+nav a { display: inline-block; padding: .1rem .3rem; margin-right: .8rem; color: #555; text-decoration: none; border-bottom: 3px solid transparent; }
+nav a[aria-current] { color: #1d1d1f; border-color: #3a6fd8; }
+#done { display: inline-block; width: 8rem; height: 6px; margin-left: .5rem; vertical-align: middle; border-radius: 3px; background: #e6e6e3; overflow: hidden; }
+#done i { display: block; height: 100%; width: 0; background: #2f8a4c; }
+.compared { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.stage { padding: .1rem .6rem; border: 1px solid #3a6fd8; background: #f2f6fb; border-radius: 4px; }
+.status { font: 600 .75rem/1.5 system-ui, sans-serif; border-radius: 4px; padding: .1rem .5rem; margin-left: .3rem; white-space: nowrap; text-decoration: none; background: #e4e4e4; color: #444; }
+.status[data-state=changed], .status[data-state=replied] { background: #fff4e0; color: #7a4d00; }
+.status[data-state=question], .status[data-state=change] { background: #dbe6fa; color: #174ea6; }
+.status[data-state=confirm] { background: #dff1e4; color: #1c6634; }
+.status:empty { display: none; }
+main { padding: 0 2rem 5rem; }
+main [id] { scroll-margin-top: calc(var(--header) + .8rem); }
+main > div[id] { scroll-margin-top: 20rem; }
+h2 { font-size: 1.25rem; border-bottom: 1px solid #ccc; margin-top: 2rem; }
+h2 small, h4 small { font-weight: normal; color: #666; margin-left: .3rem; }
+h3 { font-size: 1.05rem; margin-top: 1.5rem; }
+h4 { font-size: .95rem; margin-bottom: .2rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.pair > div { min-width: 0; border-radius: 6px; padding: 0 1rem 1rem; }
+.left { background: #f6f6f4; }
+.generated { background: #f2f6fb; }
+blockquote { margin: .5rem 0; padding-left: .8rem; border-left: 3px solid #bbb; }
+code, pre { font: 13px ui-monospace, monospace; }
+pre { white-space: pre-wrap; }
+button, .controls a { font: inherit; padding: .1rem .6rem; border: 1px solid #aaa; background: #fff; color: inherit; border-radius: 4px; cursor: pointer; text-decoration: none; }
+button.active, .controls a[aria-current] { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+.legend { margin-top: 1rem; font-size: .9rem; }
+.legend > summary { cursor: pointer; }
+.legend table { border-collapse: collapse; margin: .5rem 0; }
+.legend th, .legend td { text-align: left; vertical-align: top; padding: .3rem 1.5rem .3rem 0; border-bottom: 1px solid #eee; }
+@media (max-width: 700px) {
+  header h1 { display: none; }
+  nav { margin-left: 0; }
+  .about p:first-child { display: none; }
+  .compared { display: flex; gap: .4rem; }
+  .label { display: none; }
+  header, main { padding-left: .8rem; padding-right: .8rem; }
+  .pair { grid-template-columns: 1fr; gap: .5rem; }
+  .pair > div { padding: 0 .6rem .6rem; }
+  ol, ul { padding-left: 1.6rem; }
+}

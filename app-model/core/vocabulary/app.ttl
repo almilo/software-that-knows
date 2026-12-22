@@ -1,0 +1,278 @@
+# The application vocabulary: the few terms that a generic engine or a generator understands, in
+# addition to RDF, SHACL (Core, SPARQL, Advanced Features), SPARQL 1.1 Update and PROV-O. A domain
+# model (book-library.ttl) uses them. Nothing in this file knows a domain.
+#
+# It does for an application with stored data what eligibility/knowledge/ontology/form.ttl does for
+# one form: it says how to read the model. A domain model holds:
+#
+#   1. Entities: classes whose members are stored (app:Entity), each with one sh:NodeShape. Its
+#      property shapes give the attributes and the relations (SHACL Core). An entity that another
+#      system owns is app:External: the model uses it, and no stack creates it.
+#   2. Derived values: properties that rules compute (app:Derived), from sh:rule (SHACL Advanced
+#      Features, sh:SPARQLRule with a CONSTRUCT query).
+#   3. States: app:State, each with a condition (an ASK query) on the members of one entity.
+#   4. Invariants: what must be true of the stored data after each action: SHACL Core constraints,
+#      SHACL-SPARQL constraints (sh:sparql) and app:unique. An action that breaks one changes nothing.
+#   5. Roles, and the rows that each role may read (app:readableBy): access down to row level.
+#   6. Actions, which change data: who may do them (app:actor), on what (app:target, app:inState),
+#      what must hold (app:precondition), when they are refused (app:refusedWhen), what they need
+#      (app:input), what they do (app:effect, SPARQL Update) and what they confirm (app:confirmation).
+#   7. Views, which read data: who may open them, the rows (an entity, a state), the columns, the
+#      search, the order, and the actions offered on a row or on the view.
+#   8. Use cases: a name and an id for a view and the actions that belong together.
+#   9. Sources, interpretations and open points: where each part comes from, and what the source
+#      does not say.
+#
+# The variables that queries and updates may use, which the engine binds:
+#   $this     the member of the entity that the query is about: the focus node of a shape, the
+#             target of an action, the row of a view
+#   $account  the account of the person who acts: an IRI of the entity that is app:accountClass
+#   $now      the time of the action: an xsd:dateTime without a time zone, the local time of the
+#             application
+#   $<name>   the value of an input, named by the local name of its property (lib:title is $title)
+#   $<name>   a new resource, named by app:variable in app:creates
+# In SPARQL, ?name and $name are the same variable: a query uses the name of a bound variable for
+# nothing else (an edit names the old value ?oldTitle, not ?title).
+#
+# The SPARQL of a domain model keeps to what a relational database can also do, so that a generator
+# can write it as SQL: triple patterns and property paths over the properties of entities, FILTER
+# with comparisons and arithmetic, EXISTS and NOT EXISTS, BIND, VALUES, and COUNT in a subquery
+# that does not project $this. No named graphs, no federated queries, no recursive paths (* or +).
+#
+# A text with a language tag is for the person who uses the application. A text without a language
+# tag (rdfs:comment of a vocabulary term) is a note for the authors of the model.
+
+@prefix app:  <https://example.org/app#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+app: a owl:Ontology ;
+  rdfs:label "Application vocabulary" ;
+  sh:declare [ sh:prefix "app" ; sh:namespace "https://example.org/app#"^^xsd:anyURI ] ,
+             [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# 1. Entities
+# ---------------------------------------------------------------------------
+
+app:Entity a rdfs:Class ;
+  rdfs:subClassOf rdfs:Class ;
+  rdfs:comment "A class whose members are stored. It has one sh:NodeShape with sh:targetClass. Each member has its own identity, which the stacks keep as they keep identity (a key, an IRI)." .
+
+app:External a rdfs:Class ;
+  rdfs:subClassOf app:Entity ;
+  rdfs:comment "An entity that another part of the system owns. The model reads it and may create members of it in an action, but no stack creates its storage." .
+
+app:accountClass a rdf:Property ;
+  rdfs:domain owl:Ontology ;
+  rdfs:comment "The entity whose members are the accounts that people sign in with. $account is a member of it." .
+app:roleProperty a rdf:Property ;
+  rdfs:domain owl:Ontology ;
+  rdfs:comment "The property that gives the app:Role of an account." .
+
+app:collation a rdf:Property ;
+  rdfs:domain owl:Ontology ;
+  rdfs:range app:Collation ;
+  rdfs:comment "How the views of the application order texts. Without it, texts are ordered by Unicode code point." .
+app:dateTimePattern a rdf:Property ;
+  rdfs:domain owl:Ontology ;
+  rdfs:range xsd:string ;
+  rdfs:comment "How the views of the application show a date and a time: a pattern of the Unicode LDML (Unicode Technical Standard #35), for example \"yyyy-MM-dd HH:mm\"." .
+app:Collation a rdfs:Class ;
+  rdfs:comment "A rule for the order of texts, which every stack must apply in the same way." .
+app:unicodeRoot a app:Collation ;
+  rdfs:label "Unicode root collation"@en ;
+  rdfs:comment "The Unicode Collation Algorithm with the root order of CLDR: ICU locale 'und', PostgreSQL collation \"und-x-icu\". Texts are compared first without regard to accents and case, then by accents, then by case (strength tertiary). With app:ignoreCase true, the comparison stops before case (strength secondary): texts that differ only in case are equal, and the next order decides." .
+
+app:feature a rdf:Property ;
+  rdfs:range app:Feature ;
+  rdfs:comment "The feature that an entity, a view or an action belongs to. A stack may group its code by feature." .
+app:Feature a rdfs:Class ;
+  rdfs:comment "A group of entities, views and actions that change together. rdfs:label is its name." .
+
+# Unique values. SHACL Core cannot say that a value occurs once among all members of a class, so this
+# constraint component says it, with its meaning as a SPARQL query (SHACL-SPARQL).
+app:unique a rdf:Property ;
+  rdfs:domain sh:PropertyShape ;
+  rdfs:range xsd:boolean ;
+  rdfs:comment "With true: no two members have the same value of this property." .
+
+app:UniqueConstraintComponent a sh:ConstraintComponent ;
+  rdfs:comment "No other node has the same value for the path." ;
+  sh:parameter [ sh:path app:unique ; sh:datatype xsd:boolean ] ;
+  sh:propertyValidator [
+    a sh:SPARQLSelectValidator ;
+    sh:message "The value {?value} is already used." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        FILTER ($unique)
+        $this $PATH ?value .
+        ?other $PATH ?value .
+        FILTER (?other != $this)
+      }""" ] .
+
+app:Secret a rdfs:Class ;
+  rdfs:comment "A property whose value no person reads back, such as a password. The stacks store only a hash of it, and never show it." .
+
+# ---------------------------------------------------------------------------
+# 2. Derived values
+# ---------------------------------------------------------------------------
+
+app:Derived a rdfs:Class ;
+  rdfs:subClassOf rdf:Property ;
+  rdfs:comment "A property that rules (sh:rule) compute and that is never stored or entered. The rules run in sh:order, each order until it adds nothing new." .
+
+# ---------------------------------------------------------------------------
+# 3. States
+# ---------------------------------------------------------------------------
+
+app:State a rdfs:Class ;
+  rdfs:comment "A state of the members of one entity (app:stateOf). A member is in it when app:condition is true. The states of an entity do not overlap." .
+app:stateOf a rdf:Property ; rdfs:domain app:State ; rdfs:range app:Entity .
+app:condition a rdf:Property ;
+  rdfs:comment "A node with sh:ask (and sh:prefixes): an ASK query about $this." .
+app:state a rdf:Property ;
+  rdfs:range app:State ;
+  rdfs:comment "The engine derives $this app:state <state> when the condition of the state is true. Rules, refusals and views may use it." .
+
+# ---------------------------------------------------------------------------
+# 5. Roles and access to rows
+# ---------------------------------------------------------------------------
+
+app:Role a rdfs:Class ;
+  rdfs:comment "A role of an account. rdfs:label is its name; app:code is the value that the account stores." .
+app:code a rdf:Property ; rdfs:comment "The value by which another system knows a role." .
+
+app:readableBy a rdf:Property ;
+  rdfs:domain sh:NodeShape ;
+  rdfs:comment "A rule of access to the rows of an entity: a node with app:role and, optionally, app:when (sh:ask about $this and $account). A role reads a row when one of its rules allows it; without app:when, every row. A role with no rule reads no row." .
+app:role a rdf:Property ; rdfs:range app:Role .
+app:when a rdf:Property ;
+  rdfs:comment "A node with sh:ask: an ASK query about $this, $account and $now." .
+
+# ---------------------------------------------------------------------------
+# 6. Actions
+# ---------------------------------------------------------------------------
+
+app:Action a rdfs:Class ;
+  rdfs:comment """Something a person does that changes the stored data. Its meaning, in one transaction:
+    1. The account must have one of the roles in app:actor; otherwise access is denied.
+    2. With app:target, $this must be a member of it that the role may read (app:readableBy) and,
+       with app:inState, in that state. Otherwise the action answers as if $this did not exist: a
+       person learns nothing about rows they may not read.
+    3. Each app:precondition must be true. If one is false, the call is an error, not a flow: the
+       application must not offer the action then.
+    4. Each app:refusedWhen whose query is true adds its finding. Any finding refuses the action.
+    5. Otherwise app:effect runs, with the inputs (typed by the sh:datatype of their property shape)
+       and the new resources bound.
+    6. The derived values are computed again, and the invariants checked. If one is broken, the
+       action changes nothing, and the messages of the broken invariants are the outcome.
+    7. Otherwise the changes are kept, and app:confirmation gives the message for the person.""" .
+app:actor a rdf:Property ; rdfs:range app:Role ;
+  rdfs:comment "A role that may do the action or open the view." .
+app:target a rdf:Property ; rdfs:range app:Entity ;
+  rdfs:comment "The entity that the action is about: $this is a member of it. An action without a target is about the entity as a whole, for example to add a member." .
+app:input a rdf:Property ;
+  rdfs:comment "An rdf:List of the properties that the person enters, in order. Each keeps to its property shape in the model. The value is bound as $<local name of the property>." .
+app:creates a rdf:Property ;
+  rdfs:comment "A new resource that the effect creates: a node with app:variable (its name in the effect) and app:class (its entity)." .
+app:variable a rdf:Property .
+app:class a rdf:Property ; rdfs:range app:Entity .
+app:precondition a rdf:Property ;
+  rdfs:comment "A node with sh:ask: a query about $this, $account and $now that must be true. If it is false, the call is an error, not an outcome for the person." .
+app:confirmation a rdf:Property ;
+  rdfs:comment "The message after the action is done: a node with rdfs:label (a text with {?name} for a value) and, optionally, sh:select (and sh:prefixes): a query about $this and the new resources, after the effect, whose first row gives the values." .
+app:refusedWhen a rdf:Property ;
+  rdfs:comment "A node with sh:ask and app:finding. When the query is true, before the effect, the action is refused with that finding." .
+app:finding a rdf:Property ; rdfs:range app:Finding .
+app:effect a rdf:Property ;
+  rdfs:comment "A SPARQL 1.1 Update request: what the action changes." .
+
+app:Finding a rdfs:Class ;
+  rdfs:comment "A reason why an action is refused. rdfs:label is the message for the person." .
+
+# ---------------------------------------------------------------------------
+# 7. Views
+# ---------------------------------------------------------------------------
+
+app:View a rdfs:Class ;
+  rdfs:comment """A list of rows that a person reads. Its meaning:
+    1. The account must have one of the roles in app:actor.
+    2. The rows are the members of app:shows that the role may read (app:readableBy) and, with
+       app:inState, that are in that state.
+    3. With a search text, a row is kept when the value of one of app:searchOn contains the text,
+       without regard to upper and lower case (both are compared in Unicode lower case). Spaces
+       before and after the text are ignored; a text that is empty or has only spaces keeps every
+       row.
+    4. The rows are sorted by app:orderBy, a list of nodes with sh:path, app:descending and
+       app:ignoreCase. Texts are compared by the app:collation of the model.
+    5. Each row shows app:column, a list of nodes with sh:path (a property or a sequence path) and,
+       optionally, sh:name; without it, the sh:name of the property's shape.
+    6. When no row may be shown at all, the view shows app:emptyText; when rows exist but none
+       matches the search, app:noMatchText (or app:emptyText, if it has none).""" .
+app:shows a rdf:Property ; rdfs:range app:Entity .
+app:inState a rdf:Property ; rdfs:range app:State ;
+  rdfs:comment "On a view: only the rows in this state. On an action: the target must be in this state." .
+app:column a rdf:Property .
+app:searchOn a rdf:Property ; rdfs:comment "An rdf:List of paths." .
+app:orderBy a rdf:Property .
+app:descending a rdf:Property ; rdfs:range xsd:boolean .
+app:ignoreCase a rdf:Property ; rdfs:range xsd:boolean ;
+  rdfs:comment "With true: texts are compared without regard to upper and lower case; texts that differ only in case are equal, and the next order decides." .
+app:emptyText a rdf:Property .
+app:noMatchText a rdf:Property .
+app:rowAction a rdf:Property ; rdfs:range app:Action ;
+  rdfs:comment "An action offered on each row: its target is the row. It is offered only to its own actors." .
+app:viewAction a rdf:Property ; rdfs:range app:Action ;
+  rdfs:comment "An action without a target, offered on the view." .
+
+# ---------------------------------------------------------------------------
+# 8. Use cases
+# ---------------------------------------------------------------------------
+
+app:UseCase a rdfs:Class ;
+  rdfs:comment "A goal of a person: a view, the actions that serve it, or both. app:id is its id (UC-001)." .
+app:id a rdf:Property .
+app:view a rdf:Property ; rdfs:range app:View .
+app:action a rdf:Property ; rdfs:range app:Action .
+
+# ---------------------------------------------------------------------------
+# 9. Sources, interpretations and open points
+# ---------------------------------------------------------------------------
+# Every entity, property shape, derived value, state, invariant, role, action, finding and view names
+# where it comes from with prov:wasDerivedFrom: a source, or an interpretation when the source does
+# not say it.
+
+app:Source a rdfs:Class ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:comment "A part of a document that the model comes from: rdfs:label names it, prov:value quotes it, prov:wasQuotedFrom is the document (prov:atLocation, an IRI that can be opened)." .
+
+app:Requirement a rdfs:Class ;
+  rdfs:subClassOf app:Source ;
+  rdfs:comment "A source that is a requirement in a catalog: app:id is its id, app:kind says whether it is functional, non-functional or a constraint. A functional requirement is realized by the parts that name it; the model check lists those that no part names." .
+app:kind a rdf:Property ; rdfs:domain app:Requirement ; rdfs:range app:RequirementKind .
+app:RequirementKind a rdfs:Class .
+app:Functional a app:RequirementKind ; rdfs:label "Functional" .
+app:NonFunctional a app:RequirementKind ; rdfs:label "Non-functional" .
+app:Constraint a app:RequirementKind ; rdfs:label "Constraint" .
+app:outsideTheModel a rdf:Property ;
+  rdfs:domain app:Requirement ;
+  rdfs:comment "Why a requirement is not in the model: it holds for the whole system, and an architecture decision or a test outside the model meets it (a response time, a technology)." .
+app:laterRelease a rdf:Property ;
+  rdfs:domain app:Requirement ;
+  rdfs:comment "Why a requirement is not in the model yet: a use case of a later release realizes it. The model holds the parts of the current release only; the requirement stays in the catalog, with its text." .
+
+app:Interpretation a rdfs:Class ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:comment "A decision that the source does not make, made so that the application can work. rdfs:label names it, rdfs:comment says it, prov:wasDerivedFrom gives the sources it reads, app:alternative the readings that were not taken. A person accepts, corrects or replaces it." .
+app:alternative a rdf:Property ; rdfs:domain app:Interpretation .
+app:acceptedOn a rdf:Property ; rdfs:domain app:Interpretation ; rdfs:range xsd:date ;
+  rdfs:comment "The day a person accepted the interpretation. An interpretation without it waits for review." .
+
+app:OpenPoint a rdfs:Class ;
+  rdfs:subClassOf prov:Entity ;
+  rdfs:comment "A question that the model leaves open: nothing in the model decides it. rdfs:label names it, rdfs:comment says what has to be decided." .

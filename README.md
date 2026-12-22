@@ -11,6 +11,7 @@ Each folder is one self-contained demo.
 | [`choices/`](choices/) | One generic decision app with two domains: the architecture styles of `cloud-architecture/`, and a decision tree for ChatGPT models; the checks that find gaps and conflicts in a model |
 | [`ontoforms/`](ontoforms/) | A playground with labs to learn how to build forms from an ontology: edit the SHACL shapes, and the form, rendered by JSON Forms, follows |
 | [`eligibility/`](eligibility/) | A generic wizard for applications under a law or an ordinance: knowledge models with their rules as SPARQL and their texts in several languages, run by three stacks (React + Bun in the browser, Vaadin + Spring Boot, Spring Boot + Flowable) that shared test cases check against each other. Three domains: the early withdrawal of pension money for a home (BVG Art. 30a–30g, WEFV), the vested benefit in cash (FZG) and the maternity and other parent's allowance (EOG); the first two share modules of knowledge |
+| [`app-model/`](app-model/) | Is an ontology a better ground than markdown specifications and a relational model? Applications from one knowledge model per domain (entities, rules, states, access to rows, actions, views, each with its source), a reference engine that runs it and is the oracle of every stack, and generators for each stack. The core and one stack, tested on a fixture without a domain |
 
 > **Demonstrations only.** `imci-fever` is not a medical device: do not use it to assess or treat anyone.
 > `eligibility` is not legal or financial advice.

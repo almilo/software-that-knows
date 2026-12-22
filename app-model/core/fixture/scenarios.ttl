@@ -1,0 +1,65 @@
+# The scenarios of the fixture, on data.ttl. A scenario gives no expected result: the reference
+# engine gives it. The vocabulary is in core/vocabulary/scenario.ttl.
+
+@prefix sc:   <https://example.org/scenario#> .
+@prefix s:    <https://example.org/fixture-scenarios#> .
+@prefix ex:   <https://example.org/fixture#> .
+@prefix d:    <https://example.org/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+s:items_in_the_root_order a sc:Scenario ;
+  rdfs:label "items are listed by title in the Unicode root order" ;
+  sc:useCase ex:UC1 ;
+  sc:steps ( [ sc:as d:account-3 ; sc:open ex:Items ] ) .
+
+s:search_matches_a_part_of_the_code a sc:Scenario ;
+  rdfs:label "search matches a part of the code, ignoring case" ;
+  sc:useCase ex:UC1 ;
+  sc:steps ( [ sc:as d:account-1 ; sc:open ex:Items ; sc:search " u0 " ] ) .
+
+s:take_a_free_unit a sc:Scenario ;
+  rdfs:label "a holder takes a free unit; the free units go down" ;
+  sc:useCase ex:UC2 ;
+  sc:steps ( [ sc:as d:account-3 ; sc:do ex:TakeItem ; sc:on d:item-4 ]
+             [ sc:as d:account-3 ; sc:open ex:Items ; sc:search "drill" ] ) .
+
+s:no_free_unit a sc:Scenario ;
+  rdfs:label "an item without a free unit is refused" ;
+  sc:useCase ex:UC2 ;
+  sc:steps ( [ sc:as d:account-3 ; sc:do ex:TakeItem ; sc:on d:item-1 ] ) .
+
+s:hold_limit_reached a sc:Scenario ;
+  rdfs:label "a third open hold is refused" ;
+  sc:useCase ex:UC2 ;
+  sc:steps ( [ sc:as d:account-2 ; sc:do ex:TakeItem ; sc:on d:item-4 ] ) .
+
+s:keeper_cannot_take a sc:Scenario ;
+  rdfs:label "a keeper cannot take an item" ;
+  sc:useCase ex:UC2 ;
+  sc:steps ( [ sc:as d:account-1 ; sc:do ex:TakeItem ; sc:on d:item-4 ] ) .
+
+s:account_without_a_holder_record a sc:Scenario ;
+  rdfs:label "an account without a holder record cannot take an item" ;
+  sc:useCase ex:UC2 ;
+  sc:steps ( [ sc:as d:account-4 ; sc:do ex:TakeItem ; sc:on d:item-4 ] ) .
+
+s:open_holds_of_the_holder a sc:Scenario ;
+  rdfs:label "a holder sees only their own open holds, the oldest first" ;
+  sc:useCase ex:UC3 ;
+  sc:steps ( [ sc:as d:account-2 ; sc:open ex:OpenHolds ] ) .
+
+s:release_then_take_again a sc:Scenario ;
+  rdfs:label "after the release, the unit is free again" ;
+  sc:useCase ex:UC3 ;
+  sc:steps ( [ sc:as d:account-2 ; sc:do ex:ReleaseHold ; sc:on d:hold-1 ]
+             [ sc:as d:account-3 ; sc:do ex:TakeItem ; sc:on d:item-1 ] ) .
+
+s:hold_of_another_holder a sc:Scenario ;
+  rdfs:label "a holder cannot release the hold of another holder" ;
+  sc:useCase ex:UC3 ;
+  sc:steps ( [ sc:as d:account-3 ; sc:do ex:ReleaseHold ; sc:on d:hold-1 ] ) .
+
+s:released_hold a sc:Scenario ;
+  rdfs:label "a released hold cannot be released again" ;
+  sc:useCase ex:UC3 ;
+  sc:steps ( [ sc:as d:account-3 ; sc:do ex:ReleaseHold ; sc:on d:hold-3 ] ) .

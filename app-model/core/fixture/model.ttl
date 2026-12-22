@@ -1,0 +1,269 @@
+# The fixture of the core: the smallest model that uses every part of the application vocabulary
+# that a domain uses. It is not a domain: its names are neutral (an item, a holder, a hold), and its
+# requirements are in README.md, beside this file. The tests of the core (core/engine) and of each
+# stack generator run on it, so they need no domain.
+#
+# A holder takes one unit of an item and releases it later. An item has a stock; the free units are
+# the stock minus the open holds. A holder has at most two open holds.
+#
+# The parts, in the order of app.ttl:
+#   1. Entities   2. Derived values   3. States   4. Invariants   5. Roles   6. Actions   7. Views
+#   8. Use cases   9. Sources
+
+@prefix app:  <https://example.org/app#> .
+@prefix ex:   <https://example.org/fixture#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex: a owl:Ontology ;
+  rdfs:label "Fixture" ;
+  owl:imports app: ;
+  app:accountClass ex:Account ;
+  app:roleProperty ex:role ;
+  app:collation app:unicodeRoot ;
+  app:dateTimePattern "yyyy-MM-dd HH:mm" ;
+  sh:declare [ sh:prefix "ex" ; sh:namespace "https://example.org/fixture#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# 1. Entities
+# ---------------------------------------------------------------------------
+
+ex:stock a app:Feature ; rdfs:label "stock" ; prov:wasDerivedFrom ex:R-1 .
+ex:hold  a app:Feature ; rdfs:label "hold"  ; prov:wasDerivedFrom ex:R-2 .
+
+ex:Account a app:External ;
+  rdfs:label "Account"@en ;
+  rdfs:comment "The name, password and role a person signs in with."@en ;
+  prov:wasDerivedFrom ex:R-4 .
+
+ex:AccountShape a sh:NodeShape ;
+  sh:targetClass ex:Account ;
+  sh:property
+    [ sh:path ex:username ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+      sh:maxLength 60 ; sh:order 1 ; sh:name "Username"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:username ; app:unique true ; sh:message "This username is already taken."@en ;
+      prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:password ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+      sh:order 2 ; sh:name "Password"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:role ; sh:in ( ex:holderRole ex:keeperRole ) ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:order 3 ; sh:name "Role"@en ; prov:wasDerivedFrom ex:R-4 ] ;
+  app:readableBy [ app:role ex:keeperRole ] ,
+                 [ app:role ex:holderRole ; app:when [ sh:prefixes ex: ; sh:ask "ASK { FILTER ($this = $account) }" ] ] .
+
+ex:password a app:Secret ; prov:wasDerivedFrom ex:R-4 .
+
+ex:Holder a app:Entity ;
+  app:feature ex:hold ;
+  rdfs:label "Holder"@en ;
+  rdfs:comment "A person who takes items. Each holder signs in with an account."@en ;
+  prov:wasDerivedFrom ex:R-2 .
+
+ex:HolderShape a sh:NodeShape ;
+  sh:targetClass ex:Holder ;
+  sh:property
+    [ sh:path ex:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+      sh:maxLength 100 ; sh:order 1 ; sh:name "Name"@en ; prov:wasDerivedFrom ex:R-2 ] ,
+    [ sh:path ex:account ; sh:class ex:Account ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ;
+      sh:name "Account"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:account ; app:unique true ; sh:message "This account already belongs to a holder."@en ;
+      prov:wasDerivedFrom ex:R-4 ] ;
+  app:readableBy [ app:role ex:keeperRole ] ,
+                 [ app:role ex:holderRole ; app:when [ sh:prefixes ex: ; sh:ask "ASK { $this ex:account $account }" ] ] .
+
+ex:Item a app:Entity ;
+  app:feature ex:stock ;
+  rdfs:label "Item"@en ;
+  rdfs:comment "A thing with a number of units that are not told apart."@en ;
+  prov:wasDerivedFrom ex:R-1 .
+
+ex:ItemShape a sh:NodeShape ;
+  sh:targetClass ex:Item ;
+  sh:property
+    [ sh:path ex:title ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+      sh:maxLength 200 ; sh:order 1 ; sh:name "Title"@en ; prov:wasDerivedFrom ex:R-1 ] ,
+    [ sh:path ex:code ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[A-Z]{2}[0-9]{2}$" ;
+      sh:order 2 ; sh:name "Code"@en ; prov:wasDerivedFrom ex:R-1 ] ,
+    [ sh:path ex:code ; app:unique true ; sh:message "Another item has this code."@en ;
+      prov:wasDerivedFrom ex:R-1 ] ,
+    [ sh:path ex:units ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ;
+      sh:maxInclusive 99 ; sh:order 3 ; sh:name "Units"@en ; prov:wasDerivedFrom ex:R-1 ] ,
+    [ sh:path ex:freeUnits ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 4 ;
+      sh:name "Free"@en ; prov:wasDerivedFrom ex:R-1 ] ;
+  app:readableBy [ app:role ex:holderRole ] , [ app:role ex:keeperRole ] .
+
+ex:Hold a app:Entity ;
+  app:feature ex:hold ;
+  rdfs:label "Hold"@en ;
+  rdfs:comment "The record that a holder took one unit of an item, from a time until the release. A released hold stays."@en ;
+  prov:wasDerivedFrom ex:R-2 , ex:R-3 .
+
+ex:HoldShape a sh:NodeShape ;
+  sh:targetClass ex:Hold ;
+  sh:property
+    [ sh:path ex:item ; sh:class ex:Item ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ;
+      sh:name "Item"@en ; prov:wasDerivedFrom ex:R-2 ] ,
+    [ sh:path ex:holder ; sh:class ex:Holder ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ;
+      sh:name "Holder"@en ; prov:wasDerivedFrom ex:R-2 ] ,
+    [ sh:path ex:heldAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "Taken"@en ; prov:wasDerivedFrom ex:R-2 ] ,
+    [ sh:path ex:releasedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ;
+      sh:name "Released"@en ; prov:wasDerivedFrom ex:R-3 ] ;
+  app:readableBy [ app:role ex:keeperRole ] ,
+                 [ app:role ex:holderRole ; app:when [ sh:prefixes ex: ; sh:ask "ASK { $this ex:holder/ex:account $account }" ] ] .
+
+# ---------------------------------------------------------------------------
+# 2. Derived values
+# ---------------------------------------------------------------------------
+
+ex:freeUnits a app:Derived ;
+  rdfs:label "Free units"@en ;
+  rdfs:comment "The units of an item minus its open holds."@en ;
+  prov:wasDerivedFrom ex:R-1 .
+
+ex:ItemShape sh:rule [
+  a sh:SPARQLRule ; sh:order 1 ; sh:prefixes ex: , app: ;
+  sh:construct """
+    CONSTRUCT { $this ex:freeUnits ?free }
+    WHERE {
+      $this ex:units ?units .
+      { SELECT (COUNT(?hold) AS ?held) WHERE { ?hold ex:item $this ; app:state ex:Open } }
+      BIND (?units - ?held AS ?free)
+    }""" ] .
+
+# ---------------------------------------------------------------------------
+# 3. States
+# ---------------------------------------------------------------------------
+
+ex:Open a app:State ;
+  app:stateOf ex:Hold ;
+  rdfs:label "Open"@en ;
+  app:condition [ sh:prefixes ex: ; sh:ask "ASK { FILTER NOT EXISTS { $this ex:releasedAt ?released } }" ] ;
+  prov:wasDerivedFrom ex:R-2 .
+
+ex:Released a app:State ;
+  app:stateOf ex:Hold ;
+  rdfs:label "Released"@en ;
+  app:condition [ sh:prefixes ex: ; sh:ask "ASK { $this ex:releasedAt ?released }" ] ;
+  prov:wasDerivedFrom ex:R-3 .
+
+# ---------------------------------------------------------------------------
+# 4. Invariants
+# ---------------------------------------------------------------------------
+
+ex:ItemShape sh:sparql [
+  a sh:SPARQLConstraint ; sh:prefixes ex: ;
+  sh:message "No unit of {?title} is free."@en ;
+  sh:select """
+    SELECT $this ?title WHERE { $this ex:freeUnits ?free ; ex:title ?title FILTER (?free < 0) }""" ;
+  prov:wasDerivedFrom ex:R-2 ] .
+
+ex:HolderShape sh:sparql [
+  a sh:SPARQLConstraint ; sh:prefixes ex: , app: ;
+  sh:message "You hold two items. Release one first."@en ;
+  sh:select """
+    SELECT $this WHERE { ?hold ex:holder $this ; app:state ex:Open }
+    GROUP BY $this HAVING (COUNT(?hold) > 2)""" ;
+  prov:wasDerivedFrom ex:R-2 ] .
+
+# ---------------------------------------------------------------------------
+# 5. Roles
+# ---------------------------------------------------------------------------
+
+ex:holderRole a app:Role ; app:code "HOLDER" ; rdfs:label "Holder"@en ; prov:wasDerivedFrom ex:R-4 .
+ex:keeperRole a app:Role ; app:code "KEEPER" ; rdfs:label "Keeper"@en ;
+  rdfs:comment "Sees every item, but takes none."@en ; prov:wasDerivedFrom ex:R-4 .
+
+# ---------------------------------------------------------------------------
+# 6. Actions
+# ---------------------------------------------------------------------------
+
+ex:TakeItem a app:Action ;
+  app:feature ex:hold ;
+  rdfs:label "Take"@en ;
+  app:actor ex:holderRole ;
+  app:target ex:Item ;
+  app:precondition [ sh:prefixes ex: ; sh:ask "ASK { ?holder ex:account $account }" ] ;
+  app:creates [ app:variable "hold" ; app:class ex:Hold ] ;
+  app:effect """
+    PREFIX ex: <https://example.org/fixture#>
+    INSERT { $hold a ex:Hold ; ex:item $this ; ex:holder ?holder ; ex:heldAt $now }
+    WHERE { ?holder ex:account $account }""" ;
+  app:confirmation [ sh:prefixes ex: ; sh:select "SELECT ?title WHERE { $this ex:title ?title }" ;
+                     rdfs:label "You took {?title}."@en ] ;
+  prov:wasDerivedFrom ex:R-2 .
+
+ex:ReleaseHold a app:Action ;
+  app:feature ex:hold ;
+  rdfs:label "Release"@en ;
+  app:actor ex:holderRole ;
+  app:target ex:Hold ;
+  app:inState ex:Open ;
+  app:effect """
+    PREFIX ex: <https://example.org/fixture#>
+    INSERT { $this ex:releasedAt $now } WHERE { }""" ;
+  app:confirmation [ sh:prefixes ex: ; sh:select "SELECT ?title WHERE { $this ex:item/ex:title ?title }" ;
+                     rdfs:label "You released {?title}."@en ] ;
+  prov:wasDerivedFrom ex:R-3 .
+
+# ---------------------------------------------------------------------------
+# 7. Views
+# ---------------------------------------------------------------------------
+
+ex:Items a app:View ;
+  app:feature ex:stock ;
+  rdfs:label "Items"@en ;
+  app:actor ex:holderRole , ex:keeperRole ;
+  app:shows ex:Item ;
+  app:column ( [ sh:path ex:title ] [ sh:path ex:code ] [ sh:path ex:freeUnits ] ) ;
+  app:searchOn ( ex:title ex:code ) ;
+  app:orderBy ( [ sh:path ex:title ; app:ignoreCase true ] [ sh:path ex:code ] ) ;
+  app:emptyText "There are no items yet."@en ;
+  app:noMatchText "No items match your search."@en ;
+  app:rowAction ex:TakeItem ;
+  prov:wasDerivedFrom ex:R-1 .
+
+ex:OpenHolds a app:View ;
+  app:feature ex:hold ;
+  rdfs:label "Open holds"@en ;
+  app:actor ex:holderRole ;
+  app:shows ex:Hold ;
+  app:inState ex:Open ;
+  app:column ( [ sh:path ( ex:item ex:title ) ; sh:name "Title"@en ] [ sh:path ex:heldAt ] ) ;
+  app:orderBy ( [ sh:path ex:heldAt ] ) ;
+  app:emptyText "You hold no items."@en ;
+  app:rowAction ex:ReleaseHold ;
+  prov:wasDerivedFrom ex:R-3 .
+
+# ---------------------------------------------------------------------------
+# 8. Use cases
+# ---------------------------------------------------------------------------
+
+ex:UC1 a app:UseCase ; app:id "UC-1" ; rdfs:label "Find Item"@en ; app:view ex:Items ;
+  prov:wasDerivedFrom ex:R-1 .
+ex:UC2 a app:UseCase ; app:id "UC-2" ; rdfs:label "Take Item"@en ; app:action ex:TakeItem ;
+  prov:wasDerivedFrom ex:R-2 .
+ex:UC3 a app:UseCase ; app:id "UC-3" ; rdfs:label "Release Item"@en ; app:view ex:OpenHolds ;
+  app:action ex:ReleaseHold ; prov:wasDerivedFrom ex:R-3 .
+
+# ---------------------------------------------------------------------------
+# 9. Sources
+# ---------------------------------------------------------------------------
+
+ex:requirements rdfs:label "Requirements of the fixture" ; prov:atLocation <README.md> .
+
+ex:R-1 a app:Requirement ; app:id "R-1" ; app:kind app:Functional ; prov:wasQuotedFrom ex:requirements ;
+  rdfs:label "R-1 Find Item" ;
+  prov:value "A person finds an item by a part of its title or code, and sees how many units are free." .
+ex:R-2 a app:Requirement ; app:id "R-2" ; app:kind app:Functional ; prov:wasQuotedFrom ex:requirements ;
+  rdfs:label "R-2 Take Item" ;
+  prov:value "A holder takes one free unit of an item; a holder has at most two open holds." .
+ex:R-3 a app:Requirement ; app:id "R-3" ; app:kind app:Functional ; prov:wasQuotedFrom ex:requirements ;
+  rdfs:label "R-3 Release Item" ;
+  prov:value "A holder releases an open hold of their own; the unit is free again." .
+ex:R-4 a app:Requirement ; app:id "R-4" ; app:kind app:Constraint ; prov:wasQuotedFrom ex:requirements ;
+  rdfs:label "R-4 Accounts" ;
+  prov:value "A person signs in with an account, as a holder or as a keeper. A keeper takes no item." .

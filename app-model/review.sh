@@ -13,24 +13,27 @@
 #                domains/<domain>/model/acceptance.ttl. Glossaries: the terms of the domain and
 #                those of the knowledge model.
 #   demo         Starts the generated application with the original test data at http://localhost:8080.
-#                The first time, it generates and tests the application first (about 3 minutes).
+#                The first time, it generates and tests the application first (at most 3 minutes).
 #                Stop it with Ctrl+C. After a change of the knowledge model, run slice, then demo.
 #   model        The tests of the core, of the knowledge model and of the generator (about 10 seconds).
-#   slice        Generates the application and runs the original tests and the scenarios on it (1 minute).
-#   browser      The same, with the original browser tests in Chromium (about 3 minutes).
-#   mutate       Changes one rule in a copy of the knowledge model: an original test must fail (1 minute).
-#   oracle       Changes the same rule in the generated code only: a scenario must fail (1 minute).
-#   all          workbench, model, slice, mutate, oracle (about 3 minutes). It does not open
+#   slice        Generates the application and runs its tests and the scenarios on it (at most 1 minute).
+#   browser      The same, with the browser tests (at most 3 minutes).
+#   mutate       Changes one rule in a copy of the knowledge model: a test of the original behaviour must fail
+#                (at most 1 minute).
+#   oracle       Changes the same rule in the generated code only: a scenario must fail (at most
+#                1 minute).
+#   all          workbench, model, slice, mutate, oracle (at most 3 minutes). It does not open
 #                the page; at the end it shows where it is.
 #
 # Other commands:
 #
-#   check        Checks the tools: Java 25, Maven, git, and Docker. Each step does it first.
+#   check        Checks the tools: Java 25, Maven, git, Docker, and those of the stack. Each step does it first.
 #   snapshot     After a change of the knowledge model: copies the generated code of the last slice to
 #                generated/, and writes workbench.html: the copies in Git.
 #   help         Shows this text.
 #
-# The settings are in domains/<domain>/review.env and domains/<domain>/targets/<stack>/review.env.
+# The settings are in domains/<domain>/review.env and domains/<domain>/targets/<stack>/review.env, and the
+# commands of a stack in stacks/<stack>/review.sh.
 # Everything the steps write goes to .review/<domain>/ (not in Git).
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
@@ -74,6 +77,8 @@ fi
 source "$domain_dir/review.env"
 # shellcheck source=/dev/null
 source "$target_dir/review.env"
+# shellcheck source=/dev/null
+source "$root/stacks/$stack/review.sh"
 out="$root/.review/$domain"
 app="$out/$stack/app"
 pages=()
@@ -115,6 +120,7 @@ check() {
   command -v git >/dev/null || fail "git is not installed"
   if [ "${1:-}" = docker ]; then
     docker info >/dev/null 2>&1 || fail "Docker does not answer: start Docker (this step needs a database)"
+    stack_check
     pass "Java $version, Maven, git, Docker"
   else
     pass "Java $version, Maven, git"
@@ -169,13 +175,13 @@ slice() {
   local flag=()
   [ "${1:-}" = "--browser" ] && flag=(--browser)
   local name=slice; [ ${#flag[@]} -eq 0 ] || name=browser
-  say "$name: generates ${use_cases[*]} on the starter, runs the original tests ${flag[*]:+(with the browser) }and the scenarios"
+  say "$name: generates ${use_cases[*]}, runs the tests ${flag[*]:+(with the browser) }and the scenarios"
   check docker
   mkdir -p "$out/$stack"
   "$target_dir/build.sh" ${flag[@]+"${flag[@]}"} "$app" "${use_cases[@]}" > "$out/$stack/slice.log" 2>&1 \
-    || { grep -E "Tests run:|FAIL|ERROR\] +[A-Za-z]" "$out/$stack/slice.log" | head -40; fail "the slice (log: $out/$stack/slice.log)"; }
-  grep -E "Tests run: [0-9]+, F[^-]*$" "$out/$stack/slice.log" | sed 's/^\[INFO\] /  /'
-  pass "the original tests and the scenarios pass on the generated code (log: $out/$stack/slice.log)"
+    || { stack_problems "$out/$stack/slice.log" || tail -5 "$out/$stack/slice.log"; fail "the slice (log: $out/$stack/slice.log)"; }
+  stack_summary "$out/$stack/slice.log"
+  pass "the tests and the scenarios pass on the generated code (log: $out/$stack/slice.log)"
   snapshot_check
 }
 
@@ -205,20 +211,20 @@ snapshot() {
 }
 
 mutate() {
-  say "mutate: $mutate_says; an original test must fail"
+  say "mutate: $mutate_says; a test of the original behaviour must fail"
   check docker
   local mutant="$out/$stack/mutant-model"
   rm -rf "$mutant" && mkdir -p "$mutant"
   cp "$domain_dir/model/"*.ttl "$mutant/"
   replace "$mutant/$mutate_file" "$mutate_from" "$mutate_to"
-  if MODEL_DIR="$mutant" "$target_dir/build.sh" "$out/$stack/mutant" "${use_cases[@]}" > "$out/$stack/mutate.log" 2>&1; then
+  if MODEL_DIR="$mutant" "$target_dir/build.sh" ${mutate_flags[@]+"${mutate_flags[@]}"} "$out/$stack/mutant" "${use_cases[@]}" > "$out/$stack/mutate.log" 2>&1; then
     fail "all tests pass with a changed knowledge model: the tests do not depend on it"
   fi
-  grep -q "$mutate_test" "$out/$stack/mutate.log" \
+  stack_failures "$out/$stack/mutate.log" | grep -qF "$mutate_test" \
     || fail "the build failed, but not in $mutate_test (log: $out/$stack/mutate.log)"
   printf '  the tests that fail, as expected:\n'
-  grep -E "^\[ERROR\]   [A-Za-z0-9]+Test\.[A-Za-z0-9_]+" "$out/$stack/mutate.log" | sed 's/^\[ERROR\]   /    /; s/[:(].*//' | sort -u || true
-  pass "the original test $mutate_test fails when the knowledge model changes (the knowledge model in Git does not change)"
+  stack_failures "$out/$stack/mutate.log" | sed 's/^/    /'
+  pass "the test $mutate_test fails when the knowledge model changes (the knowledge model in Git does not change)"
 }
 
 # The test of the scenarios compares the stack with the engine. A change in the generated code that
@@ -230,13 +236,13 @@ oracle() {
   local copy="$out/$stack/oracle"
   rm -rf "$copy" && cp -R "$app" "$copy"
   replace "$copy/$oracle_file" "$oracle_from" "$oracle_to"
-  if (cd "$copy" && ./mvnw -B test -Dtest=ModelScenariosTest -Dsurefire.failIfNoSpecifiedTests=false) > "$out/$stack/oracle.log" 2>&1; then
+  if (cd "$copy" && stack_scenarios) > "$out/$stack/oracle.log" 2>&1; then
     fail "the scenarios pass on changed code: they do not compare the stack with the engine"
   fi
-  grep -q "$oracle_test" "$out/$stack/oracle.log" \
+  stack_failures "$out/$stack/oracle.log" | grep -qF "$oracle_test" \
     || fail "the build failed, but not in $oracle_test (log: $out/$stack/oracle.log)"
   printf '  the scenarios that fail, as expected:\n'
-  grep -E "^\[ERROR\]   ModelScenariosTest\.[a-z_]+" "$out/$stack/oracle.log" | sed 's/^\[ERROR\]   /    /; s/[:(].*//' | sort -u || true
+  stack_failures "$out/$stack/oracle.log" | sed 's/^/    /'
   pass "the scenario $oracle_test fails when the generated code differs from the knowledge model"
 }
 
@@ -244,13 +250,12 @@ demo() {
   say "demo: the generated application with the original test data"
   check docker
   if [ ! -d "$app" ]; then
-    printf 'There is no generated application yet: generating and testing it first (about 3 minutes).\n'
+    printf 'There is no generated application yet: generating and testing it first (%s).\n' "$demo_time"
     slice
   fi
   say "demo: open http://localhost:8080 (stop with Ctrl+C)"
   printf '%s\n\n' "$demo_text"
-  # Only this computer can open it: it has accounts with known passwords, or no sign-in.
-  cd "$app" && ./mvnw -B -q spring-boot:test-run -Dspring-boot.run.arguments=--server.address=127.0.0.1
+  cd "$app" && stack_demo
 }
 
 case "$step" in

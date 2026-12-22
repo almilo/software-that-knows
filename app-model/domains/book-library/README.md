@@ -34,8 +34,9 @@ No installation is necessary to read this example.
 
 | What | Where |
 | --- | --- |
-| The workbench: the original spec beside the generated spec, the acceptance and the glossaries | [Spring and Vaadin](targets/spring-vaadin/workbench.html) |
-| The generated code | [Spring and Vaadin](targets/spring-vaadin/generated/) |
+| A video of the workbench, with captions and without sound (5 minutes): from the check of the extraction to the change of a rule | [`workbench-demo.mp4`](workbench-demo.mp4) |
+| The workbench: the original spec beside the generated spec, the acceptance and the glossaries | [Spring and Vaadin](targets/spring-vaadin/workbench.html), [React and Bun](targets/react-bun/workbench.html) |
+| The generated code | [Spring and Vaadin](targets/spring-vaadin/generated/), [React and Bun](targets/react-bun/generated/src/generated/). For React and Bun it is data, which a [runtime](../../stacks/react-bun/runtime/) shows |
 | The knowledge model | [`book-library.ttl`](model/book-library.ttl) |
 
 GitHub shows the source text of an HTML file. To use the workbench, choose "Download raw file" on its page and open the file in a
@@ -76,11 +77,29 @@ download the libraries. After that, the demo starts in less than 1 minute.
 - The workbench is one file without a connection to a server. The results of a review stay in the browser until somebody
   copies them.
 
+## The same knowledge model on a second technology
+
+`book-library/react-bun` is the same release on React, Bun and PostgreSQL. In every command of this page, it can take the place of
+`book-library/spring-vaadin`. It also needs [Bun](https://bun.sh), and Google Chrome for `browser` and `mutate`. Its demo looks different: a button is in each row, and a search starts
+while a person types. Such differences are decisions of the technology, and the view **Acceptance** lists them.
+
+| Part | For the second technology |
+| --- | --- |
+| Knowledge model, scenarios, expected results, test data, vocabulary | No change |
+| Results of the acceptance | The 3 confirmed items stay confirmed. Only the 5 decisions of the technology are new |
+| Core | The code that reads views, actions and scenarios moved from the first generator into the core. The code generated for the first technology did not change |
+| New for every domain | A generator (about 290 lines of Java) and a runtime (about 730 lines of TypeScript and CSS) |
+| New for this domain | 3 statements in [`mapping.ttl`](targets/react-bun/mapping.ttl), and the tests |
+
+**How it is tested:** the 23 scenarios with the results of the reference engine, over HTTP and with a sign-in; 4 tests of the access; 2 tests
+with actions at the same time; and the tutorial's 14 browser tests. The original browser tests operate the parts of Vaadin, so they
+cannot run here: they are written again, step by step, for this user interface.
+
 ## More checks
 
 | Command | What it shows | Time |
 | --- | --- | --- |
-| `./review.sh book-library/spring-vaadin model` | The knowledge model is consistent, and the reference engine gives the results that the tutorial's tests expect (140 tests, with those of the core) | 10 s |
+| `./review.sh book-library/spring-vaadin model` | The knowledge model is consistent, and the reference engine gives the results that the tutorial's tests expect (141 tests with those of the core; 116 for `react-bun`) | 10 s |
 | `./review.sh book-library/spring-vaadin slice` | The generated application passes the tutorial's 31 tests without a browser, and gives the results of the engine in 23 scenarios (56 tests, with 2 of our own) | 1 min |
 | `./review.sh book-library/spring-vaadin browser` | The same, and the tutorial's 14 browser tests | 3 min |
 | `./review.sh book-library/spring-vaadin mutate` | The tests pass because of the knowledge model: a changed rule in the knowledge model makes an original test fail | 1 min |
@@ -93,18 +112,26 @@ To change a rule, change the knowledge model: edit [`model/book-library.ttl`](mo
 - **Names.** The names of the Java classes, the routes and the ids of the grids were chosen after reading the tutorial's
   tests. The names of the return view and the format of dates came from its code, not from its documents.
 - **Scope.** Only release 1.0. UC-004 to UC-007 are not in the knowledge model yet; some of them need forms, which the generators write only for an application without sign-in.
-- **One technology.** The claim that code is replaceable needs a second one from the same knowledge model. That is not done.
+- **Two technologies, one domain.** The second technology has no forms, so it cannot run the Pet Clinic. Both use PostgreSQL. Its browser
+  tests are our own copy of the original ones, not the original ones.
 - **Speed.** Every action checks the rules on all rows. It is correct for actions at the same time, not fast.
 - **Our own oracle.** The scenarios check that the code does what the knowledge model says. Only the review (steps 1 and 3) checks
   the knowledge model.
 
 The approach does not hold if: a generator needs a term of the domain; the vocabulary needs new terms for each application; the
-knowledge model is harder to review than the markdown; or the generators take more work than the applications they write.
+knowledge model is harder to review than the markdown; a second technology needs a change of the knowledge model; or the generators
+take more work than the applications they write.
+
+Two of these count against it so far. For the Pet Clinic, the generator grew by
+[more lines than it writes](../pet-clinic/README.md#what-it-cost); the main README says
+[why this has less weight now](../../README.md#what-the-knowledge-model-adds). The Pet Clinic also needed 24 new terms in the
+vocabulary. The second technology needed none.
 
 ## More to read
 
 - [`NOTES.md`](NOTES.md): how the knowledge model replaces each document of the tutorial, how the generators work, and open questions.
 - [`model/`](model/): the knowledge model, the scenarios with their results, and the results of the acceptance.
-- [`targets/spring-vaadin/generated/`](targets/spring-vaadin/generated/): the generated code, to read without a build.
+- [`targets/spring-vaadin/generated/`](targets/spring-vaadin/generated/) and [`targets/react-bun/generated/`](targets/react-bun/generated/): the
+  generated code, to read without a build.
 
 The licence of this work is MIT. The quotes from the tutorial belong to its authors.

@@ -12,10 +12,12 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -42,7 +44,7 @@ final class Acceptance {
     private final Comparison comparison;
     private final StringBuilder html = new StringBuilder();
     private final List<String> waiting = new ArrayList<>();
-    private int items;
+    private final Set<Resource> shown = new HashSet<>();
     private int confirmed;
 
     Acceptance(Model model, Model data, Model scenarios, Model answers, Comparison comparison) {
@@ -96,12 +98,27 @@ final class Acceptance {
             <p>The results are in this browser only. They become part of the project when they are in the file <code>%s</code>, beside the
             knowledge model: then the history is in Git, and each reviewer sees the same state.</p>
             <p><button id="copy">Copy the results</button> <a id="save" download="%s" hidden>Save as a file</a></p>
-            <details><summary>Content of the file</summary><pre id="answers"></pre></details></section>
-                """.formatted(html, esc(file), esc(file));
+            <details><summary>Content of the file</summary><pre id="answers"></pre></details>%s</section>
+                """.formatted(html, esc(file), esc(file), elsewhere());
     }
 
     String summary() {
-        return confirmed + " of " + items + " items are confirmed." + waiting.stream().map(line -> "\n  " + line).collect(Collectors.joining());
+        return confirmed + " of " + shown.size() + " items are confirmed." + waiting.stream().map(line -> "\n  " + line).collect(Collectors.joining());
+    }
+
+    // The answers about items that this page does not show, such as the decisions of another technology: the
+    // results keep them.
+    private String elsewhere() {
+        return answers.listSubjectsWithProperty(ABOUT).toList().stream().filter(answer -> !shown.contains(answer.getPropertyResourceValue(ABOUT)))
+                .sorted(Comparator.comparing(answer -> answer.getPropertyResourceValue(ABOUT).getURI()))
+                .map(answer -> "<i class=\"elsewhere\" data-item=\"" + esc(answer.getPropertyResourceValue(ABOUT).getURI()) + "\"" + data(answer) + "></i>")
+                .collect(Collectors.joining());
+    }
+
+    private static String data(Resource answer) {
+        return Map.of("answer", ANSWER, "text", RDFS.comment, "by", BY, "on", ON, "seen", SEEN, "reply", REPLY).entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> " data-" + e.getKey() + "=\"" + esc(string(answer, e.getValue())) + "\"").collect(Collectors.joining());
     }
 
     private <T> void section(String title, String text, List<T> all, Consumer<T> item) {
@@ -154,16 +171,14 @@ final class Acceptance {
     private void item(Resource item, String left, String right) {
         var seen = digest(label(item) + left + right);
         var answer = subjects(answers, ABOUT, item).findFirst();
-        items++;
+        shown.add(item);
         answer.ifPresent(a -> {
             var state = stateOf(a, seen);
             if (state.equals("confirmed")) confirmed++; else waiting.add(label(item) + ": " + state);
         });
         html.append("<details class=\"item\" id=\"").append(place(item)).append("\" data-item=\"").append(esc(item.getURI()))
                 .append("\" data-now=\"").append(seen).append("\"");
-        answer.ifPresent(a -> Map.of("answer", ANSWER, "text", RDFS.comment, "by", BY, "on", ON, "seen", SEEN, "reply", REPLY)
-                .entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .forEach(e -> html.append(" data-").append(e.getKey()).append("=\"").append(esc(string(a, e.getValue()))).append("\"")));
+        answer.ifPresent(a -> html.append(data(a)));
         html.append("><summary>").append(esc(label(item))).append(" <span class=\"status\"></span></summary>\n<div class=\"content\"><div class=\"pair\"><div class=\"left\">")
                 .append(left).append("</div><div class=\"generated\">")
                 .append(right.isEmpty() ? part("Examples to repeat in the application", "<p class=\"note\">No rule and no example shows this item: its text is the only basis of the review.</p>") : right)

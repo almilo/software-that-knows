@@ -12,6 +12,8 @@ import org.softwarethatknows.app.core.Rdf;
 import org.softwarethatknows.app.core.Scenarios;
 import org.softwarethatknows.app.relational.MigrationGenerator;
 import org.softwarethatknows.app.relational.Relational;
+import org.softwarethatknows.app.relational.ScenarioReader;
+import org.softwarethatknows.app.relational.Slice;
 
 // Generates the code of the stack from a knowledge model into a project: the migration of all entities,
 // the Java of the views and actions of the use cases named, and the test of their scenarios.
@@ -49,7 +51,7 @@ public final class Generate {
         }
         files.put("src/main/resources/db/migration/V002__knowledge_model.sql", new MigrationGenerator(relational).migration());
         files.putAll(JavaGenerator.files(reader, slice));
-        files.putAll(new ScenarioTestGenerator(knowledge, relational, reader, slice, data).files(Scenarios.load(knowledge, scenarios)));
+        files.putAll(new ScenarioTestGenerator(relational, reader, new ScenarioReader(knowledge, relational, slice, data)).files(Scenarios.load(knowledge, scenarios)));
         return files;
     }
 }

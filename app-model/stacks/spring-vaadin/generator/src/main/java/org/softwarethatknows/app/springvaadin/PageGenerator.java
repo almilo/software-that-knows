@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.jena.vocabulary.RDF;
+import org.softwarethatknows.app.relational.Slice;
 
 // The Java of the pages of some use cases, for an application without sign-in, package by feature:
 //   <base>.core.ui           what the pages share: PageParts, RowNotFoundException

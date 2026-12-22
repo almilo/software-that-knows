@@ -29,6 +29,8 @@ import org.softwarethatknows.app.core.Engine;
 import org.softwarethatknows.app.core.Knowledge;
 import org.softwarethatknows.app.core.Rdf;
 import org.softwarethatknows.app.core.Scenarios;
+import org.softwarethatknows.app.relational.ScenarioReader;
+import org.softwarethatknows.app.relational.Slice;
 import org.softwarethatknows.app.relational.Unsupported;
 
 // The test of the scenarios for the pages of an application without sign-in. The reference engine runs each
@@ -150,7 +152,7 @@ final class PageTestGenerator {
 
     private String with(String path, Optional<Resource> entity, Optional<Resource> row) {
         if (entity.isEmpty() || row.isEmpty()) return path;
-        return path.replace(":" + reader.idName(entity.get()), String.valueOf(ScenarioTestGenerator.id(row.get())));
+        return path.replace(":" + reader.idName(entity.get()), String.valueOf(ScenarioReader.id(row.get())));
     }
 
     // --- what a page shows ---

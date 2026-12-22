@@ -2,6 +2,7 @@ package org.softwarethatknows.app.springvaadin;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.softwarethatknows.app.relational.Slice;
 
 // The Java of the actions and the views of some use cases, package by feature:
 //   <base>.core.model        what every action uses: its exceptions, its transaction, the invariants

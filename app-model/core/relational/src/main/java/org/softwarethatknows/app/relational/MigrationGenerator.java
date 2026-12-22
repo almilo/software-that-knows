@@ -2,6 +2,7 @@ package org.softwarethatknows.app.relational;
 
 import static org.softwarethatknows.app.core.Rdf.statements;
 import static org.softwarethatknows.app.core.Rdf.string;
+import static org.softwarethatknows.app.core.Rdf.subjects;
 import static org.softwarethatknows.app.core.Rdf.values;
 import static org.softwarethatknows.app.core.Vocabulary.*;
 
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.jena.vocabulary.RDF;
 import org.softwarethatknows.app.relational.Relational.Column;
 import org.softwarethatknows.app.relational.Relational.Table;
 
@@ -33,7 +35,17 @@ public final class MigrationGenerator {
         this.translator = new SqlTranslator(relational);
     }
 
+    // The migration for a project that has the tables of the external entities already.
     public String migration() {
+        return migration(relational.tables().stream().filter(table -> !table.external()).toList());
+    }
+
+    // The migration for a project that has no table yet: the external entities get their tables too.
+    public String completeMigration() {
+        return migration(relational.tables());
+    }
+
+    private String migration(List<Table> tables) {
         values(relational.model(), SH_PROPERTY).flatMap(shape -> statements(shape.asResource()).stream())
                 .filter(statement -> Relational.FORM_TERMS.contains(statement.getPredicate())).findFirst().ifPresent(rule -> {
                     throw new Unsupported("Not generated yet in a migration: app:" + rule.getPredicate().getLocalName());
@@ -50,7 +62,6 @@ public final class MigrationGenerator {
                     CREATE COLLATION %s (provider = icu, locale = 'und-u-ks-level2', deterministic = false);
 
                     """.formatted(ORDERING, ORDERING_IGNORE_CASE));
-        var tables = relational.tables().stream().filter(table -> !table.external()).toList();
         tables.forEach(table -> sql.append(table(table)));
         tables.stream().filter(table -> !table.derived().isEmpty()).forEach(table -> sql.append(derivedView(table)));
         return sql.toString();
@@ -89,15 +100,21 @@ public final class MigrationGenerator {
         return constraints;
     }
 
-    private static List<String> checks(Column column) {
+    private List<String> checks(Column column) {
         var name = column.name();
         var checks = new ArrayList<String>();
         column.minLength().filter(n -> n > 0).ifPresent(n -> checks.add("char_length(" + name + ") >= " + n));
         column.pattern().ifPresent(pattern -> checks.add(name + " ~ " + SqlTranslator.quoted(pattern)));
+        if (column.roles()) checks.add(name + " IN (" + codes() + ")");
         if (!column.values().isEmpty()) checks.add(name + " IN (" + String.join(", ", column.values()) + ")");
         column.minimum().ifPresent(minimum -> checks.add(name + " >= " + minimum));
         column.maximum().ifPresent(maximum -> checks.add(name + " <= " + maximum));
         return checks;
+    }
+
+    // The codes of the roles as SQL literals.
+    private String codes() {
+        return subjects(relational.model(), RDF.type, ROLE_CLASS).map(role -> SqlTranslator.quoted(string(role, CODE))).sorted().collect(Collectors.joining(", "));
     }
 
     // One view with the columns of the table and its derived values: what a query reads.
@@ -111,6 +128,7 @@ public final class MigrationGenerator {
 
     private static String type(Column column) {
         if (column.reference()) return "BIGINT";
+        if (column.roles()) return "TEXT";
         var type = type(column.datatype().orElseThrow(() -> new Unsupported("A column without a datatype: " + column.property())));
         return type.equals("TEXT") ? column.maxLength().map(n -> "VARCHAR(" + n + ")").orElse(type) : type;
     }

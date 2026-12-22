@@ -25,7 +25,7 @@ class NoDomainTest {
         var found = new ArrayList<String>();
         for (var folder : List.of(ROOT.resolve("core"), ROOT.resolve("stacks"))) {
             try (var files = Files.walk(folder)) {
-                for (var file : files.filter(f -> f.toString().contains("/src/main/") && Files.isRegularFile(f)).toList()) {
+                for (var file : files.filter(NoDomainTest::isCode).filter(Files::isRegularFile).toList()) {
                     var lines = Files.readAllLines(file);
                     for (int i = 0; i < lines.size(); i++)
                         if (pattern.matcher(lines.get(i)).find())
@@ -34,6 +34,12 @@ class NoDomainTest {
             }
         }
         assertEquals(List.of(), found);
+    }
+
+    // The code of a module of Maven, or of the runtime of a stack without what others wrote.
+    private static boolean isCode(Path file) {
+        var path = file.toString();
+        return path.contains("/src/main/") || path.contains("/runtime/") && !path.contains("/node_modules/") && !path.endsWith(".lock");
     }
 
     // The words of every domain; a line that starts with # is a comment.

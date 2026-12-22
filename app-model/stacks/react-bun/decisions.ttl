@@ -1,0 +1,31 @@
+# The decisions of this stack that a person can see or must know: how its screens work, and how its code
+# keeps the rules of a model. They hold for every domain. The runtime follows them.
+
+@prefix stack: <https://example.org/stack/react-bun#> .
+@prefix app:   <https://example.org/app#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+stack:ActInTheRow a app:StackDecision ;
+  rdfs:label "An action: click the button in the row" ;
+  rdfs:comment "Each row has a button for each action. The action starts immediately, without a question before it. A person without the role for the action does not see its button." ;
+  app:alternative "Select a row, then click a button above the list; a question before each action." .
+
+stack:SearchWhileTyping a app:StackDecision ;
+  rdfs:label "A search starts while the person types" ;
+  rdfs:comment "The list changes when the person stops typing for a moment. There is no search button." ;
+  app:alternative "A search that starts with a button or with the Enter key." .
+
+stack:Names a app:StackDecision ;
+  rdfs:label "Names: the menu, the buttons and the addresses come from the knowledge model" ;
+  rdfs:comment "The menu and the title of a page show the name of the view, and a button shows the name of the action. The address of a page comes from the name of the view." ;
+  app:alternative "Addresses and names that a person chooses for each view." .
+
+stack:Session a app:StackDecision ;
+  rdfs:label "A person stays signed in for eight hours" ;
+  rdfs:comment "The session ends after eight hours, when the person logs out, or when the server stops." ;
+  app:alternative "A session that ends after some time without activity, or that continues after the server starts again." .
+
+stack:OneAfterTheOther a app:StackDecision ;
+  rdfs:label "Actions at the same time have the same result as one after the other" ;
+  rdfs:comment "Each action is one SERIALIZABLE transaction of PostgreSQL. If two actions conflict, the database refuses one of them, and it runs again from the start, at most 10 times. The code checks every rule on all rows after each action: this is correct, but not fast with many people at the same time." ;
+  app:alternative "Locks on rows, written for each rule: faster, but each new rule needs its own locks." .

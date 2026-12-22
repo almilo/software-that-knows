@@ -114,9 +114,10 @@
 
   // All answers, as the file beside the model. A JSON string is also a string of Turtle.
   function turtle() {
-    const given = items.filter(answerOf).map(item => {
-      const a = answerOf(item), text = (property, value) => value ? ` ;\n  ${property} ${JSON.stringify(value)}` : '';
-      return `[] a app:Answer ; app:about <${item.dataset.item}> ; app:answer "${a.answer}"` + text('rdfs:comment', a.text) + text('app:reply', a.reply)
+    const all = new Map([...document.querySelectorAll('.item, .elsewhere')].map(item => [item.dataset.item, answerOf(item)]).concat(Object.entries(mine)));
+    const given = [...all].filter(([, a]) => a).map(([about, a]) => {
+      const text = (property, value) => value ? ` ;\n  ${property} ${JSON.stringify(value)}` : '';
+      return `[] a app:Answer ; app:about <${about}> ; app:answer "${a.answer}"` + text('rdfs:comment', a.text) + text('app:reply', a.reply)
         + text('app:by', a.by) + ` ;\n  app:on "${a.on}"^^xsd:date ; app:seen "${a.seen}" .\n`;
     });
     return '# The answers of the acceptance page, one for each requirement or decision.\n\n'

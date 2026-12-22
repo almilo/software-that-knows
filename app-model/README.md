@@ -66,6 +66,12 @@ It does not show these parts:
 and a generator for each technology. The generators write only what the vocabulary can say; for
 another part of a knowledge model they stop and name it.
 
+**Why the size of a generator is not the measure.** Agents write code quickly, also the code of these generators. And many
+applications are built again anyway, in a migration or a modernisation. The hard part is then to find out what the application must
+do, and to show that the new one does it. A knowledge model keeps the first, and its expected results check the second. The
+[second technology](domains/book-library/README.md#the-same-knowledge-model-on-a-second-technology) for the Book Library is a small
+test of this. What people spend on the review matters more, and nobody has measured it here yet.
+
 ## How to read a knowledge model
 
 A knowledge model uses the terms of two glossaries:
@@ -119,7 +125,8 @@ of an item changes, that item needs a new review; the others stay confirmed.
 | Domain | Technology | Review |
 | --- | --- | --- |
 | Book Library: the example of the AI Unified Process tutorial, release 1.0 | Spring Boot, Vaadin, jOOQ, PostgreSQL (the tutorial's) | [Start here](domains/book-library/README.md) |
-| Pet Clinic: five use cases of the Pet Clinic of the AI Unified Process, with forms and without sign-in | The same | [Second domain](domains/pet-clinic/README.md) |
+| The same, from the same knowledge model | React, Bun, PostgreSQL | [Second technology](domains/book-library/README.md#the-same-knowledge-model-on-a-second-technology) |
+| Pet Clinic: five use cases of the Pet Clinic of the AI Unified Process, with forms and without sign-in | Spring Boot, Vaadin, jOOQ, PostgreSQL | [Second domain](domains/pet-clinic/README.md) |
 
 ## Folders
 
@@ -132,7 +139,7 @@ app-model/
 │   ├── relational/   the knowledge model as tables and SQL
 │   ├── fixture/       a small knowledge model with neutral names, for the tests
 │   └── fixture-forms/ the same for forms, without sign-in
-├── stacks/         one generator for each technology; knows no domain
+├── stacks/         one generator for each technology, and the runtime of react-bun; knows no domain
 ├── domains/        one knowledge model for each domain; targets/<stack>/ joins it with a technology
 └── review.sh       the steps of a review: ./review.sh help
 ```
@@ -142,6 +149,7 @@ A test searches the core and the stacks for the terms of every domain (`NoDomain
 The generators do not write these parts yet: forms in an application with sign-in, forms that change or delete a row,
 values that a person can leave empty, properties with more than one value, columns with a decimal or a yes/no value,
 calculated values other than a count, a difference with a count or a joined text, and rules that compare a row with rows
-that it has no link to.
+that it has no link to. The generator of `react-bun` writes no forms.
 
-To build and test everything: `mvn test` in this folder, with a JDK 25.
+To build and test the core and the generators: `mvn test` in this folder, with a JDK 25. To test the runtime of `react-bun`
+without a domain: `stacks/react-bun/test.sh`, which also needs Bun and Docker.

@@ -1,0 +1,31 @@
+{
+  "name": "react-bun-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server/main.ts",
+    "start": "NODE_ENV=production bun src/server/main.ts",
+    "test": "bun test ./test/",
+    "acceptance-tests": "playwright test",
+    "acceptance-tests:headed": "playwright test --headed",
+    "lint": "oxfmt --check && oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router": "^8.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "0.2.0",
+    "@playwright/test": "1.65.1",
+    "@types/bun": "^1.4.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "tsrs": "7.1.0-rc.3",
+    "typescript": "^7.0.2"
+  }
+}

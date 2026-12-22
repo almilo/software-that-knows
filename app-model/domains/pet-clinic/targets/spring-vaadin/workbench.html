@@ -191,7 +191,7 @@ a second click removes them.</td></tr>
 <tr><td><span class="nosrc">Dotted red line</span></td><td>A generated sentence without a source: the knowledge model possibly adds this information.</td></tr>
 <tr><td><span class="status" data-state="open">State</span></td><td>The state of the requirement, or of a decision that the sentence comes from, in the acceptance.
 If the decision is not confirmed, the sentence has no confirmed basis.</td></tr>
-<tr><td><span class="modeling-term">Dotted line</span></td><td>In the view “Knowledge knowledge model as spec”: a term of the modeling glossary (in the view “Glossaries”). Pointing at it shows what the application
+<tr><td><span class="modeling-term">Dotted line</span></td><td>In the view “Knowledge model”: a term of the modeling glossary (in the view “Glossaries”). Pointing at it shows what the application
 does because of it; a click on the statement shows this for all its terms.</td></tr>
 <tr><td><span class="open">Orange</span></td><td>A part of the knowledge model that the generator cannot yet write as text.</td></tr>
 </table></details>
@@ -1653,9 +1653,10 @@ knowledge model: then the history is in Git, and each reviewer sees the same sta
 
   // All answers, as the file beside the model. A JSON string is also a string of Turtle.
   function turtle() {
-    const given = items.filter(answerOf).map(item => {
-      const a = answerOf(item), text = (property, value) => value ? ` ;\n  ${property} ${JSON.stringify(value)}` : '';
-      return `[] a app:Answer ; app:about <${item.dataset.item}> ; app:answer "${a.answer}"` + text('rdfs:comment', a.text) + text('app:reply', a.reply)
+    const all = new Map([...document.querySelectorAll('.item, .elsewhere')].map(item => [item.dataset.item, answerOf(item)]).concat(Object.entries(mine)));
+    const given = [...all].filter(([, a]) => a).map(([about, a]) => {
+      const text = (property, value) => value ? ` ;\n  ${property} ${JSON.stringify(value)}` : '';
+      return `[] a app:Answer ; app:about <${about}> ; app:answer "${a.answer}"` + text('rdfs:comment', a.text) + text('app:reply', a.reply)
         + text('app:by', a.by) + ` ;\n  app:on "${a.on}"^^xsd:date ; app:seen "${a.seen}" .\n`;
     });
     return '# The answers of the acceptance page, one for each requirement or decision.\n\n'

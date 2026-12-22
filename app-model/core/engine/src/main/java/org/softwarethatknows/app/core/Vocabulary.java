@@ -18,6 +18,7 @@ public final class Vocabulary {
     public static final Resource DERIVED = resource("Derived");
     public static final Resource STATE = resource("State");
     public static final Resource ROLE_CLASS = resource("Role");
+    public static final Resource SECRET = resource("Secret");
     public static final Resource ACTION = resource("Action");
     public static final Resource VIEW = resource("View");
     public static final Resource USE_CASE = resource("UseCase");

@@ -72,6 +72,14 @@ class AcceptanceTest {
                 acceptance(DECISION.replace("99", "50"), answer).summary());
     }
 
+    // Two technologies share the file of the answers, and each page shows only the decisions of its own.
+    @Test
+    void anAnswerForAnotherTechnologyStaysInTheResults() {
+        var answer = "[] a app:Answer ; app:about ex:Elsewhere ; app:answer \"confirm\" ; app:by \"A\" ; app:seen \"0\" .";
+        var page = acceptance(DECISION, answer).html("acceptance.ttl");
+        assertTrue(page.contains("<i class=\"elsewhere\" data-item=\"https://example.org/fixture#Elsewhere\" data-answer=\"confirm\" data-by=\"A\""), page);
+    }
+
     // Each link of the workbench has its place, in the same view or in the other one, and each source of a
     // sentence has its name for the bar. A sentence that comes from a decision shows the state of it.
     @Test

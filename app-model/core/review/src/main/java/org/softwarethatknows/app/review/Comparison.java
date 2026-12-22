@@ -53,7 +53,7 @@ final class Comparison {
             <tr><td><span class="nosrc">Dotted red line</span></td><td>A generated sentence without a source: the knowledge model possibly adds this information.</td></tr>
             <tr><td><span class="status" data-state="open">State</span></td><td>The state of the requirement, or of a decision that the sentence comes from, in the acceptance.
             If the decision is not confirmed, the sentence has no confirmed basis.</td></tr>
-            <tr><td><span class="modeling-term">Dotted line</span></td><td>In the view “Knowledge knowledge model as spec”: a term of the modeling glossary (in the view “Glossaries”). Pointing at it shows what the application
+            <tr><td><span class="modeling-term">Dotted line</span></td><td>In the view “Knowledge model”: a term of the modeling glossary (in the view “Glossaries”). Pointing at it shows what the application
             does because of it; a click on the statement shows this for all its terms.</td></tr>
             <tr><td><span class="open">Orange</span></td><td>A part of the knowledge model that the generator cannot yet write as text.</td></tr>
             </table></details>

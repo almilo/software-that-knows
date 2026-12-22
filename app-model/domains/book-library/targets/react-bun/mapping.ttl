@@ -1,0 +1,9 @@
+# What the generator cannot take from the model: how an account signs in, and that its password column holds a
+# hash. There is no existing project here, so tables, addresses and names follow the conventions of the generator.
+
+@prefix map: <https://example.org/map#> .
+@prefix lib: <https://example.org/book-library#> .
+
+lib: map:sequenceStart 1000 .
+lib:Account map:signIn lib:username .
+lib:password map:column "password_hash" .

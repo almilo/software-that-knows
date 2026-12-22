@@ -1,0 +1,138 @@
+:root {
+  color-scheme: light dark;
+  --line: light-dark(#d9dde3, #3a3f47);
+  --accent: light-dark(#1d4ed8, #8ab4f8);
+  --surface: light-dark(#f5f7fa, #22262c);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  background: light-dark(#fff, #17191d);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  gap: 1rem;
+}
+
+nav a {
+  color: inherit;
+  text-decoration: none;
+  padding: 0.25rem 0;
+}
+
+nav a[aria-current="page"] {
+  color: var(--accent);
+  border-bottom: 2px solid;
+}
+
+main {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+button {
+  cursor: pointer;
+  background: var(--surface);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  text-align: right;
+}
+
+[role="status"],
+[role="alert"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid light-dark(#15803d, #6ee7a0);
+  background: var(--surface);
+}
+
+[role="alert"] {
+  border-color: light-dark(#b91c1c, #fca5a5);
+}
+
+/* The result of an action stays in the window, also when the row is far down the page. */
+.result {
+  position: fixed;
+  top: 0;
+  right: 1.5rem;
+  max-width: calc(100vw - 5rem);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+
+/* On a small screen, the table scrolls and not the page. */
+.wide {
+  overflow-x: auto;
+}
+
+.sign-in {
+  max-width: 20rem;
+  padding-top: 15vh;
+}
+
+.sign-in form {
+  display: grid;
+  gap: 1rem;
+}

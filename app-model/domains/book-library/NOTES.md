@@ -87,7 +87,7 @@ for each call.
 A scenario is a list of steps on the test data: an account opens a view or does an action. The 23 scenarios in
 [`model/scenarios.ttl`](model/scenarios.ttl) repeat the tutorial's tests, and [`model/scenarios.expected.txt`](model/scenarios.expected.txt) has the
 results. The engine must give them, and `ModelScenariosTest`, a generated test, does the same steps on the services of the generated
-application. A second technology can use the same scenarios.
+application. The second technology uses the same scenarios.
 
 The scenarios do not check the titles of the columns and the texts of an empty list; the tutorial's tests do.
 
@@ -123,6 +123,11 @@ copy is old; `./review.sh book-library/spring-vaadin snapshot` updates it.
 **Actions at the same time.** The finished application locks the rows of the member and of the book, separately for each rule. The generator has one
 solution for all rules: a SERIALIZABLE transaction that starts again after a conflict. `ConcurrentActionsTest` starts two borrows at the same
 time, 20 times for the last copy and 20 times for a member with four loans.
+
+**The second technology.** On React and Bun, the generator writes no code for a view or an action. It writes them as typed data
+([`application.ts`](targets/react-bun/generated/src/generated/application.ts)): texts, columns, roles, and the SQL of each step. A fixed
+[runtime](../../stacks/react-bun/runtime/), which knows no domain, shows the views and does the actions in the same sequence as above. The
+core translates the SPARQL for both technologies.
 
 **What the tests found.** The knowledge model had the column "Available copies"; UC-001 writes "Available Copies". The engine did not see this
 error, the tutorial's test did.

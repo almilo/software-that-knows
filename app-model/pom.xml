@@ -19,8 +19,10 @@
         <module>core/review</module>
         <module>core/relational</module>
         <module>stacks/spring-vaadin/generator</module>
+        <module>stacks/react-bun/generator</module>
         <module>domains/book-library/engine-tests</module>
         <module>domains/book-library/targets/spring-vaadin</module>
+        <module>domains/book-library/targets/react-bun</module>
         <module>domains/pet-clinic/engine-tests</module>
         <module>domains/pet-clinic/targets/spring-vaadin</module>
     </modules>
@@ -60,6 +62,11 @@
             <dependency>
                 <groupId>org.softwarethatknows</groupId>
                 <artifactId>spring-vaadin-generator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.softwarethatknows</groupId>
+                <artifactId>react-bun-generator</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

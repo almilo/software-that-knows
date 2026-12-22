@@ -60,8 +60,8 @@ The other checks are those of the Book Library, with this target:
 | Knowledge model | 746 lines, of which 383 are the quoted sources and the decisions |
 
 **What this says.** The separation holds: the new parts have no term of the domain, and a small knowledge model with neutral names
-tests them ([`fixture-forms`](../../core/fixture-forms/README.md)). The effort does not hold yet: for this
-domain the generator grew by more lines than it writes. The new terms are general (a form, a page of one row, a unique value), but
+tests them ([`fixture-forms`](../../core/fixture-forms/README.md)). For this domain, the generator grew by
+more lines than it writes ([why this is not the measure](../../README.md#what-the-knowledge-model-adds)). The new terms are general (a form, a page of one row, a unique value), but
 only a third domain can show if they are enough.
 
 ## Limits

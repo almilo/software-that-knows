@@ -1,4 +1,4 @@
-package org.softwarethatknows.app.springvaadin;
+package org.softwarethatknows.app.relational;
 
 import static org.softwarethatknows.app.core.Rdf.resources;
 import static org.softwarethatknows.app.core.Rdf.string;
@@ -13,9 +13,9 @@ import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.vocabulary.RDF;
 
 // The part of an application that some use cases need: their actions and their views.
-record Slice(List<Resource> actions, List<Resource> views, List<Resource> useCases) {
+public record Slice(List<Resource> actions, List<Resource> views, List<Resource> useCases) {
 
-    static Slice of(Model model, List<String> useCaseIds) {
+    public static Slice of(Model model, List<String> useCaseIds) {
         var useCases = subjects(model, RDF.type, USE_CASE).sorted(Comparator.comparing(useCase -> string(useCase, ID))).toList();
         var chosen = useCases.stream().filter(useCase -> useCaseIds.contains(string(useCase, ID))).toList();
         var actions = chosen.stream().flatMap(useCase -> resources(useCase, USE_CASE_ACTION).stream()).distinct().toList();
@@ -26,7 +26,7 @@ record Slice(List<Resource> actions, List<Resource> views, List<Resource> useCas
     }
 
     // The place of a view in the menu: that of its use case, or after all of them.
-    int menuOrder(Resource view) {
+    public int menuOrder(Resource view) {
         var first = useCases.stream().filter(useCase -> useCase.hasProperty(USE_CASE_VIEW, view)).findFirst();
         return first.map(useCases::indexOf).orElse(useCases.size()) + 1;
     }

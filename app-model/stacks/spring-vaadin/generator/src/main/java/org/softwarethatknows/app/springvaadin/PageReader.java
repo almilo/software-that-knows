@@ -42,6 +42,7 @@ import org.apache.jena.vocabulary.RDFS;
 import org.apache.jena.vocabulary.XSD;
 import org.softwarethatknows.app.core.Rdf;
 import org.softwarethatknows.app.core.TextRule;
+import org.softwarethatknows.app.relational.ApplicationReader;
 import org.softwarethatknows.app.relational.MigrationGenerator;
 import org.softwarethatknows.app.relational.Relational;
 import org.softwarethatknows.app.relational.Relational.Column;
@@ -548,7 +549,7 @@ final class PageReader {
     // The address of a page: that of the mapping, or one from the names of the model. ":holderId" is the key of a Holder.
     String route(Resource part) {
         return names.mapped(part, ROUTE).orElseGet(() -> {
-            var name = ModelReader.path(label(part));
+            var name = ApplicationReader.route(label(part));
             if (part.hasProperty(RDF.type, VIEW)) return name;
             var shown = resource(part, SHOWS).or(() -> resource(part, TARGET));
             var under = resource(part, UNDER).map(link -> ofShape(model, link, SH_CLASS).orElseThrow().asResource());

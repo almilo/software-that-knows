@@ -11,6 +11,10 @@
 # The model says what the application knows, not how a stack stores or shows it: no table, no
 # column type, no widget. The vocabulary is in app.ttl.
 #
+# Each part names its sources (prov:wasDerivedFrom). Where one statement of a part has sources of
+# its own, an RDF 1.2 annotation names them: app:emptyText "..." {| prov:wasDerivedFrom ... |}.
+# The text generated from the model (review.sh prose) shows, for each sentence, these sources.
+#
 # This file has nine parts, in the order of app.ttl:
 #   1. Entities: account (external), member, book, loan, and their features
 #   2. Derived values: available copies
@@ -37,7 +41,7 @@ lib: a owl:Ontology ;
   owl:imports app: ;
   app:accountClass lib:Account ;
   app:roleProperty lib:role ;
-  app:collation app:unicodeRoot ;
+  app:collation app:unicodeRoot {| prov:wasDerivedFrom lib:S-UC001-BR004 , lib:I-Collation |} ;
   app:dateTimePattern "yyyy-MM-dd HH:mm" ;
   sh:declare [ sh:prefix "lib" ; sh:namespace "https://example.org/book-library#"^^xsd:anyURI ] .
 
@@ -149,7 +153,8 @@ lib:BookShape a sh:NodeShape ;
     [ sh:path lib:availableCopies ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 5 ;
       sh:name "Available Copies"@en ;
       prov:wasDerivedFrom lib:FR-002 , lib:S-UC001-BR003 , lib:S-UC001-Main ] ;
-  app:readableBy [ app:role lib:memberRole ] , [ app:role lib:librarianRole ] .
+  app:readableBy [ app:role lib:memberRole ; prov:wasDerivedFrom lib:FR-001 ] ,
+                 [ app:role lib:librarianRole ; prov:wasDerivedFrom lib:FR-007 ] .
 
 # The loan: one copy of a book, lent to a member, from a time until it is returned.
 lib:Loan a app:Entity ;
@@ -174,7 +179,8 @@ lib:LoanShape a sh:NodeShape ;
       sh:name "Returned"@en ;
       prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] ;
   app:readableBy [ app:role lib:librarianRole ] ,
-                 [ app:role lib:memberRole ; app:when [ sh:prefixes lib: ; sh:ask "ASK { $this lib:member/lib:account $account }" ] ] .
+                 [ app:role lib:memberRole ; app:when [ sh:prefixes lib: ; sh:ask "ASK { $this lib:member/lib:account $account }" ] ;
+                   prov:wasDerivedFrom lib:S-UC003-BR002 ] .
 
 # ---------------------------------------------------------------------------
 # 2. Derived values
@@ -326,31 +332,36 @@ lib:ReturnBook a app:Action ;
 lib:SearchCatalog a app:View ;
   app:feature lib:catalog ;
   rdfs:label "Catalog"@en ;
-  app:actor lib:memberRole , lib:librarianRole ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-001 , lib:NFR-003 |} ,
+            lib:librarianRole {| prov:wasDerivedFrom lib:FR-007 , lib:NFR-003 |} ;
   app:shows lib:Book ;
-  app:column ( [ sh:path lib:title ] [ sh:path lib:author ] [ sh:path lib:isbn ] [ sh:path lib:availableCopies ] ) ;
-  app:searchOn ( lib:title lib:author lib:isbn ) ;
-  app:orderBy ( [ sh:path lib:title ; app:ignoreCase true ]
-                [ sh:path lib:author ; app:ignoreCase true ]
-                [ sh:path lib:isbn ] ) ;
-  app:emptyText "The catalog contains no books yet."@en ;
-  app:noMatchText "No books match your search."@en ;
-  app:rowAction lib:BorrowBook ;
+  app:column ( [ sh:path lib:title ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:author ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:availableCopies ; prov:wasDerivedFrom lib:S-UC001-Main , lib:FR-002 ] ) ;
+  app:searchOn ( lib:title lib:author lib:isbn )
+    {| prov:wasDerivedFrom lib:FR-001 , lib:FR-007 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-A3 , lib:OQ-011 |} ;
+  app:orderBy ( [ sh:path lib:title ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-Main , lib:S-UC001-BR004 ]
+                [ sh:path lib:author ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-BR004 , lib:OQ-013 ]
+                [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-BR004 ] ) ;
+  app:emptyText "The catalog contains no books yet."@en {| prov:wasDerivedFrom lib:S-UC001-A1 |} ;
+  app:noMatchText "No books match your search."@en {| prov:wasDerivedFrom lib:S-UC001-A2 |} ;
+  app:rowAction lib:BorrowBook {| prov:wasDerivedFrom lib:FR-003 , lib:S-UC002-Main |} ;
   prov:wasDerivedFrom lib:FR-001 , lib:FR-002 , lib:FR-007 , lib:NFR-003 , lib:S-UC001-Main , lib:S-UC001-A1 ,
                       lib:S-UC001-A2 , lib:S-UC001-A3 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-BR004 , lib:OQ-011 , lib:OQ-013 , lib:I-Collation .
 
 lib:ReturnBooks a app:View ;
   app:feature lib:loan ;
   rdfs:label "Return book"@en ;
-  app:actor lib:memberRole ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 |} ;
   app:shows lib:Loan ;
-  app:inState lib:Active ;
-  app:column ( [ sh:path ( lib:book lib:title ) ; sh:name "Title"@en ]
-               [ sh:path ( lib:book lib:author ) ; sh:name "Author"@en ]
-               [ sh:path lib:borrowedAt ] ) ;
+  app:inState lib:Active {| prov:wasDerivedFrom lib:S-UC003-Main |} ;
+  app:column ( [ sh:path ( lib:book lib:title ) ; sh:name "Title"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
+               [ sh:path ( lib:book lib:author ) ; sh:name "Author"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
+               [ sh:path lib:borrowedAt ; prov:wasDerivedFrom lib:S-UC003-Main , lib:S-ReturnBookView ] ) ;
   app:orderBy ( [ sh:path lib:borrowedAt ] ) ;
-  app:emptyText "You have no books at home."@en ;
-  app:rowAction lib:ReturnBook ;
+  app:emptyText "You have no books at home."@en {| prov:wasDerivedFrom lib:S-UC003-A1 |} ;
+  app:rowAction lib:ReturnBook {| prov:wasDerivedFrom lib:FR-004 , lib:S-UC003-Main |} ;
   prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 , lib:S-UC003-Main , lib:S-UC003-A1 , lib:S-UC003-BR002 , lib:I-DateTimePattern .
 
 # ---------------------------------------------------------------------------

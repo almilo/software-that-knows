@@ -6,6 +6,8 @@
 # A holder takes one unit of an item and releases it later. An item has a stock; the free units are
 # the stock minus the open holds. A holder has at most two open holds.
 #
+# Like a domain, it names the sources of single statements with RDF 1.2 annotations ({| ... |}).
+#
 # The parts, in the order of app.ttl:
 #   1. Entities   2. Derived values   3. States   4. Invariants   5. Roles   6. Actions   7. Views
 #   8. Use cases   9. Sources
@@ -24,7 +26,7 @@ ex: a owl:Ontology ;
   owl:imports app: ;
   app:accountClass ex:Account ;
   app:roleProperty ex:role ;
-  app:collation app:unicodeRoot ;
+  app:collation app:unicodeRoot {| prov:wasDerivedFrom ex:R-1 |} ;
   app:dateTimePattern "yyyy-MM-dd HH:mm" ;
   sh:declare [ sh:prefix "ex" ; sh:namespace "https://example.org/fixture#"^^xsd:anyURI ] .
 
@@ -93,7 +95,8 @@ ex:ItemShape a sh:NodeShape ;
       sh:maxInclusive 99 ; sh:order 3 ; sh:name "Units"@en ; prov:wasDerivedFrom ex:R-1 ] ,
     [ sh:path ex:freeUnits ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 4 ;
       sh:name "Free"@en ; prov:wasDerivedFrom ex:R-1 ] ;
-  app:readableBy [ app:role ex:holderRole ] , [ app:role ex:keeperRole ] .
+  app:readableBy [ app:role ex:holderRole ; prov:wasDerivedFrom ex:R-1 ] ,
+                 [ app:role ex:keeperRole ; prov:wasDerivedFrom ex:R-1 , ex:R-4 ] .
 
 ex:Hold a app:Entity ;
   app:feature ex:hold ;
@@ -113,7 +116,8 @@ ex:HoldShape a sh:NodeShape ;
     [ sh:path ex:releasedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ;
       sh:name "Released"@en ; prov:wasDerivedFrom ex:R-3 ] ;
   app:readableBy [ app:role ex:keeperRole ] ,
-                 [ app:role ex:holderRole ; app:when [ sh:prefixes ex: ; sh:ask "ASK { $this ex:holder/ex:account $account }" ] ] .
+                 [ app:role ex:holderRole ; app:when [ sh:prefixes ex: ; sh:ask "ASK { $this ex:holder/ex:account $account }" ] ;
+                   prov:wasDerivedFrom ex:R-3 ] .
 
 # ---------------------------------------------------------------------------
 # 2. Derived values
@@ -216,26 +220,29 @@ ex:ReleaseHold a app:Action ;
 ex:Items a app:View ;
   app:feature ex:stock ;
   rdfs:label "Items"@en ;
-  app:actor ex:holderRole , ex:keeperRole ;
+  app:actor ex:holderRole {| prov:wasDerivedFrom ex:R-1 |} , ex:keeperRole {| prov:wasDerivedFrom ex:R-1 , ex:R-4 |} ;
   app:shows ex:Item ;
-  app:column ( [ sh:path ex:title ] [ sh:path ex:code ] [ sh:path ex:freeUnits ] ) ;
-  app:searchOn ( ex:title ex:code ) ;
-  app:orderBy ( [ sh:path ex:title ; app:ignoreCase true ] [ sh:path ex:code ] ) ;
-  app:emptyText "There are no items yet."@en ;
-  app:noMatchText "No items match your search."@en ;
-  app:rowAction ex:TakeItem ;
+  app:column ( [ sh:path ex:title ; prov:wasDerivedFrom ex:R-1 ] [ sh:path ex:code ; prov:wasDerivedFrom ex:R-1 ]
+               [ sh:path ex:freeUnits ; prov:wasDerivedFrom ex:R-1 ] ) ;
+  app:searchOn ( ex:title ex:code ) {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:orderBy ( [ sh:path ex:title ; app:ignoreCase true ; prov:wasDerivedFrom ex:R-1 ]
+                [ sh:path ex:code ; prov:wasDerivedFrom ex:R-1 ] ) ;
+  app:emptyText "There are no items yet."@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:noMatchText "No items match your search."@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:rowAction ex:TakeItem {| prov:wasDerivedFrom ex:R-2 |} ;
   prov:wasDerivedFrom ex:R-1 .
 
 ex:OpenHolds a app:View ;
   app:feature ex:hold ;
   rdfs:label "Open holds"@en ;
-  app:actor ex:holderRole ;
+  app:actor ex:holderRole {| prov:wasDerivedFrom ex:R-3 |} ;
   app:shows ex:Hold ;
-  app:inState ex:Open ;
-  app:column ( [ sh:path ( ex:item ex:title ) ; sh:name "Title"@en ] [ sh:path ex:heldAt ] ) ;
-  app:orderBy ( [ sh:path ex:heldAt ] ) ;
-  app:emptyText "You hold no items."@en ;
-  app:rowAction ex:ReleaseHold ;
+  app:inState ex:Open {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:column ( [ sh:path ( ex:item ex:title ) ; sh:name "Title"@en ; prov:wasDerivedFrom ex:R-3 ]
+               [ sh:path ex:heldAt ; prov:wasDerivedFrom ex:R-3 ] ) ;
+  app:orderBy ( [ sh:path ex:heldAt ; prov:wasDerivedFrom ex:R-3 ] ) ;
+  app:emptyText "You hold no items."@en {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:rowAction ex:ReleaseHold {| prov:wasDerivedFrom ex:R-3 |} ;
   prov:wasDerivedFrom ex:R-3 .
 
 # ---------------------------------------------------------------------------

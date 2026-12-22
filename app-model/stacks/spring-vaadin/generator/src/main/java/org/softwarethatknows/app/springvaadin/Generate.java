@@ -40,6 +40,13 @@ public final class Generate {
         var slice = Slice.of(model, useCases);
         var knowledge = new Knowledge(model);
         var files = new TreeMap<String, String>();
+        // An application without sign-in has pages; its tables are those of the project.
+        if (knowledge.accountClass().isEmpty()) {
+            var pages = new PageReader(relational, reader);
+            files.putAll(PageGenerator.files(pages, slice));
+            files.putAll(new PageTestGenerator(knowledge, pages, slice, data).files(Scenarios.load(knowledge, scenarios)));
+            return files;
+        }
         files.put("src/main/resources/db/migration/V002__knowledge_model.sql", new MigrationGenerator(relational).migration());
         files.putAll(JavaGenerator.files(reader, slice));
         files.putAll(new ScenarioTestGenerator(knowledge, relational, reader, slice, data).files(Scenarios.load(knowledge, scenarios)));

@@ -1,0 +1,242 @@
+# The second fixture of the core: forms, without sign-in. See README.md, beside this file.
+#
+# A holder has items, and an item has checks. A person finds a holder, sees one with everything that
+# belongs to it, registers one, adds an item, and records a check.
+
+@prefix app:  <https://example.org/app#> .
+@prefix ex:   <https://example.org/forms#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex: a owl:Ontology ;
+  rdfs:label "Forms" ;
+  owl:imports app: ;
+  app:collation app:unicodeRoot {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:datePattern "yyyy-MM-dd" {| prov:wasDerivedFrom ex:R-2 |} ;
+  sh:declare [ sh:prefix "ex" ; sh:namespace "https://example.org/forms#"^^xsd:anyURI ] .
+
+# --- 1. Entities ---
+
+ex:holderFeature a app:Feature ; rdfs:label "holder" ; prov:wasDerivedFrom ex:R-1 .
+ex:itemFeature   a app:Feature ; rdfs:label "item"   ; prov:wasDerivedFrom ex:R-4 .
+ex:checkFeature  a app:Feature ; rdfs:label "check"  ; prov:wasDerivedFrom ex:R-5 .
+
+ex:Holder a app:Entity ;
+  app:feature ex:holderFeature ;
+  rdfs:label "Holder"@en ;
+  rdfs:comment "A person who has items."@en ;
+  app:notFoundText "No such holder"@en {| prov:wasDerivedFrom ex:R-2 |} ;
+  prov:wasDerivedFrom ex:R-3 .
+
+ex:HolderShape a sh:NodeShape ;
+  sh:targetClass ex:Holder ;
+  sh:property
+    [ sh:path ex:firstName ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 1 ; sh:name "First name"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:firstName ; sh:minCount 1 ; sh:message "enter a first name"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:firstName ; sh:maxLength 20 ; sh:message "20 characters at most"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:lastName ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 2 ; sh:name "Last name"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:lastName ; sh:minCount 1 ; sh:message "enter a last name"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:lastName ; sh:maxLength 20 ; sh:message "20 characters at most"@en ; prov:wasDerivedFrom ex:R-3 ] ,
+    [ sh:path ex:fullName ; sh:datatype xsd:string ; sh:maxCount 1 ; sh:order 3 ; sh:name "Name"@en ; prov:wasDerivedFrom ex:R-1 ] .
+
+ex:Item a app:Entity ;
+  app:feature ex:itemFeature ;
+  rdfs:label "Item"@en ;
+  rdfs:comment "A thing that a holder has."@en ;
+  app:notFoundText "No such item"@en {| prov:wasDerivedFrom ex:R-5 |} ;
+  prov:wasDerivedFrom ex:R-4 .
+
+ex:ItemShape a sh:NodeShape ;
+  sh:targetClass ex:Item ;
+  sh:property
+    [ sh:path ex:title ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 1 ; sh:name "Title"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:title ; sh:minCount 1 ; sh:message "enter a title"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:title ; app:uniqueWithin ex:holder ; app:ignoreCase true ; sh:message "used already"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:acquired ; sh:datatype xsd:date ; sh:maxCount 1 ; sh:order 2 ; sh:name "Acquired"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:acquired ; sh:minCount 1 ; sh:message "enter a date"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:acquired ; app:notAfter app:today ; sh:message "not in the future"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:kind ; sh:class ex:Kind ; sh:maxCount 1 ; sh:order 3 ; sh:name "Kind"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:kind ; sh:minCount 1 ; sh:message "choose a kind"@en ; prov:wasDerivedFrom ex:R-4 ] ,
+    [ sh:path ex:holder ; sh:class ex:Holder ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "Holder"@en ; prov:wasDerivedFrom ex:R-4 ] .
+
+ex:Kind a app:External ;
+  rdfs:label "Kind"@en ;
+  rdfs:comment "What an item is."@en ;
+  app:displayedBy ex:kindName {| prov:wasDerivedFrom ex:R-4 |} ;
+  prov:wasDerivedFrom ex:R-4 .
+
+ex:KindShape a sh:NodeShape ;
+  sh:targetClass ex:Kind ;
+  sh:property [ sh:path ex:kindName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:maxLength 20 ; sh:order 1 ; sh:name "Name"@en ; prov:wasDerivedFrom ex:R-4 ] .
+
+ex:Check a app:Entity ;
+  app:feature ex:checkFeature ;
+  rdfs:label "Check"@en ;
+  rdfs:comment "A look at an item on a day."@en ;
+  prov:wasDerivedFrom ex:R-5 .
+
+ex:CheckShape a sh:NodeShape ;
+  sh:targetClass ex:Check ;
+  sh:property
+    [ sh:path ex:checkedOn ; sh:datatype xsd:date ; sh:maxCount 1 ; sh:defaultValue app:today ; sh:order 1 ; sh:name "Date"@en ; prov:wasDerivedFrom ex:R-5 ] ,
+    [ sh:path ex:checkedOn ; sh:minCount 1 ; sh:message "enter a date"@en ; prov:wasDerivedFrom ex:R-5 ] ,
+    [ sh:path ex:remark ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 2 ; sh:name "Remark"@en ; prov:wasDerivedFrom ex:R-5 ] ,
+    [ sh:path ex:remark ; sh:minCount 1 ; sh:message "enter a remark"@en ; prov:wasDerivedFrom ex:R-5 ] ,
+    [ sh:path ex:item ; sh:class ex:Item ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Item"@en ; prov:wasDerivedFrom ex:R-5 ] .
+
+# --- 2. Derived values ---
+
+ex:fullName a app:Derived ;
+  rdfs:label "Full name"@en ;
+  rdfs:comment "The first name and the last name."@en ;
+  prov:wasDerivedFrom ex:R-1 .
+
+ex:HolderShape sh:rule [
+  a sh:SPARQLRule ; sh:order 1 ; sh:prefixes ex: ;
+  sh:construct """
+    CONSTRUCT { $this ex:fullName ?name }
+    WHERE { $this ex:firstName ?first ; ex:lastName ?last . BIND (CONCAT(?first, " ", ?last) AS ?name) }""" ] .
+
+# --- 5. Roles ---
+
+ex:person a app:Role ; rdfs:label "Person"@en ; prov:wasDerivedFrom ex:R-6 .
+
+# --- 6. Actions ---
+
+ex:RegisterHolder a app:Action ;
+  app:feature ex:holderFeature ;
+  rdfs:label "Register holder"@en ;
+  app:actor ex:person {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:input ( ex:firstName ex:lastName ) {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:creates [ app:variable "newHolder" ; app:class ex:Holder ] {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:effect """
+    PREFIX ex: <https://example.org/forms#>
+    INSERT { $newHolder a ex:Holder ; ex:firstName $firstName ; ex:lastName $lastName } WHERE { }"""
+    {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:refusedText "The holder is not registered."@en {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:confirmation [ rdfs:label "Holder registered"@en ] {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:next ex:HolderDetails {| prov:wasDerivedFrom ex:R-3 |} ;
+  app:cancel ex:FindHolders {| prov:wasDerivedFrom ex:R-3 |} ;
+  prov:wasDerivedFrom ex:R-3 .
+
+ex:AddItem a app:Action ;
+  app:feature ex:itemFeature ;
+  rdfs:label "Add an item"@en ;
+  app:submitText "Add"@en {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:actor ex:person {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:target ex:Holder {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:column ( [ sh:path ex:fullName ; sh:name "Holder"@en ; prov:wasDerivedFrom ex:R-4 ] ) ;
+  app:input ( ex:title ex:acquired ex:kind ) {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:creates [ app:variable "newItem" ; app:class ex:Item ] {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:effect """
+    PREFIX ex: <https://example.org/forms#>
+    INSERT { $newItem a ex:Item ; ex:title $title ; ex:acquired $acquired ; ex:kind $kind ; ex:holder $this } WHERE { }"""
+    {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:confirmation [ rdfs:label "Item added"@en ] {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:next ex:HolderDetails {| prov:wasDerivedFrom ex:R-4 |} ;
+  app:cancel ex:HolderDetails {| prov:wasDerivedFrom ex:R-4 |} ;
+  prov:wasDerivedFrom ex:R-4 .
+
+ex:RecordCheck a app:Action ;
+  app:feature ex:checkFeature ;
+  rdfs:label "Record a check"@en ;
+  app:actor ex:person {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:target ex:Item {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:under ex:holder {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:column ( [ sh:path ex:title ; sh:name "Item"@en ; prov:wasDerivedFrom ex:R-5 ] ) ;
+  app:part ( [ app:through ex:item ;
+               app:column ( [ sh:path ex:checkedOn ; prov:wasDerivedFrom ex:R-5 ] [ sh:path ex:remark ; prov:wasDerivedFrom ex:R-5 ] ) ;
+               app:orderBy ( [ sh:path ex:checkedOn ; prov:wasDerivedFrom ex:R-5 ] [ sh:path app:recorded ; prov:wasDerivedFrom ex:R-5 ] ) ;
+               app:emptyText "never checked"@en {| prov:wasDerivedFrom ex:R-5 |} ;
+               prov:wasDerivedFrom ex:R-5 ] ) ;
+  app:input ( ex:checkedOn ex:remark ) {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:creates [ app:variable "newCheck" ; app:class ex:Check ] {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:effect """
+    PREFIX ex: <https://example.org/forms#>
+    INSERT { $newCheck a ex:Check ; ex:checkedOn $checkedOn ; ex:remark $remark ; ex:item $this } WHERE { }"""
+    {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:confirmation [ rdfs:label "Check recorded"@en ] {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:next ex:HolderDetails {| prov:wasDerivedFrom ex:R-5 |} ;
+  app:cancel ex:HolderDetails {| prov:wasDerivedFrom ex:R-5 |} ;
+  prov:wasDerivedFrom ex:R-5 .
+
+ex:RenameHolder a app:Action ;
+  app:feature ex:holderFeature ;
+  rdfs:label "Rename"@en ;
+  app:actor ex:person ;
+  app:target ex:Holder ;
+  app:laterRelease "Not in this release: the details offer it only." ;
+  prov:wasDerivedFrom ex:R-7 .
+
+# --- 7. Views ---
+
+ex:FindHolders a app:View ;
+  app:feature ex:holderFeature ;
+  rdfs:label "Holders"@en ;
+  app:actor ex:person {| prov:wasDerivedFrom ex:R-6 |} ;
+  app:shows ex:Holder ;
+  app:column ( [ sh:path ex:fullName ; prov:wasDerivedFrom ex:R-1 ]
+               [ sh:path ( [ sh:inversePath ex:holder ] ex:title ) ; app:joinedBy ", " ; sh:name "Items"@en ; prov:wasDerivedFrom ex:R-1 ] ) ;
+  app:searchOn ( ex:lastName ) {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:searchMatch app:startsWith {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:searchLabel "Beginning of the last name"@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:searchText "Find"@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:opens ex:HolderDetails {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:onlyMatchOpens true {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:orderBy ( [ sh:path ex:lastName ; prov:wasDerivedFrom ex:R-1 ] [ sh:path ex:firstName ; prov:wasDerivedFrom ex:R-1 ] ) ;
+  app:emptyText "no holder yet"@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:noMatchText "no such holder"@en {| prov:wasDerivedFrom ex:R-1 |} ;
+  app:viewAction ex:RegisterHolder {| prov:wasDerivedFrom ex:R-3 |} ;
+  prov:wasDerivedFrom ex:R-1 , ex:R-6 .
+
+ex:HolderDetails a app:Details ;
+  app:feature ex:holderFeature ;
+  rdfs:label "Holder"@en ;
+  app:actor ex:person {| prov:wasDerivedFrom ex:R-6 |} ;
+  app:shows ex:Holder ;
+  app:column ( [ sh:path ex:fullName ; prov:wasDerivedFrom ex:R-2 ] ) ;
+  app:part ( [ app:through ex:holder ;
+               rdfs:label "Items"@en ;
+               app:column ( [ sh:path ex:title ; prov:wasDerivedFrom ex:R-2 ]
+                            [ sh:path ex:acquired ; prov:wasDerivedFrom ex:R-2 ]
+                            [ sh:path ( ex:kind ex:kindName ) ; sh:name "Kind"@en ; prov:wasDerivedFrom ex:R-2 ] ) ;
+               app:orderBy ( [ sh:path ex:title ; prov:wasDerivedFrom ex:R-2 ] ) ;
+               app:emptyText "no items"@en {| prov:wasDerivedFrom ex:R-2 |} ;
+               app:rowAction ex:RecordCheck {| prov:wasDerivedFrom ex:R-5 |} ;
+               app:part ( [ app:through ex:item ;
+                            app:column ( [ sh:path ex:checkedOn ; prov:wasDerivedFrom ex:R-2 ] [ sh:path ex:remark ; prov:wasDerivedFrom ex:R-2 ] ) ;
+                            app:orderBy ( [ sh:path ex:checkedOn ; prov:wasDerivedFrom ex:R-2 ] [ sh:path app:recorded ; prov:wasDerivedFrom ex:R-2 ] ) ;
+                            app:emptyText "never checked"@en {| prov:wasDerivedFrom ex:R-2 |} ;
+                            prov:wasDerivedFrom ex:R-2 ] ) ;
+               prov:wasDerivedFrom ex:R-2 ] ) ;
+  app:viewAction ex:RenameHolder {| prov:wasDerivedFrom ex:R-7 |} , ex:AddItem {| prov:wasDerivedFrom ex:R-4 |} ;
+  prov:wasDerivedFrom ex:R-2 , ex:R-6 .
+
+# --- 8. Use cases ---
+
+ex:UC1 a app:UseCase ; app:id "UC-1" ; rdfs:label "Find Holder"@en ; app:view ex:FindHolders , ex:HolderDetails ; prov:wasDerivedFrom ex:R-1 .
+ex:UC2 a app:UseCase ; app:id "UC-2" ; rdfs:label "Register Holder"@en ; app:action ex:RegisterHolder ; prov:wasDerivedFrom ex:R-3 .
+ex:UC3 a app:UseCase ; app:id "UC-3" ; rdfs:label "Add Item"@en ; app:action ex:AddItem ; prov:wasDerivedFrom ex:R-4 .
+ex:UC4 a app:UseCase ; app:id "UC-4" ; rdfs:label "Record Check"@en ; app:action ex:RecordCheck ; prov:wasDerivedFrom ex:R-5 .
+
+# --- 9. Sources ---
+
+ex:readme rdfs:label "README of the fixture" ; prov:atLocation <https://example.org/fixture/README.md> .
+
+ex:R-1 a app:Requirement ; app:id "R-1" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-1 Find Holder" ;
+  prov:value "A person finds a holder by the beginning of the last name, and sees the items of each. One match opens its page; no match gives a message." .
+ex:R-2 a app:Requirement ; app:id "R-2" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-2 See Holder" ;
+  prov:value "One page shows a holder, the items by title, and the checks of each item by date." .
+ex:R-3 a app:Requirement ; app:id "R-3" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-3 Register Holder" ;
+  prov:value "A person registers a holder with a first name and a last name of at most 20 characters." .
+ex:R-4 a app:Requirement ; app:id "R-4" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-4 Add Item" ;
+  prov:value "A person adds an item to a holder with a title, the date it was acquired and a kind. A holder has no two items with the same title, and the date is not in the future." .
+ex:R-5 a app:Requirement ; app:id "R-5" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-5 Record Check" ;
+  prov:value "A person records a check of an item with a date, which is today at first, and a remark. The form shows the earlier checks." .
+ex:R-6 a app:Requirement ; app:id "R-6" ; app:kind app:NonFunctional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-6 No Accounts" ;
+  prov:value "Every person can use every page." .
+ex:R-7 a app:Requirement ; app:id "R-7" ; app:kind app:Functional ; prov:wasQuotedFrom ex:readme ; rdfs:label "R-7 Rename Holder" ;
+  prov:value "A person changes the name of a holder." .

@@ -1,0 +1,272 @@
+# The scenarios of the Pet Clinic, on the test data of the finished application (data/seed-data.ttl).
+# The vocabulary is in core/vocabulary/scenario.ttl.
+#
+# Each scenario repeats one or more tests of the finished application (sc:basedOn), with its steps
+# and on its data. The expected results are in scenarios.expected.txt: the reference engine must give
+# them (PetClinicTest). The generated test of a stack does the same steps on the database and must give
+# what the engine gives.
+#
+# The day of the action is the day of the run, so a date in the future is in 2099.
+#
+# Not here, because a step cannot do them: the tests that begin with no owner or with one (PetClinicTest
+# has them), and the tests of a write that another person made at the same moment (UC-007 A7), of the
+# loading of a long list, and of the pages that open. The original tests check those in each target.
+
+@prefix sc:   <https://example.org/scenario#> .
+@prefix s:    <https://example.org/pet-clinic-scenarios#> .
+@prefix app:  <https://example.org/app#> .
+@prefix pc:   <https://example.org/pet-clinic#> .
+@prefix d:    <https://example.org/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# UC-004
+# ---------------------------------------------------------------------------
+
+s:prefix_finds_owners a sc:Scenario ;
+  rdfs:label "the beginning of a last name finds the owners" ;
+  sc:useCase pc:UC004 ;
+  sc:shows pc:FR-007 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.prefixSearchReturnsMatchingOwners" , "UC004FindOwnersByLastNameTest.ownersListShowsNameAddressCityTelephoneAndPets" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "Dav" ] ) .
+
+s:prefix_ignores_case a sc:Scenario ;
+  rdfs:label "the search ignores case" ;
+  sc:useCase pc:UC004 ;
+  sc:shows pc:FR-007 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.prefixSearchIgnoresCase" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "dAv" ] ) .
+
+s:search_ignores_spaces a sc:Scenario ;
+  rdfs:label "spaces around the search text are ignored" ;
+  sc:useCase pc:UC004 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.surroundingSpacesInTheSearchTermAreIgnored" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "  Dav " ] ) .
+
+s:empty_search_lists_all a sc:Scenario ;
+  rdfs:label "an empty search lists every owner by last name, then first name, with all pets" ;
+  sc:useCase pc:UC004 ;
+  sc:shows pc:FR-009 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.emptyLastNameReturnsAllOwners" , "UC004FindOwnersByLastNameTest.lastNameOfOnlySpacesReturnsAllOwners" , "UC004FindOwnersByLastNameTest.ownersListShowsEveryPetOfAnOwner" , "UC004FindOwnersByLastNameTest.eachOwnersPetsAreListedAlphabetically" , "UC004FindOwnersByLastNameTest.ownersAreSortedByLastNameThenFirstName" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "" ]
+             [ sc:open pc:FindOwners ; sc:search "   " ] ) .
+
+s:one_match_opens_the_owner a sc:Scenario ;
+  rdfs:label "a search with one match opens the owner" ;
+  sc:useCase pc:UC004 ;
+  sc:shows pc:FR-008 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.exactlyOneMatchNavigatesDirectlyToOwnerDetails" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "Franklin" ] ) .
+
+s:no_match a sc:Scenario ;
+  rdfs:label "a search without a match says so" ;
+  sc:useCase pc:UC004 ;
+  sc:shows pc:FR-010 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.noMatchAttachesNotFoundToLastNameField" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "Zzz" ] ) .
+
+s:not_inside_the_name a sc:Scenario ;
+  rdfs:label "a text from the middle of a last name finds no owner" ;
+  sc:useCase pc:UC004 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.substringThatIsNotAPrefixFindsNoOwner" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "avis" ] ) .
+
+s:not_the_first_name a sc:Scenario ;
+  rdfs:label "a first name finds no owner" ;
+  sc:useCase pc:UC004 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.firstNameDoesNotMatch" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "Betty" ] ) .
+
+s:search_again a sc:Scenario ;
+  rdfs:label "a new search after no match shows its result" ;
+  sc:useCase pc:UC004 ;
+  sc:basedOn "UC004FindOwnersByLastNameTest.newSearchAfterNoMatchClearsTheErrorAndShowsTheResult" ;
+  sc:steps ( [ sc:open pc:FindOwners ; sc:search "Zzz" ]
+             [ sc:open pc:FindOwners ; sc:search "Dav" ] ) .
+
+# ---------------------------------------------------------------------------
+# UC-005
+# ---------------------------------------------------------------------------
+
+s:details_with_visits a sc:Scenario ;
+  rdfs:label "the owner, the pets by name and the visits by date" ;
+  sc:useCase pc:UC005 ;
+  sc:shows pc:FR-011 , pc:NFR-003 ;
+  sc:basedOn "UC005ViewOwnerDetailsTest.ownerDetailsShowNameAddressCityAndTelephone" , "UC005ViewOwnerDetailsTest.petsAreListedAlphabeticallyByName" , "UC005ViewOwnerDetailsTest.visitsForEachPetAreListedChronologically" ;
+  sc:steps ( [ sc:open pc:OwnerDetails ; sc:on d:owner-6 ] ) .
+
+s:details_without_visits a sc:Scenario ;
+  rdfs:label "a pet without visits" ;
+  sc:useCase pc:UC005 ;
+  sc:steps ( [ sc:open pc:OwnerDetails ; sc:on d:owner-3 ] ) .
+
+s:visits_on_one_day a sc:Scenario ;
+  rdfs:label "visits on the same date are in the order of booking" ;
+  sc:useCase pc:UC005 ;
+  sc:basedOn "UC005ViewOwnerDetailsTest.visitsOnTheSameDateAreListedInBookingOrder" ;
+  sc:steps ( [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:visitDate "2012-05-01"^^xsd:date ; pc:description "second look" ] ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:visitDate "2012-05-01"^^xsd:date ; pc:description "bandage" ] ]
+             [ sc:open pc:OwnerDetails ; sc:on d:owner-6 ] ) .
+
+s:unknown_owner a sc:Scenario ;
+  rdfs:label "an owner that does not exist" ;
+  sc:useCase pc:UC005 ;
+  sc:basedOn "UC005ViewOwnerDetailsTest.unknownOwnerRoutesToErrorView" ;
+  sc:steps ( [ sc:open pc:OwnerDetails ; sc:on d:owner-9999 ] ) .
+
+# ---------------------------------------------------------------------------
+# UC-003
+# ---------------------------------------------------------------------------
+
+s:register_owner a sc:Scenario ;
+  rdfs:label "a complete form registers the owner and opens it" ;
+  sc:useCase pc:UC003 ;
+  sc:shows pc:FR-004 , pc:FR-022 ;
+  sc:basedOn "UC003RegisterNewOwnerTest.addingValidOwnerPersistsAndNavigatesToDetails" , "UC003RegisterNewOwnerTest.ownerIdIsAssignedByTheDatabase" ;
+  sc:steps ( [ sc:open pc:RegisterOwner ]
+             [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "Alice" ; pc:lastName "Anderson" ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone "1234567890" ] ] ) .
+
+s:missing_fields a sc:Scenario ;
+  rdfs:label "each empty field has a message, and no owner is stored" ;
+  sc:useCase pc:UC003 ;
+  sc:shows pc:FR-005 , pc:FR-023 ;
+  sc:basedOn "UC003RegisterNewOwnerTest.missingRequiredFieldsBlockCreation" ;
+  sc:steps ( [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "" ; pc:lastName "  " ; pc:address "" ; pc:city "" ; pc:telephone "" ] ]
+             [ sc:open pc:FindOwners ; sc:search "Ander" ] ) .
+
+s:telephone_ten_digits a sc:Scenario ;
+  rdfs:label "a telephone number has exactly 10 digits" ;
+  sc:useCase pc:UC003 ;
+  sc:shows pc:FR-006 ;
+  sc:basedOn "UC003RegisterNewOwnerTest.telephoneMustBeTenDigits" , "UC003RegisterNewOwnerTest.correctedInputAfterValidationErrorRegistersTheOwner" ;
+  sc:steps ( [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "Alice" ; pc:lastName "Anderson" ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone "123" ] ]
+             [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "Alice" ; pc:lastName "Anderson" ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone "12345678901" ] ]
+             [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "Alice" ; pc:lastName "Anderson" ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone "+123456789" ] ]
+             [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "Alice" ; pc:lastName "Anderson" ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone "1234567890" ] ] ) .
+
+s:too_long a sc:Scenario ;
+  rdfs:label "a text that is too long has a message on its field" ;
+  sc:useCase pc:UC003 ;
+  sc:shows pc:FR-023 ;
+  sc:basedOn "UC003RegisterNewOwnerTest.overLongValuesAreFieldErrorsNotConstraintViolations" ;
+  sc:steps ( [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" ; pc:lastName "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB" ; pc:address "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD" ; pc:city "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC" ; pc:telephone "1234567890" ] ] ) .
+
+s:spaces_removed a sc:Scenario ;
+  rdfs:label "spaces around the values are removed before the checks" ;
+  sc:useCase pc:UC003 ;
+  sc:basedOn "UC003RegisterNewOwnerTest.surroundingSpacesAreRemovedBeforeTheOwnerIsRecorded" , "UC003RegisterNewOwnerTest.spacesAreRemovedBeforeLengthAndTelephoneAreValidated" ;
+  sc:steps ( [ sc:do pc:RegisterOwner ; sc:with [ pc:firstName " Alice " ; pc:lastName "  BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB  " ; pc:address "1 Main St" ; pc:city "Springfield" ; pc:telephone " 1234567890 " ] ]
+             [ sc:open pc:FindOwners ; sc:search "BBB" ] ) .
+
+# ---------------------------------------------------------------------------
+# UC-007
+# ---------------------------------------------------------------------------
+
+s:add_pet a sc:Scenario ;
+  rdfs:label "a complete form adds the pet and shows the owner" ;
+  sc:useCase pc:UC007 ;
+  sc:shows pc:FR-014 , pc:FR-022 ;
+  sc:basedOn "UC007AddPetToOwnerTest.addingValidPetPersistsAndReturnsToOwnerDetails" , "UC007AddPetToOwnerTest.petTypesAreOfferedAlphabetically" ;
+  sc:steps ( [ sc:open pc:AddPet ; sc:on d:owner-4 ]
+             [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "Bella" ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ] ) .
+
+s:same_name_other_owner a sc:Scenario ;
+  rdfs:label "two owners can have pets with the same name" ;
+  sc:useCase pc:UC007 ;
+  sc:basedOn "UC007AddPetToOwnerTest.petNameUsedByAnotherOwnerIsAccepted" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "Max" ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ] ) .
+
+s:same_name a sc:Scenario ;
+  rdfs:label "an owner cannot have two pets with the same name, whatever the case and the spaces" ;
+  sc:useCase pc:UC007 ;
+  sc:shows pc:FR-015 ;
+  sc:basedOn "UC007AddPetToOwnerTest.duplicatePetNameForOwnerIsRejected" , "UC007AddPetToOwnerTest.duplicatePetNameIsRejectedWhateverTheCase" , "UC007AddPetToOwnerTest.petNameWithSurroundingSpacesIsStillADuplicate" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-6 ; sc:with [ pc:petName "Max" ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ]
+             [ sc:do pc:AddPet ; sc:on d:owner-6 ; sc:with [ pc:petName "mAX" ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ]
+             [ sc:do pc:AddPet ; sc:on d:owner-6 ; sc:with [ pc:petName " Max " ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ]
+             [ sc:open pc:OwnerDetails ; sc:on d:owner-6 ] ) .
+
+s:pet_spaces_removed a sc:Scenario ;
+  rdfs:label "spaces around the name are removed before the length is checked" ;
+  sc:useCase pc:UC007 ;
+  sc:basedOn "UC007AddPetToOwnerTest.surroundingSpacesAreRemovedFromThePetName" , "UC007AddPetToOwnerTest.maximumLengthIsCheckedAfterSurroundingSpacesAreRemoved" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNN " ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ] ) .
+
+s:birth_date_in_the_future a sc:Scenario ;
+  rdfs:label "a date of birth after today is refused, today is accepted" ;
+  sc:useCase pc:UC007 ;
+  sc:shows pc:FR-016 ;
+  sc:basedOn "UC007AddPetToOwnerTest.futureBirthDateIsRejected" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "Bella" ; pc:birthDate "2099-12-31"^^xsd:date ; pc:petType d:type-2 ] ]
+             [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "Bella" ; pc:birthDate app:today ; pc:petType d:type-2 ] ] ) .
+
+s:pet_missing_fields a sc:Scenario ;
+  rdfs:label "each empty field has a message" ;
+  sc:useCase pc:UC007 ;
+  sc:shows pc:FR-023 ;
+  sc:basedOn "UC007AddPetToOwnerTest.blankNameBlocksCreation" , "UC007AddPetToOwnerTest.missingBirthDateBlocksCreation" , "UC007AddPetToOwnerTest.missingTypeBlocksCreation" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "   " ] ] ) .
+
+s:pet_name_too_long a sc:Scenario ;
+  rdfs:label "a name that is too long has a message on its field" ;
+  sc:useCase pc:UC007 ;
+  sc:basedOn "UC007AddPetToOwnerTest.overLongNameIsAFieldErrorAndKeepsTheOtherEntries" ;
+  sc:steps ( [ sc:do pc:AddPet ; sc:on d:owner-4 ; sc:with [ pc:petName "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN" ; pc:birthDate "2020-01-15"^^xsd:date ; pc:petType d:type-2 ] ] ) .
+
+s:pet_for_unknown_owner a sc:Scenario ;
+  rdfs:label "an owner that does not exist" ;
+  sc:useCase pc:UC007 ;
+  sc:basedOn "UC007AddPetToOwnerTest.unknownOwnerRoutesToErrorView" ;
+  sc:steps ( [ sc:open pc:AddPet ; sc:on d:owner-9999 ] ) .
+
+# ---------------------------------------------------------------------------
+# UC-009
+# ---------------------------------------------------------------------------
+
+s:book_visit a sc:Scenario ;
+  rdfs:label "a visit is booked for today if the date does not change" ;
+  sc:useCase pc:UC009 ;
+  sc:shows pc:FR-018 , pc:FR-019 , pc:FR-021 , pc:FR-022 ;
+  sc:basedOn "UC009BookVisitForPetTest.bookingVisitPersistsAndReturnsToOwnerDetails" ;
+  sc:steps ( [ sc:open pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description "checkup" ] ] ) .
+
+s:description_required a sc:Scenario ;
+  rdfs:label "a visit needs a description" ;
+  sc:useCase pc:UC009 ;
+  sc:shows pc:FR-020 ;
+  sc:basedOn "UC009BookVisitForPetTest.blankDescriptionIsRejectedThenBookedAfterCorrection" , "UC009BookVisitForPetTest.blankDescriptionPersistsNoVisit" , "UC009BookVisitForPetTest.whitespaceOnlyDescriptionIsRejected" ;
+  sc:steps ( [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description "" ] ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description "   " ] ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description "checkup" ] ] ) .
+
+s:any_date a sc:Scenario ;
+  rdfs:label "a visit can be on any date, also before the pet was born" ;
+  sc:useCase pc:UC009 ;
+  sc:basedOn "UC009BookVisitForPetTest.pastAndFutureVisitDatesAreAccepted" , "UC009BookVisitForPetTest.visitDateBeforeThePetsBirthDateIsAccepted" , "UC009BookVisitForPetTest.visitFormShowsFutureDatedVisitsToo" ;
+  sc:steps ( [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:visitDate "1990-01-01"^^xsd:date ; pc:description "before the birth" ] ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:visitDate "2099-06-30"^^xsd:date ; pc:description "appointment" ] ]
+             [ sc:open pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ] ) .
+
+s:date_required a sc:Scenario ;
+  rdfs:label "a visit needs a date" ;
+  sc:useCase pc:UC009 ;
+  sc:basedOn "UC009BookVisitForPetTest.clearedDateIsRejectedAndKeepsTheDescription" ;
+  sc:steps ( [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:visitDate "" ; pc:description "checkup" ] ] ) .
+
+s:description_too_long a sc:Scenario ;
+  rdfs:label "a description that is too long has a message; the length is counted without the spaces around it" ;
+  sc:useCase pc:UC009 ;
+  sc:shows pc:FR-023 ;
+  sc:basedOn "UC009BookVisitForPetTest.overLongDescriptionIsAFieldErrorAndKeepsEveryValue" , "UC009BookVisitForPetTest.surroundingSpacesAreRemovedBeforeTheLengthIsChecked" ;
+  sc:steps ( [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" ] ]
+             [ sc:do pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-6 ; sc:with [ pc:description " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx " ] ] ) .
+
+s:pet_of_another_owner a sc:Scenario ;
+  rdfs:label "a pet is reached only through its owner" ;
+  sc:useCase pc:UC009 ;
+  sc:basedOn "UC009BookVisitForPetTest.mismatchedOwnerAndPetRoutesToErrorView" , "UC009BookVisitForPetTest.unknownPetRoutesToErrorView" , "UC009BookVisitForPetTest.unknownOwnerRoutesToErrorView" ;
+  sc:steps ( [ sc:open pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-1 ]
+             [ sc:open pc:BookVisit ; sc:on d:pet-9999 ; sc:under d:owner-6 ]
+             [ sc:open pc:BookVisit ; sc:on d:pet-8 ; sc:under d:owner-9999 ] ) .

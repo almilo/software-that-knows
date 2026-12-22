@@ -1,0 +1,37 @@
+# The decisions of this stack for an application with pages, forms and no sign-in: how its screens work, and how
+# its code keeps the rules of a model. They hold for every domain. The generator follows them (its Page templates).
+# The decisions for an application with accounts are in decisions.ttl.
+
+@prefix stack: <https://example.org/stack/spring-vaadin#> .
+@prefix app:   <https://example.org/app#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+stack:SearchWithButton a app:StackDecision ;
+  rdfs:label "A search starts with the button or the Enter key" ;
+  rdfs:comment "The page shows no list before the first search. If nothing agrees with the search text, the message is at the search field." ;
+  app:alternative "A list that is there from the start; a search that starts while the person types." .
+
+stack:FormOnItsOwnPage a app:StackDecision ;
+  rdfs:label "A form has a page of its own" ;
+  rdfs:comment "Each action with values to enter has an address of its own, with the numbers of the rows that it is for. A person can go back in the browser, and can keep the address." ;
+  app:alternative "A form in a window above the page." .
+
+stack:MessageAtTheField a app:StackDecision ;
+  rdfs:label "The message of a rule is at its field" ;
+  rdfs:comment "The form checks all the fields when the person sends it, and each field shows its own message. The person does not enter the other values again." ;
+  app:alternative "One list of messages above the form; a check of each field when the person leaves it." .
+
+stack:RowsAsCards a app:StackDecision ;
+  rdfs:label "The rows that belong to a row are cards below it" ;
+  rdfs:comment "On the page of one row, each row that belongs to it is a card, with its values, its own rows and its buttons." ;
+  app:alternative "A table, with the buttons above it." .
+
+stack:TablesOfTheProject a app:StackDecision ;
+  rdfs:label "The project has its tables already" ;
+  rdfs:comment "The generated code uses the tables that the project has. It does not create or change a table. The mapping of the target gives the names that are different." ;
+  app:alternative "Tables generated from the model, as for an application with accounts." .
+
+stack:SameValueAtTheSameTime a app:StackDecision ;
+  rdfs:label "The database decides when two persons enter the same value at the same time" ;
+  rdfs:comment "The form looks for the same value first. If another person stores it in the same moment, the unique index of the database refuses the second one, and the form shows the same message at the same field." ;
+  app:alternative "A lock on the row that the new row belongs to." .

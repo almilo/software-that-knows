@@ -1,0 +1,19 @@
+# The test data of the second fixture (model.ttl).
+
+@prefix d:   <https://example.org/data#> .
+@prefix ex:  <https://example.org/forms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:kind-1 a ex:Kind ; ex:kindName "tool" .
+d:kind-2 a ex:Kind ; ex:kindName "box" .
+
+d:holder-1 a ex:Holder ; ex:firstName "Ivo" ; ex:lastName "Marsh" .
+d:holder-2 a ex:Holder ; ex:firstName "Hana" ; ex:lastName "Marsh" .
+d:holder-3 a ex:Holder ; ex:firstName "Lou" ; ex:lastName "Reed" .
+
+d:item-1 a ex:Item ; ex:title "saw" ; ex:acquired "2020-05-01"^^xsd:date ; ex:kind d:kind-1 ; ex:holder d:holder-1 .
+d:item-2 a ex:Item ; ex:title "Axe" ; ex:acquired "2021-06-01"^^xsd:date ; ex:kind d:kind-1 ; ex:holder d:holder-1 .
+d:item-3 a ex:Item ; ex:title "crate" ; ex:acquired "2022-07-01"^^xsd:date ; ex:kind d:kind-2 ; ex:holder d:holder-3 .
+
+d:check-1 a ex:Check ; ex:item d:item-1 ; ex:checkedOn "2024-02-01"^^xsd:date ; ex:remark "sharp" .
+d:check-2 a ex:Check ; ex:item d:item-1 ; ex:checkedOn "2023-01-01"^^xsd:date ; ex:remark "new blade" .

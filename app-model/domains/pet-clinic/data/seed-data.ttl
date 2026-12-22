@@ -1,0 +1,44 @@
+# The test data of the finished application, in Turtle: src/test/resources/db/migration/
+# V2__seed_reference_data.sql at commit 5ecf1c9, with the ids that the database gives. The vets and
+# their specialties are not here: they belong to UC-002, a later release.
+
+@prefix d:   <https://example.org/data#> .
+@prefix pc:  <https://example.org/pet-clinic#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:type-1 a pc:PetType ; pc:typeName "cat" .
+d:type-2 a pc:PetType ; pc:typeName "dog" .
+d:type-3 a pc:PetType ; pc:typeName "lizard" .
+d:type-4 a pc:PetType ; pc:typeName "snake" .
+d:type-5 a pc:PetType ; pc:typeName "bird" .
+d:type-6 a pc:PetType ; pc:typeName "hamster" .
+
+d:owner-1 a pc:Owner ; pc:firstName "George" ; pc:lastName "Franklin" ; pc:address "110 W. Liberty St." ; pc:city "Madison" ; pc:telephone "6085551023" .
+d:owner-2 a pc:Owner ; pc:firstName "Betty" ; pc:lastName "Davis" ; pc:address "638 Cardinal Ave." ; pc:city "Sun Prairie" ; pc:telephone "6085551749" .
+d:owner-3 a pc:Owner ; pc:firstName "Eduardo" ; pc:lastName "Rodriquez" ; pc:address "2693 Commerce St." ; pc:city "McFarland" ; pc:telephone "6085558763" .
+d:owner-4 a pc:Owner ; pc:firstName "Harold" ; pc:lastName "Davis" ; pc:address "563 Friendly St." ; pc:city "Windsor" ; pc:telephone "6085553198" .
+d:owner-5 a pc:Owner ; pc:firstName "Peter" ; pc:lastName "McTavish" ; pc:address "2387 S. Fair Way" ; pc:city "Madison" ; pc:telephone "6085552765" .
+d:owner-6 a pc:Owner ; pc:firstName "Jean" ; pc:lastName "Coleman" ; pc:address "105 N. Lake St." ; pc:city "Monona" ; pc:telephone "6085552654" .
+d:owner-7 a pc:Owner ; pc:firstName "Jeff" ; pc:lastName "Black" ; pc:address "1450 Oak Blvd." ; pc:city "Monona" ; pc:telephone "6085555387" .
+d:owner-8 a pc:Owner ; pc:firstName "Maria" ; pc:lastName "Escobito" ; pc:address "345 Maple St." ; pc:city "Madison" ; pc:telephone "6085557683" .
+d:owner-9 a pc:Owner ; pc:firstName "David" ; pc:lastName "Schroeder" ; pc:address "2749 Blackhawk Trail" ; pc:city "Madison" ; pc:telephone "6085559435" .
+d:owner-10 a pc:Owner ; pc:firstName "Carlos" ; pc:lastName "Estaban" ; pc:address "2335 Independence La." ; pc:city "Waunakee" ; pc:telephone "6085555487" .
+
+d:pet-1 a pc:Pet ; pc:petName "Leo" ; pc:birthDate "2000-09-07"^^xsd:date ; pc:petType d:type-1 ; pc:owner d:owner-1 .
+d:pet-2 a pc:Pet ; pc:petName "Basil" ; pc:birthDate "2002-08-06"^^xsd:date ; pc:petType d:type-6 ; pc:owner d:owner-2 .
+d:pet-3 a pc:Pet ; pc:petName "Rosy" ; pc:birthDate "2001-04-17"^^xsd:date ; pc:petType d:type-2 ; pc:owner d:owner-3 .
+d:pet-4 a pc:Pet ; pc:petName "Jewel" ; pc:birthDate "2000-03-07"^^xsd:date ; pc:petType d:type-2 ; pc:owner d:owner-3 .
+d:pet-5 a pc:Pet ; pc:petName "Iggy" ; pc:birthDate "2000-11-30"^^xsd:date ; pc:petType d:type-3 ; pc:owner d:owner-4 .
+d:pet-6 a pc:Pet ; pc:petName "George" ; pc:birthDate "2000-01-20"^^xsd:date ; pc:petType d:type-4 ; pc:owner d:owner-5 .
+d:pet-7 a pc:Pet ; pc:petName "Samantha" ; pc:birthDate "1995-09-04"^^xsd:date ; pc:petType d:type-1 ; pc:owner d:owner-6 .
+d:pet-8 a pc:Pet ; pc:petName "Max" ; pc:birthDate "1995-09-04"^^xsd:date ; pc:petType d:type-1 ; pc:owner d:owner-6 .
+d:pet-9 a pc:Pet ; pc:petName "Lucky" ; pc:birthDate "1999-08-06"^^xsd:date ; pc:petType d:type-5 ; pc:owner d:owner-7 .
+d:pet-10 a pc:Pet ; pc:petName "Mulligan" ; pc:birthDate "1997-02-24"^^xsd:date ; pc:petType d:type-2 ; pc:owner d:owner-8 .
+d:pet-11 a pc:Pet ; pc:petName "Freddy" ; pc:birthDate "2000-03-09"^^xsd:date ; pc:petType d:type-5 ; pc:owner d:owner-9 .
+d:pet-12 a pc:Pet ; pc:petName "Lucky" ; pc:birthDate "2000-06-24"^^xsd:date ; pc:petType d:type-2 ; pc:owner d:owner-10 .
+d:pet-13 a pc:Pet ; pc:petName "Sly" ; pc:birthDate "2002-06-08"^^xsd:date ; pc:petType d:type-1 ; pc:owner d:owner-10 .
+
+d:visit-1 a pc:Visit ; pc:pet d:pet-7 ; pc:visitDate "2010-03-04"^^xsd:date ; pc:description "rabies shot" .
+d:visit-2 a pc:Visit ; pc:pet d:pet-8 ; pc:visitDate "2011-03-04"^^xsd:date ; pc:description "rabies shot" .
+d:visit-3 a pc:Visit ; pc:pet d:pet-8 ; pc:visitDate "2009-06-04"^^xsd:date ; pc:description "neutered" .
+d:visit-4 a pc:Visit ; pc:pet d:pet-7 ; pc:visitDate "2008-09-04"^^xsd:date ; pc:description "spayed" .

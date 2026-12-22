@@ -1,0 +1,42 @@
+# What the generator cannot take from the model or from its conventions: how the model meets the starter
+# project. It holds no knowledge of the domain.
+#
+# Conventions of the generator (no entry needed): a table is the snake case of the entity's local name; a
+# column the snake case of the property's local name, with "_id" for a reference; the key is "id".
+
+@prefix map: <https://example.org/map#> .
+@prefix pc:  <https://example.org/pet-clinic#> .
+
+# The Java packages, the type of the keys, and the frame around each page, all of the starter.
+pc: map:basePackage "ai.unifiedprocess.petclinic" ;
+  map:jooqPackage "ai.unifiedprocess.demo.petclinic.database" ;
+  map:layout "ai.unifiedprocess.petclinic.core.ui.MainLayout" ;
+  map:cardClass "pet-card" ;
+  map:keyType "Integer" .
+
+# The tables of the starter (V1, V3).
+pc:Owner map:table "owners" .
+pc:Pet map:table "pets" .
+pc:PetType map:table "types" .
+pc:Visit map:table "visits" .
+pc:petName map:column "name" .
+pc:typeName map:column "name" .
+pc:petType map:column "type_id" .
+
+# The Java names in the original tests.
+pc:FindOwners map:javaName "FindOwnersByLastName" ; map:rowType "OwnerListing" .
+pc:OwnerDetails map:javaName "ViewOwnerDetails" .
+pc:RegisterOwner map:javaName "RegisterNewOwner" .
+pc:AddPet map:javaName "AddPetToOwner" .
+pc:BookVisit map:javaName "BookVisitForPet" .
+pc:firstName map:lengthName "NAME_LENGTH" .
+pc:lastName map:lengthName "NAME_LENGTH" .
+
+# The addresses in the original documents. The menu of the starter has the first one.
+pc:FindOwners map:route "owners/find" .
+pc:OwnerDetails map:route "owners/:ownerId" .
+pc:RegisterOwner map:route "owners/new" .
+pc:EditOwner map:route "owners/:ownerId/edit" .
+pc:AddPet map:route "owners/:ownerId/pets/new" .
+pc:EditPet map:route "owners/:ownerId/pets/:petId/edit" .
+pc:BookVisit map:route "owners/:ownerId/pets/:petId/visits/new" .

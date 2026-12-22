@@ -11,6 +11,7 @@ import static org.softwarethatknows.app.core.Rdf.values;
 import static org.softwarethatknows.app.core.Vocabulary.*;
 import static org.softwarethatknows.app.springvaadin.Templates.escape;
 import static org.softwarethatknows.app.springvaadin.Templates.lowerFirst;
+import static org.softwarethatknows.app.springvaadin.Templates.upperFirst;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -40,7 +41,7 @@ final class ModelReader {
 
     // The mapping of a view to other names than those of the model.
     private static final Property JAVA_NAME = Relational.term("javaName");
-    private static final Property ROW_TYPE = Relational.term("rowType");
+    static final Property ROW_TYPE = Relational.term("rowType");
     private static final Property BASE_PACKAGE = Relational.term("basePackage");
 
     // The terms of app: and sh: that this class reads from each part. Another one stops it.
@@ -152,7 +153,7 @@ final class ModelReader {
         var search = list(view, SEARCH_ON).stream().map(path -> value(steps(path), focus)).toList();
         var access = Sql.of(translator.readable(actors(view), focus));
         return new View(feature(view), name(view), mapped(view, ROW_TYPE).orElse(entity.getLocalName() + "ListItem"), label,
-                label.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "-").replaceAll("^-|-$", ""),
+                path(label),
                 slice.menuOrder(view), roles(view), constant(table.source()), columns,
                 search.isEmpty() ? Optional.empty() : Optional.of(new Search(search, text(view, NO_MATCH_TEXT).orElse(emptyText))),
                 order(view, focus),
@@ -167,8 +168,13 @@ final class ModelReader {
         return mapped(view, JAVA_NAME).orElse(view.getLocalName());
     }
 
+    // The address of a page: the letters and digits of its label.
+    static String path(String label) {
+        return label.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "-").replaceAll("^-|-$", "");
+    }
+
     // The columns of a view. A field has the name of its property; when two columns end in the same
-    // property, each has the names of its whole path (ownerName, sitterName).
+    // property, each has the names of its whole path (holderName, itemName).
     private List<Column> columns(Resource view, SqlTranslator.Row focus) {
         var nodes = list(view, COLUMN).stream().map(RDFNode::asResource).toList();
         var last = nodes.stream().map(node -> path(node).getLast()).toList();
@@ -278,7 +284,7 @@ final class ModelReader {
         return statement.getObject();
     }
 
-    private Optional<String> mapped(Resource part, Property term) {
+    Optional<String> mapped(Resource part, Property term) {
         return relational.mapped(part, term).map(name -> name.asLiteral().getString());
     }
 
@@ -306,12 +312,12 @@ final class ModelReader {
 
     // Each row has a value: a column that is required, or a calculated value.
     private boolean hasValue(Property property) {
-        return relational.owner(property).column(property).map(Relational.Column::required).orElse(true);
+        return relational.tableOf(property).column(property).map(Relational.Column::required).orElse(true);
     }
 
     private String datatype(Property property) {
-        var owner = relational.owner(property);
-        return owner.column(property).flatMap(Relational.Column::datatype).or(() -> owner.derived(property).map(Relational.Derived::datatype))
+        var table = relational.tableOf(property);
+        return table.column(property).flatMap(Relational.Column::datatype).or(() -> table.derived(property).map(Relational.Derived::datatype))
                 .orElseThrow(() -> new Unsupported("No datatype: " + property));
     }
 
@@ -323,9 +329,5 @@ final class ModelReader {
             case "dateTime" -> "LocalDateTime";
             default -> throw new Unsupported("A column type: " + datatype);
         };
-    }
-
-    private static String upperFirst(String name) {
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 }

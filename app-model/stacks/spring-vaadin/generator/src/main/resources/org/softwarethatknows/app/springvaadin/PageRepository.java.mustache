@@ -1,0 +1,120 @@
+package {{base}}.{{entity.feature}}.domain;
+
+import org.jooq.DSLContext;
+import org.jooq.Record1;
+import org.jooq.SelectField;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+{{#tables}}
+import static {{jooq}}.Tables.{{.}};
+{{/tables}}
+import static org.jooq.Records.mapping;
+import static org.jooq.impl.DSL.multiset;
+import static org.jooq.impl.DSL.row;
+import static org.jooq.impl.DSL.select;
+
+// Generated from the knowledge model by PageGenerator. Do not change it here.
+@Repository
+@Transactional(readOnly = true)
+public class {{entity.name}}Repository {
+
+	private final DSLContext ctx;
+
+	public {{entity.name}}Repository(DSLContext ctx) {
+		this.ctx = ctx;
+	}
+
+{{#found}}
+	public Optional<{{entity.name}}> findById({{key}} id) {
+		return ctx.select({{entity.variable}}()).from({{{entity.from}}}).where({{entity.table}}.ID.eq(id)).fetchOptional(Record1::value1);
+	}
+
+{{/found}}
+{{#links}}
+	public List<{{entity.name}}> {{method}}({{key}} {{parameter}}) {
+		return ctx.select({{entity.variable}}())
+			.from({{{entity.from}}})
+			.where({{column}}.eq({{parameter}}))
+			.orderBy({{{order}}})
+			.fetch(Record1::value1);
+	}
+
+{{/links}}
+{{#choices}}
+	public List<{{entity.name}}> {{method}}() {
+		return ctx.select({{#entity.components}}{{{select}}}{{^-last}}, {{/-last}}{{/entity.components}})
+			.from({{{entity.from}}})
+			.orderBy({{{order}}})
+			.fetch(mapping({{entity.name}}::new));
+	}
+
+{{/choices}}
+{{#searches}}
+	// The rows that a search text finds; an empty text finds every row.
+	public List<{{row}}> {{method}}(String text, int offset, int limit) {
+		return ctx.select({{{values}}})
+			.from({{{entity.from}}})
+			.where({{{condition}}})
+			.orderBy({{{order}}})
+			.offset(offset)
+			.limit(limit)
+			.fetch(mapping({{row}}::new));
+	}
+
+	public int {{method}}Count(String text) {
+		return ctx.fetchCount({{entity.table}}, {{{condition}}});
+	}
+
+{{/searches}}
+{{#taken}}
+	public boolean {{method}}({{type}} {{name}}, {{key}} {{parameter}}) {
+		return ctx.fetchExists({{entity.table}}, {{{condition}}});
+	}
+
+{{/taken}}
+{{#insert}}
+	@Transactional
+	public {{key}} insert({{entity.name}} {{entity.variable}}) {
+		return ctx.insertInto({{entity.table}})
+{{#entity.components}}
+{{^-first}}
+			.set({{column}}, {{entity.variable}}.{{stored}})
+{{/-first}}
+{{/entity.components}}
+			.returningResult({{entity.table}}.ID)
+			.fetchSingle(Record1::value1);
+	}
+
+{{/insert}}
+{{#insertUnlessTaken}}
+	// Empty when the unique index of the database refuses the row: another person stored the same value after the
+	// form checked it. The insert has a savepoint, so the transaction around it stays usable.
+	@Transactional
+	public Optional<{{key}}> insert({{entity.name}} {{entity.variable}}) {
+		try {
+			return Optional.of(ctx.transactionResult(savepoint -> savepoint.dsl()
+				.insertInto({{entity.table}})
+{{#entity.components}}
+{{^-first}}
+				.set({{column}}, {{entity.variable}}.{{stored}})
+{{/-first}}
+{{/entity.components}}
+				.returningResult({{entity.table}}.ID)
+				.fetchSingle(Record1::value1)));
+		}
+		catch (DuplicateKeyException e) {
+			return Optional.empty();
+		}
+	}
+
+{{/insertUnlessTaken}}
+	private static SelectField<{{entity.name}}> {{entity.variable}}() {
+		return {{{selected}}};
+	}
+
+}

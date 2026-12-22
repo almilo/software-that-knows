@@ -1,0 +1,482 @@
+register_owner
+  anyone opens RegisterOwner
+    form
+      [First Name]
+      [Last Name]
+      [Address]
+      [City]
+      [Telephone]
+  anyone does RegisterOwner
+    firstName: "Alice"
+    lastName: "Anderson"
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: "1234567890"
+    DONE: New Owner Created
+    page OwnerDetails
+      Name: Alice Anderson | Address: 1 Main St | City: Springfield | Telephone: 1234567890
+      Pets and Visits
+
+telephone_ten_digits
+  anyone does RegisterOwner
+    firstName: "Alice"
+    lastName: "Anderson"
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: "123"
+    REFUSED: There was an error in creating the owner.
+      Telephone: Telephone must be exactly 10 digits
+  anyone does RegisterOwner
+    firstName: "Alice"
+    lastName: "Anderson"
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: "12345678901"
+    REFUSED: There was an error in creating the owner.
+      Telephone: Telephone must be exactly 10 digits
+  anyone does RegisterOwner
+    firstName: "Alice"
+    lastName: "Anderson"
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: "+123456789"
+    REFUSED: There was an error in creating the owner.
+      Telephone: Telephone must be exactly 10 digits
+  anyone does RegisterOwner
+    firstName: "Alice"
+    lastName: "Anderson"
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: "1234567890"
+    DONE: New Owner Created
+    page OwnerDetails
+      Name: Alice Anderson | Address: 1 Main St | City: Springfield | Telephone: 1234567890
+      Pets and Visits
+
+too_long
+  anyone does RegisterOwner
+    firstName: "A{31}"
+    lastName: "B{31}"
+    address: "D{256}"
+    city: "C{81}"
+    telephone: "1234567890"
+    REFUSED: There was an error in creating the owner.
+      First Name: At most 30 characters
+      Last Name: At most 30 characters
+      Address: At most 255 characters
+      City: At most 80 characters
+
+missing_fields
+  anyone does RegisterOwner
+    firstName: ""
+    lastName: "  "
+    address: ""
+    city: ""
+    telephone: ""
+    REFUSED: There was an error in creating the owner.
+      First Name: First name is required
+      Last Name: Last name is required
+      Address: Address is required
+      City: City is required
+      Telephone: Telephone is required
+  anyone opens FindOwners and searches "Ander"
+    Name | Address | City | Telephone | Pets
+    (no row) not found
+
+spaces_removed
+  anyone does RegisterOwner
+    firstName: " Alice "
+    lastName: "  B{30}  "
+    address: "1 Main St"
+    city: "Springfield"
+    telephone: " 1234567890 "
+    DONE: New Owner Created
+    page OwnerDetails
+      Name: Alice B{30} | Address: 1 Main St | City: Springfield | Telephone: 1234567890
+      Pets and Visits
+  anyone opens FindOwners and searches "BBB"
+    page OwnerDetails
+      Name: Alice B{30} | Address: 1 Main St | City: Springfield | Telephone: 1234567890
+      Pets and Visits
+
+not_the_first_name
+  anyone opens FindOwners and searches "Betty"
+    Name | Address | City | Telephone | Pets
+    (no row) not found
+
+search_again
+  anyone opens FindOwners and searches "Zzz"
+    Name | Address | City | Telephone | Pets
+    (no row) not found
+  anyone opens FindOwners and searches "Dav"
+    Name | Address | City | Telephone | Pets
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+
+one_match_opens_the_owner
+  anyone opens FindOwners and searches "Franklin"
+    page OwnerDetails
+      Name: George Franklin | Address: 110 W. Liberty St. | City: Madison | Telephone: 6085551023
+      Pets and Visits
+        Name: Leo | Birth Date: 2000-09-07 | Type: cat
+        (no visits yet)
+
+no_match
+  anyone opens FindOwners and searches "Zzz"
+    Name | Address | City | Telephone | Pets
+    (no row) not found
+
+not_inside_the_name
+  anyone opens FindOwners and searches "avis"
+    Name | Address | City | Telephone | Pets
+    (no row) not found
+
+empty_search_lists_all
+  anyone opens FindOwners and searches ""
+    Name | Address | City | Telephone | Pets
+    Jeff Black | 1450 Oak Blvd. | Monona | 6085555387 | Lucky
+    Jean Coleman | 105 N. Lake St. | Monona | 6085552654 | Max Samantha
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+    Maria Escobito | 345 Maple St. | Madison | 6085557683 | Mulligan
+    Carlos Estaban | 2335 Independence La. | Waunakee | 6085555487 | Lucky Sly
+    George Franklin | 110 W. Liberty St. | Madison | 6085551023 | Leo
+    Peter McTavish | 2387 S. Fair Way | Madison | 6085552765 | George
+    Eduardo Rodriquez | 2693 Commerce St. | McFarland | 6085558763 | Jewel Rosy
+    David Schroeder | 2749 Blackhawk Trail | Madison | 6085559435 | Freddy
+  anyone opens FindOwners and searches "   "
+    Name | Address | City | Telephone | Pets
+    Jeff Black | 1450 Oak Blvd. | Monona | 6085555387 | Lucky
+    Jean Coleman | 105 N. Lake St. | Monona | 6085552654 | Max Samantha
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+    Maria Escobito | 345 Maple St. | Madison | 6085557683 | Mulligan
+    Carlos Estaban | 2335 Independence La. | Waunakee | 6085555487 | Lucky Sly
+    George Franklin | 110 W. Liberty St. | Madison | 6085551023 | Leo
+    Peter McTavish | 2387 S. Fair Way | Madison | 6085552765 | George
+    Eduardo Rodriquez | 2693 Commerce St. | McFarland | 6085558763 | Jewel Rosy
+    David Schroeder | 2749 Blackhawk Trail | Madison | 6085559435 | Freddy
+
+search_ignores_spaces
+  anyone opens FindOwners and searches "  Dav "
+    Name | Address | City | Telephone | Pets
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+
+prefix_finds_owners
+  anyone opens FindOwners and searches "Dav"
+    Name | Address | City | Telephone | Pets
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+
+prefix_ignores_case
+  anyone opens FindOwners and searches "dAv"
+    Name | Address | City | Telephone | Pets
+    Betty Davis | 638 Cardinal Ave. | Sun Prairie | 6085551749 | Basil
+    Harold Davis | 563 Friendly St. | Windsor | 6085553198 | Iggy
+
+details_without_visits
+  anyone opens OwnerDetails on owner-3
+    page OwnerDetails
+      Name: Eduardo Rodriquez | Address: 2693 Commerce St. | City: McFarland | Telephone: 6085558763
+      Pets and Visits
+        Name: Jewel | Birth Date: 2000-03-07 | Type: dog
+        (no visits yet)
+        Name: Rosy | Birth Date: 2001-04-17 | Type: dog
+        (no visits yet)
+
+unknown_owner
+  anyone opens OwnerDetails on owner-9999
+    NOT_FOUND: Owner not found
+
+details_with_visits
+  anyone opens OwnerDetails on owner-6
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+
+visits_on_one_day
+  anyone does BookVisit on pet-8 of owner-6
+    visitDate: "2012-05-01"
+    description: "second look"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2012-05-01 | Description: second look
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+  anyone does BookVisit on pet-8 of owner-6
+    visitDate: "2012-05-01"
+    description: "bandage"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2012-05-01 | Description: second look
+          Date: 2012-05-01 | Description: bandage
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+  anyone opens OwnerDetails on owner-6
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2012-05-01 | Description: second look
+          Date: 2012-05-01 | Description: bandage
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+
+add_pet
+  anyone opens AddPet on owner-4
+    form
+      Owner: Harold Davis
+      [Name]
+      [Birth Date]
+      [Type] one of bird, cat, dog, hamster, lizard, snake
+  anyone does AddPet on owner-4
+    petName: "Bella"
+    birthDate: "2020-01-15"
+    petType: type-2
+    DONE: New Pet has been Added
+    page OwnerDetails
+      Name: Harold Davis | Address: 563 Friendly St. | City: Windsor | Telephone: 6085553198
+      Pets and Visits
+        Name: Bella | Birth Date: 2020-01-15 | Type: dog
+        (no visits yet)
+        Name: Iggy | Birth Date: 2000-11-30 | Type: lizard
+        (no visits yet)
+
+birth_date_in_the_future
+  anyone does AddPet on owner-4
+    petName: "Bella"
+    birthDate: "2099-12-31"
+    petType: type-2
+    REFUSED
+      Birth Date: invalid date
+  anyone does AddPet on owner-4
+    petName: "Bella"
+    birthDate: today
+    petType: type-2
+    DONE: New Pet has been Added
+    page OwnerDetails
+      Name: Harold Davis | Address: 563 Friendly St. | City: Windsor | Telephone: 6085553198
+      Pets and Visits
+        Name: Bella | Birth Date: 2026-12-20 | Type: dog
+        (no visits yet)
+        Name: Iggy | Birth Date: 2000-11-30 | Type: lizard
+        (no visits yet)
+
+pet_name_too_long
+  anyone does AddPet on owner-4
+    petName: "N{31}"
+    birthDate: "2020-01-15"
+    petType: type-2
+    REFUSED
+      Name: At most 30 characters
+
+same_name
+  anyone does AddPet on owner-6
+    petName: "Max"
+    birthDate: "2020-01-15"
+    petType: type-2
+    REFUSED
+      Name: already exists
+  anyone does AddPet on owner-6
+    petName: "mAX"
+    birthDate: "2020-01-15"
+    petType: type-2
+    REFUSED
+      Name: already exists
+  anyone does AddPet on owner-6
+    petName: " Max "
+    birthDate: "2020-01-15"
+    petType: type-2
+    REFUSED
+      Name: already exists
+  anyone opens OwnerDetails on owner-6
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+
+pet_for_unknown_owner
+  anyone opens AddPet on owner-9999
+    NOT_FOUND: Owner not found
+
+pet_missing_fields
+  anyone does AddPet on owner-4
+    petName: "   "
+    REFUSED
+      Name: required
+      Birth Date: required
+      Type: required
+
+pet_spaces_removed
+  anyone does AddPet on owner-4
+    petName: "  N{30} "
+    birthDate: "2020-01-15"
+    petType: type-2
+    DONE: New Pet has been Added
+    page OwnerDetails
+      Name: Harold Davis | Address: 563 Friendly St. | City: Windsor | Telephone: 6085553198
+      Pets and Visits
+        Name: Iggy | Birth Date: 2000-11-30 | Type: lizard
+        (no visits yet)
+        Name: N{30} | Birth Date: 2020-01-15 | Type: dog
+        (no visits yet)
+
+same_name_other_owner
+  anyone does AddPet on owner-4
+    petName: "Max"
+    birthDate: "2020-01-15"
+    petType: type-2
+    DONE: New Pet has been Added
+    page OwnerDetails
+      Name: Harold Davis | Address: 563 Friendly St. | City: Windsor | Telephone: 6085553198
+      Pets and Visits
+        Name: Iggy | Birth Date: 2000-11-30 | Type: lizard
+        (no visits yet)
+        Name: Max | Birth Date: 2020-01-15 | Type: dog
+        (no visits yet)
+
+description_too_long
+  anyone does BookVisit on pet-8 of owner-6
+    description: "x{256}"
+    REFUSED
+      Description: At most 255 characters
+  anyone does BookVisit on pet-8 of owner-6
+    description: " x{255} "
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2026-12-20 | Description: x{255}
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+
+pet_of_another_owner
+  anyone opens BookVisit on pet-8 of owner-1
+    NOT_FOUND: Pet not found
+  anyone opens BookVisit on pet-9999 of owner-6
+    NOT_FOUND: Pet not found
+  anyone opens BookVisit on pet-8 of owner-9999
+    NOT_FOUND: Owner not found
+
+any_date
+  anyone does BookVisit on pet-8 of owner-6
+    visitDate: "1990-01-01"
+    description: "before the birth"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 1990-01-01 | Description: before the birth
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+  anyone does BookVisit on pet-8 of owner-6
+    visitDate: "2099-06-30"
+    description: "appointment"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 1990-01-01 | Description: before the birth
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2099-06-30 | Description: appointment
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+  anyone opens BookVisit on pet-8 of owner-6
+    form
+      Pet: Max
+        Date: 1990-01-01 | Description: before the birth
+        Date: 2009-06-04 | Description: neutered
+        Date: 2011-03-04 | Description: rabies shot
+        Date: 2099-06-30 | Description: appointment
+      [Date] 2026-12-20
+      [Description]
+
+book_visit
+  anyone opens BookVisit on pet-8 of owner-6
+    form
+      Pet: Max
+        Date: 2009-06-04 | Description: neutered
+        Date: 2011-03-04 | Description: rabies shot
+      [Date] 2026-12-20
+      [Description]
+  anyone does BookVisit on pet-8 of owner-6
+    description: "checkup"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2026-12-20 | Description: checkup
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot
+
+date_required
+  anyone does BookVisit on pet-8 of owner-6
+    visitDate: ""
+    description: "checkup"
+    REFUSED
+      Date: required
+
+description_required
+  anyone does BookVisit on pet-8 of owner-6
+    description: ""
+    REFUSED
+      Description: required
+  anyone does BookVisit on pet-8 of owner-6
+    description: "   "
+    REFUSED
+      Description: required
+  anyone does BookVisit on pet-8 of owner-6
+    description: "checkup"
+    DONE: Your visit has been booked
+    page OwnerDetails
+      Name: Jean Coleman | Address: 105 N. Lake St. | City: Monona | Telephone: 6085552654
+      Pets and Visits
+        Name: Max | Birth Date: 1995-09-04 | Type: cat
+          Date: 2009-06-04 | Description: neutered
+          Date: 2011-03-04 | Description: rabies shot
+          Date: 2026-12-20 | Description: checkup
+        Name: Samantha | Birth Date: 1995-09-04 | Type: cat
+          Date: 2008-09-04 | Description: spayed
+          Date: 2010-03-04 | Description: rabies shot

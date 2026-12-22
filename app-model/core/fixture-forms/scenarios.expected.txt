@@ -1,0 +1,109 @@
+find_by_the_beginning
+  anyone opens FindHolders and searches " mAR "
+    Name | Items
+    Hana Marsh | 
+    Ivo Marsh | Axe, saw
+  anyone opens FindHolders and searches "arsh"
+    Name | Items
+    (no row) no such holder
+
+one_match_opens
+  anyone opens FindHolders and searches "Reed"
+    page HolderDetails
+      Name: Lou Reed
+      Items
+        Title: crate | Acquired: 2022-07-01 | Kind: box
+        never checked
+
+details
+  anyone opens HolderDetails on holder-1
+    page HolderDetails
+      Name: Ivo Marsh
+      Items
+        Title: Axe | Acquired: 2021-06-01 | Kind: tool
+        never checked
+        Title: saw | Acquired: 2020-05-01 | Kind: tool
+          Date: 2023-01-01 | Remark: new blade
+          Date: 2024-02-01 | Remark: sharp
+  anyone opens HolderDetails on holder-2
+    page HolderDetails
+      Name: Hana Marsh
+      Items
+      no items
+  anyone opens HolderDetails on holder-9
+    NOT_FOUND: No such holder
+
+register
+  anyone does RegisterHolder
+    firstName: "  "
+    lastName: "A last name that is far too long"
+    REFUSED: The holder is not registered.
+      First name: enter a first name
+      Last name: 20 characters at most
+  anyone does RegisterHolder
+    firstName: " Mia "
+    lastName: "Nord"
+    DONE: Holder registered
+    page HolderDetails
+      Name: Mia Nord
+      Items
+      no items
+  anyone opens FindHolders and searches "nord"
+    page HolderDetails
+      Name: Mia Nord
+      Items
+      no items
+
+add_item
+  anyone opens AddItem on holder-1
+    form
+      Holder: Ivo Marsh
+      [Title]
+      [Acquired]
+      [Kind] one of box, tool
+  anyone does AddItem on holder-1
+    title: "SAW "
+    acquired: "2099-01-01"
+    REFUSED
+      Title: used already
+      Acquired: not in the future
+      Kind: choose a kind
+  anyone does AddItem on holder-2
+    title: "saw"
+    acquired: today
+    kind: kind-1
+    DONE: Item added
+    page HolderDetails
+      Name: Hana Marsh
+      Items
+        Title: saw | Acquired: 2026-12-20 | Kind: tool
+        never checked
+
+record_check
+  anyone opens RecordCheck on item-1 of holder-1
+    form
+      Item: saw
+        Date: 2023-01-01 | Remark: new blade
+        Date: 2024-02-01 | Remark: sharp
+      [Date] 2026-12-20
+      [Remark]
+  anyone does RecordCheck on item-1 of holder-1
+    remark: "rusty"
+    DONE: Check recorded
+    page HolderDetails
+      Name: Ivo Marsh
+      Items
+        Title: Axe | Acquired: 2021-06-01 | Kind: tool
+        never checked
+        Title: saw | Acquired: 2020-05-01 | Kind: tool
+          Date: 2023-01-01 | Remark: new blade
+          Date: 2024-02-01 | Remark: sharp
+          Date: 2026-12-20 | Remark: rusty
+  anyone does RecordCheck on item-1 of holder-1
+    checkedOn: ""
+    remark: ""
+    REFUSED
+      Date: enter a date
+      Remark: enter a remark
+  anyone opens RecordCheck on item-1 of holder-2
+    NOT_FOUND: No such item

@@ -1,0 +1,155 @@
+package {{base}};
+
+import com.vaadin.browserless.SpringBrowserlessTest;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasLabel;
+import com.vaadin.flow.component.HasValidation;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.datepicker.DatePicker;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.textfield.TextField;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Generated from the scenarios of the knowledge model by PageTestGenerator. Do not change it
+ * here: change the scenarios or the model, and generate again.
+ * <p>
+ * The expected results are the results of the reference engine for the same steps on the same
+ * test data: the pages must show what the model says. "{{today}}" is the day of the test. Each
+ * test is one transaction, which is rolled back.
+{{#notGenerated}}
+{{#-first}}
+ * <p>
+ * Not in this test, because the stack has not every page of their steps:
+{{/-first}}
+ *   {{{.}}}
+{{/notGenerated}}
+ */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@Transactional
+class ModelScenariosTest extends SpringBrowserlessTest {
+
+	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("{{#datePattern}}{{.}}{{/datePattern}}");
+
+{{#methods}}
+{{#basedOn}}
+	// {{{.}}}
+{{/basedOn}}
+	@Test
+	@DisplayName("{{label}}")
+	void {{name}}() {
+{{#statements}}
+		{{{.}}}
+{{/statements}}
+	}
+
+{{/methods}}
+	private void open(String path) {
+		find(Notification.class).all().forEach(Notification::close);
+		UI.getCurrent().navigate(path);
+	}
+
+	private void click(String button) {
+		test(find(Button.class).withText(button).single()).click();
+	}
+
+	// The value is set past the browser, which would stop at the longest text.
+	private void enterText(String field, String value) {
+		find(TextField.class).withCaption(field).single().setValue(value);
+	}
+
+	private void enterDate(String field, String value) {
+		find(DatePicker.class).withCaption(field).single().setValue(value.isEmpty() ? null : LocalDate.parse(today(value), DATE));
+	}
+
+	private void choose(String field, String value) {
+		var choice = find(ComboBox.class).withCaption(field).single();
+		if (value.isEmpty()) {
+			choice.clear();
+		}
+		else {
+			test(choice).selectItem(value);
+		}
+	}
+
+	// The texts of the page, in their order.
+	private void assertTexts(String... expected) {
+		var page = (Component) UI.getCurrent().getInternals().getActiveRouterTargetsChain().getFirst();
+		assertThat(components(page).flatMap(component -> switch (component) {
+			case H3 title -> Stream.of(title.getText());
+			case Paragraph paragraph -> Stream.of(paragraph.getText());
+			default -> Stream.empty();
+		}).toList()).isEqualTo(Stream.of(expected).map(ModelScenariosTest::today).toList());
+	}
+
+	private void assertRows(List<List<String>> expected) {
+		var grid = find(Grid.class).single();
+		int columns = grid.getColumns().size();
+		assertThat(IntStream.range(0, test(grid).size())
+			.mapToObj(row -> IntStream.range(0, columns).mapToObj(column -> test(grid).getCellText(row, column)).toList())
+			.toList()).isEqualTo(expected);
+	}
+
+	private void assertNoRows() {
+		assertThat(find(Grid.class).all()).as("a visible list").isEmpty();
+	}
+
+	private void assertNotifications(String... expected) {
+		assertThat(find(Notification.class).all().stream().map(notification -> test(notification).getText()).toList()).containsExactly(expected);
+	}
+
+	// The messages on the fields, by the name of the field.
+	private void assertErrors(Map<String, String> expected) {
+		assertThat(components(UI.getCurrent()).filter(HasValidation.class::isInstance)
+			.filter(field -> ((HasValidation) field).isInvalid())
+			.collect(Collectors.toMap(field -> ((HasLabel) field).getLabel(), field -> ((HasValidation) field).getErrorMessage())))
+			.isEqualTo(expected);
+	}
+
+	private void assertField(String field, String expected, String... choices) {
+		var found = components(UI.getCurrent()).filter(component -> component instanceof HasLabel label && field.equals(label.getLabel())).toList();
+		assertThat(found).as("the field " + field).hasSize(1);
+		assertThat(switch (found.getFirst()) {
+			case TextField text -> text.getValue();
+			case DatePicker date -> date.getValue() == null ? "" : DATE.format(date.getValue());
+			case ComboBox<?> choice -> {
+				assertThat(labels(choice)).containsExactly(choices);
+				yield choice.getValue() == null ? "" : "a choice";
+			}
+			default -> "not a field";
+		}).as("the value of " + field).isEqualTo(today(expected));
+	}
+
+	private static <T> List<String> labels(ComboBox<T> choice) {
+		return choice.getListDataView().getItems().map(choice.getItemLabelGenerator()).toList();
+	}
+
+	private static Stream<Component> components(Component component) {
+		return Stream.concat(Stream.of(component), component.getChildren().flatMap(ModelScenariosTest::components));
+	}
+
+	private static String today(String text) {
+		return text.replace("{{today}}", DATE.format(LocalDate.now()));
+	}
+
+}

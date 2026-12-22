@@ -46,11 +46,14 @@ public final class Relational {
     private static final Property MAP_COLUMN = term("column");
     private static final Property SEQUENCE_START = term("sequenceStart");
 
-    // The terms of app: and sh: that this class and the migration read from a shape. Another one stops them.
+    // The rules of a field that only a form keeps: the migration does not write them, and stops at them.
+    static final Set<Property> FORM_TERMS = Set.of(TRIMMED, NOT_AFTER, UNIQUE_WITHIN, IGNORE_CASE, SH_DEFAULT_VALUE);
+
+    // The terms of app: and sh: that the generators read from a shape. Another one stops them.
     private static final Set<Property> NODE_SHAPE = Set.of(SH_TARGET_CLASS, SH_PROPERTY, SH_SPARQL, SH_RULE, READABLE_BY);
     private static final Set<Property> PROPERTY_SHAPE = Set.of(SH_PATH, SH_DATATYPE, SH_CLASS, SH_MIN_COUNT, SH_MAX_COUNT,
             SH_MIN_LENGTH, SH_MAX_LENGTH, SH_PATTERN, SH_MIN_INCLUSIVE, SH_MAX_INCLUSIVE, SH_IN, UNIQUE, SH_ORDER, SH_NAME,
-            SH_DESCRIPTION, SH_MESSAGE);
+            SH_DESCRIPTION, SH_MESSAGE, TRIMMED, NOT_AFTER, UNIQUE_WITHIN, IGNORE_CASE, SH_DEFAULT_VALUE);
 
     // The words that PostgreSQL does not take as the name of a table or a column (pg_get_keywords).
     private static final Set<String> RESERVED = Set.of("""
@@ -119,10 +122,10 @@ public final class Relational {
                 .sorted(Comparator.comparing(Resource::getURI)).map(this::read).toList();
         ordered(read).forEach(table -> tables.put(table.entity(), table));
         // A query names a property without its entity, so a property is a column of one table only.
-        var owners = new HashMap<Property, Resource>();
+        var entities = new HashMap<Property, Resource>();
         for (var table : tables())
             for (var column : table.columns()) {
-                var other = owners.put(column.property(), table.entity());
+                var other = entities.put(column.property(), table.entity());
                 if (other != null)
                     throw new Unsupported("The property " + column.property() + " belongs to two entities, " + other + " and "
                             + table.entity() + "; give each its own property");
@@ -145,7 +148,7 @@ public final class Relational {
     }
 
     // The table whose column is the property; a derived property counts as a column of its table.
-    public Table owner(Property property) {
+    public Table tableOf(Property property) {
         return tables.values().stream()
                 .filter(t -> t.column(property).isPresent() || t.derived(property).isPresent())
                 .findFirst().orElseThrow(() -> new Unsupported("No column for " + property));

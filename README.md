@@ -18,12 +18,13 @@ Each folder is one self-contained demo.
 
 ## Licences
 
-This repository has two licences, and some files that are not licensed. [`REUSE.toml`](REUSE.toml) says which covers each file.
+This repository has three licences, and some files that are not licensed. [`REUSE.toml`](REUSE.toml) says which covers each file.
 
 | What | Licence |
 | --- | --- |
 | Code and documentation | [MIT](LICENSES/MIT.txt) |
 | The IMCI knowledge model (`imci-fever/ontology/`) and the files generated from it or extracted from the DAK (`imci-fever/generated/`, `imci-fever/source/`) | [CC BY-NC-SA 3.0 IGO](LICENSES/CC-BY-NC-SA-3.0-IGO.txt) |
+| The Pet Clinic domain (`app-model/domains/pet-clinic/`), which quotes and adapts the [Pet Clinic of the AI Unified Process](https://github.com/AI-Unified-Process/petclinic) | [Apache 2.0](LICENSES/Apache-2.0.txt) |
 | The ontologies extracted from Alok Sharan's diagrams, and the generated files that hold their content (`cloud-architecture/`, `choices/`) | [Not licensed](LICENSES/LicenseRef-NotLicensed.txt): all rights stay with its author |
 | The knowledge models of `eligibility` (`eligibility/knowledge/`), the files generated from them (`eligibility/react-bun/domains/*/generated/`) and the shared test cases (`eligibility/conformance/`) | [MIT](LICENSES/MIT.txt): Swiss laws and ordinances are not protected by copyright (URG Art. 5) |
 

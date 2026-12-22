@@ -24,6 +24,11 @@ final class Names {
         this.model = model;
     }
 
+    // The application has accounts, and each part is only for some of them.
+    boolean signIn() {
+        return model.contains(null, ACCOUNT_CLASS);
+    }
+
     // "«Name»": the name of a property as the text writes it.
     String quoted(Resource property) {
         return quoted(Rdf.propertyName(model, property));
@@ -33,7 +38,7 @@ final class Names {
         return "«" + esc(name) + "»";
     }
 
-    // "name" for a property; "name of the owner" for a sequence path.
+    // "name" for a property; "name of the holder" for a sequence path.
     String path(List<? extends Resource> steps) {
         if (steps.size() == 1) return Rdf.propertyName(model, steps.getFirst());
         var names = new ArrayList<String>();
@@ -59,12 +64,12 @@ final class Names {
     }
 
     // The entity of a property shape.
-    Optional<Resource> owner(Resource propertyShape) {
+    Optional<Resource> entityOfShape(Resource propertyShape) {
         return subjects(model, SH_PROPERTY, propertyShape).flatMap(shape -> resources(shape, SH_TARGET_CLASS).stream()).findFirst();
     }
 
     Optional<Resource> entityOf(Resource property) {
-        return shapes(property).stream().map(this::owner).flatMap(Optional::stream).findFirst();
+        return shapes(property).stream().map(this::entityOfShape).flatMap(Optional::stream).findFirst();
     }
 
     // The local name of the datatype at the end of a path: "string", "dateTime".

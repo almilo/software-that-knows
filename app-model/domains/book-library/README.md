@@ -28,7 +28,7 @@ No installation is necessary to read this example.
    «Active» with the same «Member»." A reviewer compares this with step 1 one time, to check the extraction. After a change of the knowledge model, only the items that changed need a new review.
 4. **The generated code** has the same rule as SQL ([`Invariants.java`](targets/spring-vaadin/generated/src/main/java/ai/unified/process/demo/book/library/core/model/Invariants.java)):
    `... HAVING (count(*) > 5)`.
-5. **The test:** if 5 becomes 6 in the knowledge model, the tutorial's own test of the limit fails (`./review.sh mutate`).
+5. **The test:** if 5 becomes 6 in the knowledge model, the tutorial's own test of the limit fails (`./review.sh book-library/spring-vaadin mutate`).
 
 ## Look first, without an installation
 
@@ -53,8 +53,8 @@ cd software-that-knows/app-model
 
 | Step | Command | What to look for |
 | --- | --- | --- |
-| **1. Is the knowledge model right?** | `./review.sh workbench` | The page opens on the view **Spec**: the original spec beside the generated spec. This checks the extraction. Look for a meaning that differs, is missing or is added |
-| **2. Does the application work?** | `./review.sh demo` | Open <http://localhost:8080>. Sign in as `dora` (password `dora`), return a book and borrow it again. For `bob`, who has five books, the application refuses a sixth. Ctrl+C stops it |
+| **1. Is the knowledge model right?** | `./review.sh book-library/spring-vaadin workbench` | The page opens on the view **Spec**: the original spec beside the generated spec. This checks the extraction. Look for a meaning that differs, is missing or is added |
+| **2. Does the application work?** | `./review.sh book-library/spring-vaadin demo` | Open <http://localhost:8080>. Sign in as `dora` (password `dora`), return a book and borrow it again. For `bob`, who has five books, the application refuses a sixth. Ctrl+C stops it |
 | **3. Is it the right application?** This is the acceptance | The view **Acceptance** of the same page, with the demo open | 24 items: 7 requirements, 9 assumptions of the specification, 4 decisions of the knowledge model and 4 of the technology. Confirm an item, ask a question or request a change |
 
 One requirement, for example FR-003 Borrow Book, is enough to see how it works. The first time, the
@@ -80,11 +80,11 @@ download the libraries. After that, the demo starts in less than 1 minute.
 
 | Command | What it shows | Time |
 | --- | --- | --- |
-| `./review.sh model` | The knowledge model is consistent, and the reference engine gives the results that the tutorial's tests expect (103 tests) | 10 s |
-| `./review.sh slice` | The generated application passes the tutorial's 31 tests without a browser, and gives the results of the engine in 23 scenarios (56 tests, with 2 of our own) | 1 min |
-| `./review.sh browser` | The same, and the tutorial's 14 browser tests | 3 min |
-| `./review.sh mutate` | The tests pass because of the knowledge model: a changed rule in the knowledge model makes an original test fail | 1 min |
-| `./review.sh oracle` | The scenarios find code that does not do what the knowledge model says | 1 min |
+| `./review.sh book-library/spring-vaadin model` | The knowledge model is consistent, and the reference engine gives the results that the tutorial's tests expect (140 tests, with those of the core) | 10 s |
+| `./review.sh book-library/spring-vaadin slice` | The generated application passes the tutorial's 31 tests without a browser, and gives the results of the engine in 23 scenarios (56 tests, with 2 of our own) | 1 min |
+| `./review.sh book-library/spring-vaadin browser` | The same, and the tutorial's 14 browser tests | 3 min |
+| `./review.sh book-library/spring-vaadin mutate` | The tests pass because of the knowledge model: a changed rule in the knowledge model makes an original test fail | 1 min |
+| `./review.sh book-library/spring-vaadin oracle` | The scenarios find code that does not do what the knowledge model says | 1 min |
 
 To change a rule, change the knowledge model: edit [`model/book-library.ttl`](model/book-library.ttl), then run `slice` and `demo`.
 
@@ -92,7 +92,7 @@ To change a rule, change the knowledge model: edit [`model/book-library.ttl`](mo
 
 - **Names.** The names of the Java classes, the routes and the ids of the grids were chosen after reading the tutorial's
   tests. The names of the return view and the format of dates came from its code, not from its documents.
-- **Scope.** Only release 1.0. UC-004 to UC-007 are not in the knowledge model yet; some of them need forms, which the generators do not write.
+- **Scope.** Only release 1.0. UC-004 to UC-007 are not in the knowledge model yet; some of them need forms, which the generators write only for an application without sign-in.
 - **One technology.** The claim that code is replaceable needs a second one from the same knowledge model. That is not done.
 - **Speed.** Every action checks the rules on all rows. It is correct for actions at the same time, not fast.
 - **Our own oracle.** The scenarios check that the code does what the knowledge model says. Only the review (steps 1 and 3) checks

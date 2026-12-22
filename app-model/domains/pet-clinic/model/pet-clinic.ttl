@@ -1,0 +1,746 @@
+# A knowledge model of the Pet Clinic, the second example application of the AI Unified Process
+# (https://github.com/AI-Unified-Process/petclinic): the users of a clinic find owners, register
+# them, add their pets and book visits.
+#
+# It holds the knowledge of five use cases: UC-003, UC-004, UC-005, UC-007 and UC-009. Each part names
+# the passage of the original documents that it comes from (part 9). Where those documents do not
+# decide, the model says so: an interpretation, for a person to accept or replace.
+#
+# The model says what the application knows, not how a stack stores or shows it: no table, no
+# column type, no widget. The vocabulary is in core/vocabulary/app.ttl.
+#
+# This file has nine parts, in the order of app.ttl:
+#   1. Entities: owner, pet, visit, pet type (external), and their features
+#   2. Derived values: the full name of an owner
+#   3. States: none
+#   4. Invariants: only those of the property shapes in part 1
+#   5. Roles: the clinic user, without sign-in
+#   6. Actions
+#   7. Views and details
+#   8. Use cases of this release
+#   9. Sources: the documents, the requirements, the passages; interpretations
+
+@prefix app:  <https://example.org/app#> .
+@prefix pc:   <https://example.org/pet-clinic#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# No app:accountClass: the application has no sign-in (C-010).
+pc: a owl:Ontology ;
+  rdfs:label "Pet Clinic" ;
+  owl:imports app: ;
+  app:collation app:unicodeRoot {| prov:wasDerivedFrom pc:NFR-003 , pc:I-Collation |} ;
+  app:datePattern "yyyy-MM-dd" {| prov:wasDerivedFrom pc:I-DatePattern |} ;
+  sh:declare [ sh:prefix "pc" ; sh:namespace "https://example.org/pet-clinic#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# 1. Entities
+# ---------------------------------------------------------------------------
+# A rule that an input can break has a shape of its own, with the message for its field.
+
+pc:ownerFeature a app:Feature ; rdfs:label "owner" ; prov:wasDerivedFrom pc:S-UseCases-Owner .
+pc:petFeature   a app:Feature ; rdfs:label "pet"   ; prov:wasDerivedFrom pc:S-UseCases-Pet .
+pc:visitFeature a app:Feature ; rdfs:label "visit" ; prov:wasDerivedFrom pc:S-UseCases-Visit .
+
+pc:Owner a app:Entity ;
+  app:feature pc:ownerFeature ;
+  rdfs:label "Owner"@en ;
+  rdfs:comment "A pet owner who is registered with the clinic and can bring pets in for visits."@en ;
+  app:notFoundText "Owner not found"@en {| prov:wasDerivedFrom pc:S-UC005-A1 , pc:S-NotFound |} ;
+  prov:wasDerivedFrom pc:S-EM-Owner , pc:FR-004 .
+
+pc:OwnerShape a sh:NodeShape ;
+  sh:targetClass pc:Owner ;
+  sh:property
+    [ sh:path pc:firstName ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 1 ;
+      sh:name "First Name"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-Main , pc:S-UC003-BR006 ] ,
+    [ sh:path pc:firstName ; sh:minCount 1 ; sh:message "First name is required"@en ;
+      prov:wasDerivedFrom pc:FR-005 , pc:S-UC003-BR001 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:firstName ; sh:maxLength 30 ; sh:message "At most 30 characters"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-BR004 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:lastName ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 2 ;
+      sh:name "Last Name"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-Main , pc:S-UC003-BR006 ] ,
+    [ sh:path pc:lastName ; sh:minCount 1 ; sh:message "Last name is required"@en ;
+      prov:wasDerivedFrom pc:FR-005 , pc:S-UC003-BR001 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:lastName ; sh:maxLength 30 ; sh:message "At most 30 characters"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-BR004 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:address ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 3 ;
+      sh:name "Address"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-Main , pc:S-UC003-BR006 ] ,
+    [ sh:path pc:address ; sh:minCount 1 ; sh:message "Address is required"@en ;
+      prov:wasDerivedFrom pc:FR-005 , pc:S-UC003-BR001 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:address ; sh:maxLength 255 ; sh:message "At most 255 characters"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-BR004 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:city ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 4 ;
+      sh:name "City"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-Main , pc:S-UC003-BR006 ] ,
+    [ sh:path pc:city ; sh:minCount 1 ; sh:message "City is required"@en ;
+      prov:wasDerivedFrom pc:FR-005 , pc:S-UC003-BR001 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:city ; sh:maxLength 80 ; sh:message "At most 80 characters"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-BR004 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:telephone ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 5 ;
+      sh:name "Telephone"@en ;
+      prov:wasDerivedFrom pc:S-EM-Owner , pc:S-UC003-Main , pc:S-UC003-BR006 ] ,
+    [ sh:path pc:telephone ; sh:minCount 1 ; sh:message "Telephone is required"@en ;
+      prov:wasDerivedFrom pc:FR-005 , pc:S-UC003-BR001 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:telephone ; sh:pattern "^[0-9]{10}$" ; sh:message "Telephone must be exactly 10 digits"@en ;
+      prov:wasDerivedFrom pc:FR-006 , pc:S-EM-Telephone , pc:S-UC003-BR002 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:fullName ; sh:datatype xsd:string ; sh:maxCount 1 ; sh:order 6 ;
+      sh:name "Name"@en ;
+      prov:wasDerivedFrom pc:S-UC004-Main , pc:I-FullName ] .
+
+pc:Pet a app:Entity ;
+  app:feature pc:petFeature ;
+  rdfs:label "Pet"@en ;
+  rdfs:comment "An animal belonging to an owner that can be the subject of veterinary visits."@en ;
+  app:notFoundText "Pet not found"@en {| prov:wasDerivedFrom pc:S-UC009-A2 , pc:S-NotFound |} ;
+  prov:wasDerivedFrom pc:S-EM-Pet , pc:FR-014 .
+
+pc:PetShape a sh:NodeShape ;
+  sh:targetClass pc:Pet ;
+  sh:property
+    [ sh:path pc:petName ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 1 ;
+      sh:name "Name"@en ;
+      prov:wasDerivedFrom pc:S-EM-Pet , pc:FR-014 , pc:S-UC007-BR006 ] ,
+    [ sh:path pc:petName ; sh:minCount 1 ; sh:message "required"@en ;
+      prov:wasDerivedFrom pc:S-EM-Pet , pc:S-UC007-A3 ] ,
+    [ sh:path pc:petName ; sh:maxLength 30 ; sh:message "At most 30 characters"@en ;
+      prov:wasDerivedFrom pc:S-UC007-BR004 , pc:S-UC007-A6 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:petName ; app:uniqueWithin pc:owner ; app:ignoreCase true ; sh:message "already exists"@en ;
+      prov:wasDerivedFrom pc:FR-015 , pc:S-EM-PetName , pc:S-UC007-BR001 , pc:S-UC007-A1 , pc:S-UC007-A7 ] ,
+    [ sh:path pc:birthDate ; sh:datatype xsd:date ; sh:maxCount 1 ; sh:order 2 ;
+      sh:name "Birth Date"@en ;
+      prov:wasDerivedFrom pc:S-EM-Pet , pc:FR-014 ] ,
+    [ sh:path pc:birthDate ; sh:minCount 1 ; sh:message "required"@en ;
+      prov:wasDerivedFrom pc:S-UC007-BR002 , pc:S-UC007-A3 ] ,
+    [ sh:path pc:birthDate ; app:notAfter app:today ; sh:message "invalid date"@en ;
+      prov:wasDerivedFrom pc:FR-016 , pc:S-UC007-BR002 , pc:S-UC007-A2 ] ,
+    [ sh:path pc:petType ; sh:class pc:PetType ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "Type"@en ;
+      prov:wasDerivedFrom pc:S-EM-Pet , pc:FR-014 ] ,
+    [ sh:path pc:petType ; sh:minCount 1 ; sh:message "required"@en ;
+      prov:wasDerivedFrom pc:S-UC007-BR003 , pc:S-UC007-A3 ] ,
+    [ sh:path pc:owner ; sh:class pc:Owner ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ;
+      sh:name "Owner"@en ;
+      prov:wasDerivedFrom pc:S-EM-Pet ] .
+
+# The pet types are loaded directly into the database, so the entity is external.
+pc:PetType a app:External ;
+  rdfs:label "Pet type"@en ;
+  rdfs:comment "The species or category of a pet, for example cat, dog or hamster."@en ;
+  app:displayedBy pc:typeName {| prov:wasDerivedFrom pc:S-UC007-BR007 , pc:NFR-003 |} ;
+  prov:wasDerivedFrom pc:S-EM-PetType , pc:C-011 .
+
+pc:PetTypeShape a sh:NodeShape ;
+  sh:targetClass pc:PetType ;
+  sh:property
+    [ sh:path pc:typeName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:maxLength 80 ; sh:order 1 ;
+      sh:name "Name"@en ;
+      prov:wasDerivedFrom pc:S-EM-PetType ] ,
+    [ sh:path pc:typeName ; app:unique true ; sh:message "Another pet type has this name."@en ;
+      prov:wasDerivedFrom pc:S-EM-PetType ] .
+
+pc:Visit a app:Entity ;
+  app:feature pc:visitFeature ;
+  rdfs:label "Visit"@en ;
+  rdfs:comment "A veterinary visit booked for a specific pet, documenting the reason for the appointment."@en ;
+  prov:wasDerivedFrom pc:S-EM-Visit , pc:FR-018 .
+
+pc:VisitShape a sh:NodeShape ;
+  sh:targetClass pc:Visit ;
+  sh:property
+    [ sh:path pc:visitDate ; sh:datatype xsd:date ; sh:maxCount 1 ; sh:defaultValue app:today ; sh:order 1 ;
+      sh:name "Date"@en ;
+      prov:wasDerivedFrom pc:S-EM-Visit , pc:FR-018 , pc:FR-019 , pc:S-UC009-BR002 , pc:S-UC009-BR004 ] ,
+    [ sh:path pc:visitDate ; sh:minCount 1 ; sh:message "required"@en ;
+      prov:wasDerivedFrom pc:S-UC009-BR004 , pc:S-UC009-A6 ] ,
+    [ sh:path pc:description ; sh:datatype xsd:string ; sh:maxCount 1 ; app:trimmed true ; sh:order 2 ;
+      sh:name "Description"@en ;
+      prov:wasDerivedFrom pc:S-EM-Visit , pc:FR-018 , pc:S-UC009-BR007 ] ,
+    [ sh:path pc:description ; sh:minCount 1 ; sh:message "required"@en ;
+      prov:wasDerivedFrom pc:FR-020 , pc:S-UC009-BR001 , pc:S-UC009-A1 ] ,
+    [ sh:path pc:description ; sh:maxLength 255 ; sh:message "At most 255 characters"@en ;
+      prov:wasDerivedFrom pc:S-UC009-BR005 , pc:S-UC009-A5 , pc:I-OwnerMessages ] ,
+    [ sh:path pc:pet ; sh:class pc:Pet ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "Pet"@en ;
+      prov:wasDerivedFrom pc:S-EM-Visit ] .
+
+# ---------------------------------------------------------------------------
+# 2. Derived values
+# ---------------------------------------------------------------------------
+
+pc:fullName a app:Derived ;
+  rdfs:label "Full name"@en ;
+  rdfs:comment "The first name and the last name of an owner, with a space between them."@en ;
+  prov:wasDerivedFrom pc:S-UC004-Main , pc:I-FullName .
+
+pc:OwnerShape sh:rule [
+  a sh:SPARQLRule ; sh:order 1 ; sh:prefixes pc: ;
+  sh:construct """
+    CONSTRUCT { $this pc:fullName ?name }
+    WHERE {
+      $this pc:firstName ?first ; pc:lastName ?last .
+      BIND (CONCAT(?first, " ", ?last) AS ?name)
+    }""" ] .
+
+# ---------------------------------------------------------------------------
+# 5. Roles
+# ---------------------------------------------------------------------------
+# Whom each part is for. The application has no sign-in, so it does not check the role (C-010).
+
+pc:clinicUser a app:Role ;
+  rdfs:label "Clinic user"@en ;
+  rdfs:comment "A person who works at the clinic and answers its customers."@en ;
+  prov:wasDerivedFrom pc:S-UseCases-Actor , pc:C-010 .
+
+# ---------------------------------------------------------------------------
+# 6. Actions
+# ---------------------------------------------------------------------------
+
+pc:RegisterOwner a app:Action ;
+  app:feature pc:ownerFeature ;
+  rdfs:label "Add Owner"@en ;
+  app:actor pc:clinicUser {| prov:wasDerivedFrom pc:FR-004 |} ;
+  app:input ( pc:firstName pc:lastName pc:address pc:city pc:telephone )
+    {| prov:wasDerivedFrom pc:S-UC003-Main , pc:FR-005 , pc:FR-023 , pc:S-UC003-BR005 |} ;
+  app:creates [ app:variable "newOwner" ; app:class pc:Owner ] {| prov:wasDerivedFrom pc:S-UC003-Main , pc:S-UC003-BR003 |} ;
+  app:effect """
+    PREFIX pc: <https://example.org/pet-clinic#>
+    INSERT { $newOwner a pc:Owner ; pc:firstName $firstName ; pc:lastName $lastName ; pc:address $address ;
+             pc:city $city ; pc:telephone $telephone }
+    WHERE { }"""
+    {| prov:wasDerivedFrom pc:FR-004 , pc:S-UC003-Main |} ;
+  app:refusedText "There was an error in creating the owner."@en {| prov:wasDerivedFrom pc:S-UC003-A1 |} ;
+  app:confirmation [ rdfs:label "New Owner Created"@en ] {| prov:wasDerivedFrom pc:S-UC003-Main , pc:FR-022 |} ;
+  app:next pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC003-Main |} ;
+  app:cancel pc:FindOwners {| prov:wasDerivedFrom pc:S-UC003-A2 |} ;
+  prov:wasDerivedFrom pc:FR-004 , pc:FR-022 , pc:FR-023 , pc:S-UC003-Main , pc:S-UC003-A1 , pc:S-UC003-A2 , pc:S-UC003-BR005 .
+
+pc:AddPet a app:Action ;
+  app:feature pc:petFeature ;
+  rdfs:label "Add New Pet"@en ;
+  app:submitText "Add Pet"@en {| prov:wasDerivedFrom pc:S-AddPetView |} ;
+  app:actor pc:clinicUser {| prov:wasDerivedFrom pc:FR-014 |} ;
+  app:target pc:Owner {| prov:wasDerivedFrom pc:FR-014 , pc:S-UC007-A5 |} ;
+  app:column ( [ sh:path pc:fullName ; sh:name "Owner"@en ; prov:wasDerivedFrom pc:S-UC007-Main , pc:S-AddPetView ] ) ;
+  app:input ( pc:petName pc:birthDate pc:petType )
+    {| prov:wasDerivedFrom pc:S-UC007-Main , pc:FR-014 , pc:FR-023 , pc:S-UC007-BR005 , pc:S-UC007-BR007 |} ;
+  app:creates [ app:variable "newPet" ; app:class pc:Pet ] {| prov:wasDerivedFrom pc:S-UC007-Main |} ;
+  app:effect """
+    PREFIX pc: <https://example.org/pet-clinic#>
+    INSERT { $newPet a pc:Pet ; pc:petName $petName ; pc:birthDate $birthDate ; pc:petType $petType ; pc:owner $this }
+    WHERE { }"""
+    {| prov:wasDerivedFrom pc:FR-014 , pc:S-UC007-Main |} ;
+  app:confirmation [ rdfs:label "New Pet has been Added"@en ] {| prov:wasDerivedFrom pc:S-UC007-Main , pc:FR-022 |} ;
+  app:next pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC007-Main |} ;
+  app:cancel pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC007-A4 |} ;
+  prov:wasDerivedFrom pc:FR-014 , pc:FR-022 , pc:FR-023 , pc:S-UC007-Main , pc:S-UC007-A4 , pc:S-UC007-A5 , pc:S-UC007-BR005 .
+
+pc:BookVisit a app:Action ;
+  app:feature pc:visitFeature ;
+  rdfs:label "Add Visit"@en ;
+  app:actor pc:clinicUser {| prov:wasDerivedFrom pc:FR-018 |} ;
+  app:target pc:Pet {| prov:wasDerivedFrom pc:FR-018 , pc:S-UC009-A2 |} ;
+  app:under pc:owner {| prov:wasDerivedFrom pc:S-UC009-BR003 , pc:S-UC009-A2 , pc:S-UC009-A3 |} ;
+  app:column ( [ sh:path pc:petName ; sh:name "Pet"@en ; prov:wasDerivedFrom pc:S-UC009-Main , pc:S-BookVisitView ] ) ;
+  app:part ( [ app:through pc:pet ;
+               app:column ( [ sh:path pc:visitDate ; prov:wasDerivedFrom pc:FR-021 ]
+                            [ sh:path pc:description ; prov:wasDerivedFrom pc:FR-021 ] ) ;
+               app:orderBy ( [ sh:path pc:visitDate ; prov:wasDerivedFrom pc:NFR-003 , pc:S-UC005-BR001 ]
+                             [ sh:path app:recorded ; prov:wasDerivedFrom pc:S-UC005-BR001 ] ) ;
+               app:emptyText "(no visits yet)"@en {| prov:wasDerivedFrom pc:S-UC005-Main , pc:I-NoVisits |} ;
+               prov:wasDerivedFrom pc:FR-021 , pc:S-UC009-Main ] ) ;
+  app:input ( pc:visitDate pc:description )
+    {| prov:wasDerivedFrom pc:S-UC009-Main , pc:FR-018 , pc:FR-019 , pc:FR-023 , pc:S-UC009-BR006 |} ;
+  app:creates [ app:variable "newVisit" ; app:class pc:Visit ] {| prov:wasDerivedFrom pc:S-UC009-Main |} ;
+  app:effect """
+    PREFIX pc: <https://example.org/pet-clinic#>
+    INSERT { $newVisit a pc:Visit ; pc:visitDate $visitDate ; pc:description $description ; pc:pet $this }
+    WHERE { }"""
+    {| prov:wasDerivedFrom pc:FR-018 , pc:S-UC009-Main |} ;
+  app:confirmation [ rdfs:label "Your visit has been booked"@en ] {| prov:wasDerivedFrom pc:S-UC009-Main , pc:FR-022 |} ;
+  app:next pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC009-Main |} ;
+  app:cancel pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC009-A4 |} ;
+  prov:wasDerivedFrom pc:FR-018 , pc:FR-021 , pc:FR-022 , pc:FR-023 , pc:NFR-003 , pc:S-UC009-Main , pc:S-UC009-A2 , pc:S-UC009-A3 , pc:S-UC009-A4 , pc:S-UC009-BR003 , pc:S-UC009-BR006 .
+
+# Two actions of later use cases: the details of an owner offer them, and nothing else of them is here.
+pc:EditOwner a app:Action ;
+  app:feature pc:ownerFeature ;
+  rdfs:label "Edit Owner"@en ;
+  app:actor pc:clinicUser ;
+  app:target pc:Owner ;
+  app:laterRelease "UC-006 Update Owner, in a later release." ;
+  prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main .
+
+pc:EditPet a app:Action ;
+  app:feature pc:petFeature ;
+  rdfs:label "Edit Pet"@en ;
+  app:actor pc:clinicUser ;
+  app:target pc:Pet ;
+  app:under pc:owner ;
+  app:laterRelease "UC-008 Update Pet, in a later release." ;
+  prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main .
+
+# ---------------------------------------------------------------------------
+# 7. Views and details
+# ---------------------------------------------------------------------------
+
+pc:FindOwners a app:View ;
+  app:feature pc:ownerFeature ;
+  rdfs:label "Find Owners"@en ;
+  app:actor pc:clinicUser {| prov:wasDerivedFrom pc:FR-007 |} ;
+  app:shows pc:Owner ;
+  app:column ( [ sh:path pc:fullName ; prov:wasDerivedFrom pc:S-UC004-Main ]
+               [ sh:path pc:address ; prov:wasDerivedFrom pc:S-UC004-Main ]
+               [ sh:path pc:city ; prov:wasDerivedFrom pc:S-UC004-Main ]
+               [ sh:path pc:telephone ; prov:wasDerivedFrom pc:S-UC004-Main ]
+               [ sh:path ( [ sh:inversePath pc:owner ] pc:petName ) ; app:joinedBy " " ; sh:name "Pets"@en ;
+                 prov:wasDerivedFrom pc:S-UC004-Main , pc:S-UC004-BR004 , pc:NFR-003 , pc:S-OwnerListing ] ) ;
+  app:searchOn ( pc:lastName ) {| prov:wasDerivedFrom pc:FR-007 , pc:FR-009 , pc:S-UC004-BR001 , pc:S-UC004-BR003 , pc:S-UC004-A1 |} ;
+  app:searchMatch app:startsWith {| prov:wasDerivedFrom pc:FR-007 , pc:S-UC004-BR001 |} ;
+  app:searchLabel "Last name"@en {| prov:wasDerivedFrom pc:S-UC004-Main |} ;
+  app:searchText "Find Owner"@en {| prov:wasDerivedFrom pc:S-UC004-Main , pc:S-FindOwnersView |} ;
+  app:opens pc:OwnerDetails {| prov:wasDerivedFrom pc:S-UC004-Main |} ;
+  app:onlyMatchOpens true {| prov:wasDerivedFrom pc:FR-008 , pc:S-UC004-A2 |} ;
+  app:orderBy ( [ sh:path pc:lastName ; prov:wasDerivedFrom pc:NFR-003 , pc:S-UC004-BR004 ]
+                [ sh:path pc:firstName ; prov:wasDerivedFrom pc:NFR-003 , pc:S-UC004-BR004 ] ) ;
+  app:emptyText "not found"@en {| prov:wasDerivedFrom pc:S-UC004-BR003 |} ;
+  app:noMatchText "not found"@en {| prov:wasDerivedFrom pc:FR-010 , pc:S-UC004-A3 |} ;
+  app:viewAction pc:RegisterOwner {| prov:wasDerivedFrom pc:S-UC003-Main |} ;
+  prov:wasDerivedFrom pc:FR-007 , pc:FR-008 , pc:FR-009 , pc:FR-010 , pc:NFR-003 , pc:S-UC004-Main , pc:S-UC004-A1 , pc:S-UC004-A2 ,
+                      pc:S-UC004-A3 , pc:S-UC004-BR001 , pc:S-UC004-BR003 , pc:S-UC004-BR004 .
+
+pc:OwnerDetails a app:Details ;
+  app:feature pc:ownerFeature ;
+  rdfs:label "Owner Information"@en ;
+  app:actor pc:clinicUser {| prov:wasDerivedFrom pc:FR-011 |} ;
+  app:shows pc:Owner ;
+  app:column ( [ sh:path pc:fullName ; prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ]
+               [ sh:path pc:address ; prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ]
+               [ sh:path pc:city ; prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ]
+               [ sh:path pc:telephone ; prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ] ) ;
+  app:part ( [ app:through pc:owner ;
+               rdfs:label "Pets and Visits"@en {| prov:wasDerivedFrom pc:S-OwnerDetailsView |} ;
+               app:column ( [ sh:path pc:petName ; prov:wasDerivedFrom pc:S-UC005-Main ]
+                            [ sh:path pc:birthDate ; prov:wasDerivedFrom pc:S-UC005-Main ]
+                            [ sh:path ( pc:petType pc:typeName ) ; sh:name "Type"@en ; prov:wasDerivedFrom pc:S-UC005-Main ] ) ;
+               app:orderBy ( [ sh:path pc:petName ; prov:wasDerivedFrom pc:NFR-003 , pc:S-UC005-BR002 ] ) ;
+               app:rowAction pc:EditPet {| prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main |} ,
+                             pc:BookVisit {| prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main |} ;
+               app:part ( [ app:through pc:pet ;
+                            app:column ( [ sh:path pc:visitDate ; prov:wasDerivedFrom pc:S-UC005-Main ]
+                                         [ sh:path pc:description ; prov:wasDerivedFrom pc:S-UC005-Main ] ) ;
+                            app:orderBy ( [ sh:path pc:visitDate ; prov:wasDerivedFrom pc:NFR-003 , pc:S-UC005-BR001 ]
+                                          [ sh:path app:recorded ; prov:wasDerivedFrom pc:S-UC005-BR001 ] ) ;
+                            app:emptyText "(no visits yet)"@en {| prov:wasDerivedFrom pc:S-UC005-Main |} ;
+                            prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ] ) ;
+               prov:wasDerivedFrom pc:FR-011 , pc:S-UC005-Main ] ) ;
+  app:viewAction pc:EditOwner {| prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main |} ,
+                 pc:AddPet {| prov:wasDerivedFrom pc:FR-012 , pc:S-UC005-Main |} ;
+  prov:wasDerivedFrom pc:FR-011 , pc:FR-012 , pc:NFR-003 , pc:S-UC005-Main , pc:S-UC005-A1 , pc:S-UC005-BR001 , pc:S-UC005-BR002 , pc:S-OwnerDetailsView .
+
+# ---------------------------------------------------------------------------
+# 8. Use cases
+# ---------------------------------------------------------------------------
+
+pc:UC003 a app:UseCase ; app:id "UC-003" ; rdfs:label "Register New Owner"@en ;
+  app:action pc:RegisterOwner ; prov:wasDerivedFrom pc:S-UseCases-Owner .
+pc:UC004 a app:UseCase ; app:id "UC-004" ; rdfs:label "Find Owners by Last Name"@en ;
+  app:view pc:FindOwners ; prov:wasDerivedFrom pc:S-UseCases-Owner .
+pc:UC005 a app:UseCase ; app:id "UC-005" ; rdfs:label "View Owner Details"@en ;
+  app:view pc:OwnerDetails ; prov:wasDerivedFrom pc:S-UseCases-Owner .
+pc:UC007 a app:UseCase ; app:id "UC-007" ; rdfs:label "Add Pet to Owner"@en ;
+  app:action pc:AddPet ; prov:wasDerivedFrom pc:S-UseCases-Pet .
+pc:UC009 a app:UseCase ; app:id "UC-009" ; rdfs:label "Book Visit for Pet"@en ;
+  app:action pc:BookVisit ; prov:wasDerivedFrom pc:S-UseCases-Visit .
+
+# ---------------------------------------------------------------------------
+# 9. Sources
+# ---------------------------------------------------------------------------
+# The original documents and code, at one commit, so that a quote stays true.
+
+pc:requirements rdfs:label "Requirements catalog" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/requirements.md> .
+pc:entityModel rdfs:label "Entity model" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/entity_model.md> .
+pc:useCaseDiagram rdfs:label "Use case diagram" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases.puml> .
+pc:uc003 rdfs:label "UC-003 Register New Owner" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases/UC-003-register-new-owner.md> .
+pc:uc004 rdfs:label "UC-004 Find Owners by Last Name" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases/UC-004-find-owners-by-last-name.md> .
+pc:uc005 rdfs:label "UC-005 View Owner Details" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases/UC-005-view-owner-details.md> .
+pc:uc007 rdfs:label "UC-007 Add Pet to Owner" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases/UC-007-add-pet-to-owner.md> .
+pc:uc009 rdfs:label "UC-009 Book Visit for Pet" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/docs/use_cases/UC-009-book-visit-for-pet.md> .
+pc:findOwnersView rdfs:label "FindOwnersByLastNameView.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/owner/ui/FindOwnersByLastNameView.java> .
+pc:ownerDetailsView rdfs:label "ViewOwnerDetailsView.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/owner/ui/ViewOwnerDetailsView.java> .
+pc:ownerForm rdfs:label "OwnerForm.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/owner/ui/OwnerForm.java> .
+pc:ownerListing rdfs:label "OwnerListing.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/owner/domain/OwnerListing.java> .
+pc:addPetView rdfs:label "AddPetToOwnerView.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/pet/ui/AddPetToOwnerView.java> .
+pc:bookVisitView rdfs:label "BookVisitForPetView.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/visit/ui/BookVisitForPetView.java> .
+pc:notFound rdfs:label "ResourceNotFoundException.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/petclinic/blob/5ecf1c9e00fe3f1ee6a8721626e6bed122781794/src/main/java/ai/unifiedprocess/petclinic/core/ui/ResourceNotFoundException.java> .
+
+# The requirements, as the catalog states them.
+
+pc:FR-001 a app:Requirement ; app:id "FR-001" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-001 Welcome Page" ;
+  prov:value "As a visitor, I want to land on a welcome page that shows the clinic's identity so that I know I am in the right place." ;
+  app:laterRelease "UC-001 View Welcome Page, in a later release." .
+pc:FR-002 a app:Requirement ; app:id "FR-002" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-002 Main Navigation" ;
+  prov:value "As a visitor, I want a navigation menu that is present on every screen so that I can reach the home page, owner search, and vet directory from anywhere." ;
+  app:laterRelease "UC-001 View Welcome Page, in a later release." .
+pc:FR-003 a app:Requirement ; app:id "FR-003" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-003 Browse Veterinarians" ;
+  prov:value "As a visitor, I want to see the clinic's veterinarians with the specialties each of them holds so that I know who treats what." ;
+  app:laterRelease "UC-002 View Veterinarians, in a later release." .
+pc:FR-004 a app:Requirement ; app:id "FR-004" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-004 Register Owner" ;
+  prov:value "As a clinic user, I want to register a new owner with their contact details so that their pets and visits can be tracked from then on." .
+pc:FR-005 a app:Requirement ; app:id "FR-005" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-005 Complete Contact Details" ;
+  prov:value "As a clinic user, I want the system to insist on name, address, city, and telephone so that I can always reach an owner about their animal." .
+pc:FR-006 a app:Requirement ; app:id "FR-006" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-006 Usable Telephone Number" ;
+  prov:value "As a clinic user, I want telephone numbers rejected unless they are exactly 10 digits so that the number I dial back is actually callable." .
+pc:FR-007 a app:Requirement ; app:id "FR-007" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-007 Find Owners by Last Name" ;
+  prov:value "As a clinic user, I want to search owners by the beginning of a last name so that I can find a caller's record from the little they tell me." .
+pc:FR-008 a app:Requirement ; app:id "FR-008" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-008 Jump to Single Match" ;
+  prov:value "As a clinic user, I want to be taken straight to an owner's record when the search matches only one owner so that I skip a pointless one-row list." .
+pc:FR-009 a app:Requirement ; app:id "FR-009" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-009 Browse All Owners" ;
+  prov:value "As a clinic user, I want an empty search to list every owner so that I can browse the customer base without inventing a search term." .
+pc:FR-010 a app:Requirement ; app:id "FR-010" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-010 Report Unsuccessful Search" ;
+  prov:value "As a clinic user, I want to be told when no owner matches my search so that I can correct the spelling instead of assuming the owner is unknown." .
+pc:FR-011 a app:Requirement ; app:id "FR-011" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-011 View Owner Record" ;
+  prov:value "As a clinic user, I want one screen showing an owner's contact details, their pets, and each pet's visit history so that I can answer a caller at once." .
+pc:FR-012 a app:Requirement ; app:id "FR-012" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-012 Act From the Owner Record" ;
+  prov:value "As a clinic user, I want every editing action reachable from the owner's record so that I never have to navigate back to a menu mid-call." .
+pc:FR-013 a app:Requirement ; app:id "FR-013" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-013 Update Owner" ;
+  prov:value "As a clinic user, I want to correct an owner's contact details so that the record stays accurate when the owner moves or changes number." ;
+  app:laterRelease "UC-006 Update Owner, in a later release." .
+pc:FR-014 a app:Requirement ; app:id "FR-014" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-014 Add Pet" ;
+  prov:value "As a clinic user, I want to record a pet's name, date of birth, and species under its owner so that visits can be logged against the right animal." .
+pc:FR-015 a app:Requirement ; app:id "FR-015" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-015 Distinguishable Pet Names" ;
+  prov:value "As a clinic user, I want a pet name rejected when the same owner already has a pet with that name so that I never log a visit against the wrong animal." .
+pc:FR-016 a app:Requirement ; app:id "FR-016" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-016 Plausible Date of Birth" ;
+  prov:value "As a clinic user, I want a date of birth in the future rejected so that an animal's age is never nonsensical." .
+pc:FR-017 a app:Requirement ; app:id "FR-017" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-017 Update Pet" ;
+  prov:value "As a clinic user, I want to correct a pet's name, date of birth, or species so that mistakes made at registration can be repaired." ;
+  app:laterRelease "UC-008 Update Pet, in a later release." .
+pc:FR-018 a app:Requirement ; app:id "FR-018" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-018 Book Visit" ;
+  prov:value "As a clinic user, I want to record a visit for a pet with a date and the reason for it so that the animal's history is complete." .
+pc:FR-019 a app:Requirement ; app:id "FR-019" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-019 Visit Date Defaults to Today" ;
+  prov:value "As a clinic user, I want the visit date pre-filled with today's date so that recording a walk-in takes one field less." .
+pc:FR-020 a app:Requirement ; app:id "FR-020" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-020 Stated Reason per Visit" ;
+  prov:value "As a clinic user, I want a visit rejected without a description so that the history explains why the animal came in." .
+pc:FR-021 a app:Requirement ; app:id "FR-021" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-021 Visit History in Context" ;
+  prov:value "As a clinic user, I want a pet's recorded visits shown while I book a new one so that I can see whether this is a follow-up." .
+pc:FR-022 a app:Requirement ; app:id "FR-022" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-022 Confirm Successful Changes" ;
+  prov:value "As a clinic user, I want an explicit confirmation after every saved change so that I know the record was stored and not silently lost." .
+pc:FR-023 a app:Requirement ; app:id "FR-023" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-023 Field-Level Correction" ;
+  prov:value "As a clinic user, I want rejected input reported on the offending field with my other entries preserved so that I fix one field instead of retyping all." .
+pc:FR-024 a app:Requirement ; app:id "FR-024" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-024 Plain-Language Error Page" ;
+  prov:value "As a visitor, I want an unexpected failure to produce a readable message with a way back to the home page so that I am never stranded." ;
+  app:laterRelease "UC-010 View Application Error, in a later release." .
+pc:FR-025 a app:Requirement ; app:id "FR-025" ; app:kind app:Functional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "FR-025 Error Page Demonstration" ;
+  prov:value "As a visitor, I want a route that deliberately fails so that the error handling can be shown without breaking anything." ;
+  app:laterRelease "UC-010 View Application Error, in a later release." .
+pc:NFR-001 a app:Requirement ; app:id "NFR-001" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-001 Lists Load Incrementally" ;
+  prov:value "Owner and veterinarian lists must fetch rows lazily as the user scrolls, with no user-visible page controls and no fixed page size." ;
+  app:outsideTheModel "How a list loads: every generated list reads only the rows that the grid asks for." .
+pc:NFR-002 a app:Requirement ; app:id "NFR-002" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-002 Constant Query Cost per Scroll" ;
+  prov:value "The number of rows fetched per scroll step must not grow with the total number of records, so list performance is independent of database size." ;
+  app:outsideTheModel "How a list loads: every generated list reads only the rows that the grid asks for." .
+pc:NFR-003 a app:Requirement ; app:id "NFR-003" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-003 Deterministic Ordering" ;
+  prov:value "Every list has a defined sort order: owners and veterinarians by last name, then first name; an owner's pets alphabetically by name, wherever they are listed; a pet's visits by ascending date; a vet's specialties alphabetically; the pet types offered for a pet alphabetically by name." .
+pc:NFR-004 a app:Requirement ; app:id "NFR-004" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-004 No Technical Detail Exposed" ;
+  prov:value "Error pages show the failure message only; stack traces and other technical detail appear in server logs and never in the browser." ;
+  app:laterRelease "UC-010 View Application Error, in a later release." .
+pc:NFR-005 a app:Requirement ; app:id "NFR-005" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-005 Navigation Survives Failure" ;
+  prov:value "The error view renders inside the application shell, so the navigation drawer and header stay functional after any failure." ;
+  app:laterRelease "UC-010 View Application Error, in a later release." .
+pc:NFR-006 a app:Requirement ; app:id "NFR-006" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-006 Use Case Test Coverage" ;
+  prov:value "Every use case in `use_cases.puml` has at least one automated test, and each test method carries the `@UseCase` annotation naming the use case it covers." ;
+  app:outsideTheModel "A rule for the tests." .
+pc:NFR-007 a app:Requirement ; app:id "NFR-007" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-007 Tests Run Against Real Database" ;
+  prov:value "Automated tests execute against a real PostgreSQL instance started by Testcontainers — no in-memory database and no mocked persistence layer." ;
+  app:outsideTheModel "A rule for the tests." .
+pc:NFR-008 a app:Requirement ; app:id "NFR-008" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-008 Specification Traceability" ;
+  prov:value "Every use case specification maps to exactly one `UC<NNN><Name>Test` class, so any use case can be verified by running one test class." ;
+  app:outsideTheModel "A rule for the tests." .
+pc:NFR-009 a app:Requirement ; app:id "NFR-009" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-009 Schema Matches Entity Model" ;
+  prov:value "The Flyway migrations reproduce every entity, attribute, type, length, NOT NULL, key, and uniqueness constraint in `entity_model.md` with zero deviations; value rules such as the telephone format and the birth date are the form's (NFR-011)." ;
+  app:outsideTheModel "How the data is stored: the migrations of the starter create the tables, and the mapping of the target names them." .
+pc:NFR-010 a app:Requirement ; app:id "NFR-010" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-010 Uniform Code Structure" ;
+  prov:value "Every feature package contains exactly the sub-packages `ui` and `domain`, with no service, DTO, or mapper classes; the build fails on any deviation." ;
+  app:outsideTheModel "A rule of the code: the generators place their files by app:feature, and the architecture tests of the application check it." .
+pc:NFR-011 a app:Requirement ; app:id "NFR-011" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-011 One Implementation per Rule" ;
+  prov:value "Every input validation rule is reported to the user by exactly one implementation, the form, on the offending field; domain records carry no validation of their own. The database may back a rule up (NOT NULL, length, uniqueness) but never reports it to the user itself." ;
+  app:outsideTheModel "A rule of the code: the generated form reports each rule on its field." .
+pc:NFR-012 a app:Requirement ; app:id "NFR-012" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-012 Declared Transaction Boundary" ;
+  prov:value "Every database write runs in a transaction declared on a repository method; no view opens or holds a transaction; the build fails on any deviation." ;
+  app:outsideTheModel "A rule of the code: the generated repositories declare the transactions, and the architecture tests check it." .
+pc:NFR-013 a app:Requirement ; app:id "NFR-013" ; app:kind app:NonFunctional ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "NFR-013 Verified Completion" ;
+  prov:value "A work session that changes code, specifications, or the build ends only after the sensors ran green on the changed state, and a use case or test case `Status:` line changes only after a coverage audit." ;
+  app:outsideTheModel "A rule for the way of working." .
+pc:C-001 a app:Requirement ; app:id "C-001" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-001 Runtime Platform" ;
+  prov:value "The application must run on Java 25." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-002 a app:Requirement ; app:id "C-002" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-002 Application Framework" ;
+  prov:value "The backend must use Spring Boot 4.1.1." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-003 a app:Requirement ; app:id "C-003" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-003 Server-Side UI" ;
+  prov:value "The user interface must be built with Vaadin Flow 25.2 — server-side Java views, no separate frontend project and no REST API behind the UI." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-004 a app:Requirement ; app:id "C-004" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-004 Persistence Technology" ;
+  prov:value "Database access must use jOOQ 3.21 with generated type-safe SQL; no ORM and no JPA entities." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-005 a app:Requirement ; app:id "C-005" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-005 Database Platform" ;
+  prov:value "PostgreSQL is the only supported database; tests and jOOQ code generation run against `postgres:17-alpine`." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-006 a app:Requirement ; app:id "C-006" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-006 Schema Ownership" ;
+  prov:value "The database schema must be created and versioned exclusively by Flyway migrations under `src/main/resources/db/migration`." ;
+  app:outsideTheModel "A technology: the generators target it." .
+pc:C-007 a app:Requirement ; app:id "C-007" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-007 Docker Required for Build" ;
+  prov:value "Building and testing requires a running Docker daemon, because Testcontainers provides the database for both tests and jOOQ code generation." ;
+  app:outsideTheModel "A tool for the build." .
+pc:C-008 a app:Requirement ; app:id "C-008" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-008 Specifications Rule" ;
+  prov:value "`docs/` is the source of truth. Where code and a use case specification disagree, the specification wins and the code is the defect." ;
+  app:outsideTheModel "A rule for the way of working." .
+pc:C-009 a app:Requirement ; app:id "C-009" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-009 Parity With Spring PetClinic" ;
+  prov:value "The domain model, terminology, screens, and business rules must follow the original Spring PetClinic sample; deviations require an explicit reason." ;
+  app:outsideTheModel "A rule for the documents: the model follows the documents, which follow the original sample." .
+pc:C-010 a app:Requirement ; app:id "C-010" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-010 No Authentication" ;
+  prov:value "The application ships without authentication or enforced authorization; it is assumed to run on a trusted clinic network." .
+pc:C-011 a app:Requirement ; app:id "C-011" ; app:kind app:Constraint ; prov:wasQuotedFrom pc:requirements ;
+  rdfs:label "C-011 Reference Data Maintained Externally" ;
+  prov:value "Veterinarians, specialties, and pet types are loaded directly into the database; the application provides no screens to maintain them." .
+
+# The passages of the other documents.
+
+pc:S-UseCases-Actor a app:Source ; prov:wasQuotedFrom pc:useCaseDiagram ; rdfs:label "Use case diagram, actor Clinic User" ;
+  prov:value "actor \"Clinic User\" as user" .
+pc:S-UseCases-Owner a app:Source ; prov:wasQuotedFrom pc:useCaseDiagram ; rdfs:label "Use case diagram, Owner Management" ;
+  prov:value "package \"Owner Management\" { usecase \"UC-003\\nRegister New Owner\" as UC003 [...] usecase \"UC-004\\nFind Owners by Last Name\" as UC004 [...] usecase \"UC-005\\nView Owner Details\" as UC005" .
+pc:S-UseCases-Pet a app:Source ; prov:wasQuotedFrom pc:useCaseDiagram ; rdfs:label "Use case diagram, Pet Management" ;
+  prov:value "package \"Pet Management\" { usecase \"UC-007\\nAdd Pet to Owner\" as UC007" .
+pc:S-UseCases-Visit a app:Source ; prov:wasQuotedFrom pc:useCaseDiagram ; rdfs:label "Use case diagram, Visit Management" ;
+  prov:value "package \"Visit Management\" { usecase \"UC-009\\nBook Visit for Pet\" as UC009" .
+pc:S-EM-Owner a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, OWNER" ;
+  prov:value "Represents a pet owner who is registered with the clinic and can bring pets in for visits. [...] first_name Owner's first name String 30 Not Null last_name Owner's last name String 30 Not Null address Street address of the owner String 255 Not Null city City of residence String 80 Not Null telephone Contact phone number (10 digits) String 20 Not Null" .
+pc:S-EM-Telephone a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, OWNER, constraints" ;
+  prov:value "Telephone must be exactly 10 digits" .
+pc:S-EM-Pet a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, PET" ;
+  prov:value "Represents an animal belonging to an owner that can be the subject of veterinary visits. [...] name Name of the pet String 30 Not Null birth_date Date of birth of the pet Date - Not Null type_id Reference to the pet type (species) Integer 10 Not Null, Foreign Key (PET_TYPE.id) owner_id Reference to the owning owner Integer 10 Not Null, Foreign Key (OWNER.id)" .
+pc:S-EM-PetName a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, PET, constraints" ;
+  prov:value "A pet's name must be unique within the scope of its owner, compared case-insensitively" .
+pc:S-EM-PetType a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, PET_TYPE" ;
+  prov:value "Defines the species or category of a pet (e.g., Cat, Dog, Hamster, Lizard, Snake, Bird). [...] name Display name of the pet type String 80 Not Null, Unique" .
+pc:S-EM-Visit a app:Source ; prov:wasQuotedFrom pc:entityModel ; rdfs:label "Entity model, VISIT" ;
+  prov:value "Represents a veterinary visit booked for a specific pet, documenting the reason for the appointment. [...] visit_date Date of the visit (UI defaults to today when booking) Date - Not Null description Description of the visit purpose String 255 Not Null pet_id Reference to the pet being visited Integer 10 Not Null, Foreign Key (PET.id)" .
+pc:S-UC003-Main a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, main success scenario" ;
+  prov:value "Clinic User chooses \"Add Owner\" from the Find Owners view. System displays an empty owner form with fields for first name, last name, address, city, and telephone. Clinic User fills in all fields and submits the form. System removes leading and trailing spaces from every field (BR-006) and validates that first name, last name, address, city, and telephone are not blank, that none of them exceeds its maximum length (BR-004), and that telephone consists of exactly 10 digits. System records the new owner and assigns it a new identifier. System navigates to the Owner Details view for the newly created owner and displays the notification \"New Owner Created\"." .
+pc:S-UC003-A1 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, A1 Validation Errors" ;
+  prov:value "Trigger: One or more fields fail validation — a blank field, a value longer than its maximum length, or a telephone that is not exactly 10 digits (step 4). Flow: System re-renders the owner creation form with an error message on each offending field and keeps every value the Clinic User entered (BR-005). System displays the notification \"There was an error in creating the owner.\" Clinic User corrects the input. Use case continues at step 3." .
+pc:S-UC003-A2 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, A2 Registration Cancelled" ;
+  prov:value "Trigger: Clinic User cancels instead of submitting the form (step 3). Flow: System discards the entered values and returns to the Find Owners view. Use case ends." .
+pc:S-UC003-BR001 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-001 Mandatory Fields" ;
+  prov:value "First name, last name, address, city, and telephone are required; none of them may be blank — a value of only spaces counts as blank — because the clinic must be able to reach an owner about their animal." .
+pc:S-UC003-BR002 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-002 Telephone Format" ;
+  prov:value "An owner's telephone number is exactly 10 digits, with no country code, leading \"+\", spaces, or separators. A number from abroad that does not fit this format is rejected like any other invalid telephone." .
+pc:S-UC003-BR003 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-003 System-Assigned Identifier" ;
+  prov:value "An owner's identifier is assigned by the system when the owner is recorded; the Clinic User can neither enter nor change it." .
+pc:S-UC003-BR004 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-004 Maximum Field Lengths" ;
+  prov:value "First name and last name hold at most 30 characters, address at most 255, and city at most 80. Longer input is rejected on the offending field like any other validation error, never with the application error view." .
+pc:S-UC003-BR005 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-005 Entries Preserved on Rejection" ;
+  prov:value "When input is rejected, the error is reported on the offending field and every value the Clinic User entered stays in the form, so only the rejected field has to be corrected." .
+pc:S-UC003-BR006 a app:Source ; prov:wasQuotedFrom pc:uc003 ; rdfs:label "UC-003, BR-006 Surrounding Spaces Removed" ;
+  prov:value "Leading and trailing spaces are removed from first name, last name, address, city, and telephone before they are validated and recorded, so \" Smith \" is recorded as \"Smith\" and a value of only spaces is blank (BR-001). Recorded names therefore match a search the way UC-004 BR-001 trims the search term." .
+pc:S-UC004-Main a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, main success scenario" ;
+  prov:value "Clinic User clicks \"Find Owners\" in the navigation bar. System displays the Find Owners form with a single \"Last name\" input field. Clinic User enters all or the beginning of an owner's last name and submits the form. System searches for owners whose last name starts with the entered term (BR-001). System finds more than one matching owner and renders the Owners List, sorted by last name (BR-004) and loaded incrementally as the Clinic User scrolls (BR-002), showing, for each owner, their name, address, city, telephone, and pets (BR-004). Clinic User selects an owner from the list to navigate to the Owner Details view (UC-005)." .
+pc:S-UC004-A1 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, A1 Empty Last-Name Search" ;
+  prov:value "Trigger: Clinic User submits the form with an empty last-name field, or one that holds only spaces (step 3). Flow: System treats the empty term as matching every owner (BR-003). Use case continues at step 4." .
+pc:S-UC004-A2 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, A2 Exactly One Match" ;
+  prov:value "Trigger: The search returns exactly one owner (step 4). Flow: System navigates directly to the Owner Details view for that owner (UC-005). Use case ends." .
+pc:S-UC004-A3 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, A3 No Match" ;
+  prov:value "Trigger: The search returns no owners (step 4). Flow: System re-renders the Find Owners form, keeping the entered search term. System attaches the error \"not found\" to the last-name field. Clinic User adjusts the search term. Use case continues at step 3." .
+pc:S-UC004-BR001 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, BR-001 Prefix Match" ;
+  prov:value "Searches use a case-insensitive \"starts with\" match on last name, so \"dav\", \"Dav\", and \"DAV\" find the same owners; full-string matches are not required. The search matches the last name only, never the first name. Leading and trailing spaces in the search term are ignored, so \" Dav\" finds the same owners as \"Dav\". This deviates from the original Spring PetClinic, whose match is case-sensitive on PostgreSQL, because a caller's spelling of their name says nothing about its capitalisation." .
+pc:S-UC004-BR003 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, BR-003 Empty Search Returns All" ;
+  prov:value "An empty last-name field, or one that holds only spaces, matches every owner rather than raising a validation error; the number of owners found then decides the outcome as for any other search — the Owners List for more than one, the Owner Details view for exactly one, and \"not found\" when no owner is recorded." .
+pc:S-UC004-BR004 a app:Source ; prov:wasQuotedFrom pc:uc004 ; rdfs:label "UC-004, BR-004 Owners List Order" ;
+  prov:value "The Owners List is sorted by last name, and owners with the same last name by first name, so the order stays the same while the user scrolls. Each owner's pets appear in the order of UC-005 BR-002." .
+pc:S-UC005-Main a app:Source ; prov:wasQuotedFrom pc:uc005 ; rdfs:label "UC-005, main success scenario" ;
+  prov:value "Clinic User opens the Owner Details view for a given owner id (e.g., via a search result, a newly created owner, or a bookmark). System loads the owner together with their pets and each pet's visits. System renders the Owner Details view showing the owner's name, address, city, and telephone, and for each pet (BR-002) its name, birth date, type, and visits with date and description (BR-001); a pet without visits shows \"(no visits yet)\" in place of the visit list. System offers action links: \"Edit Owner\", \"Add New Pet\", and for each pet \"Edit Pet\" and \"Add Visit\". Clinic User optionally follows one of the action links to trigger UC-006, UC-007, UC-008, or UC-009." .
+pc:S-UC005-A1 a app:Source ; prov:wasQuotedFrom pc:uc005 ; rdfs:label "UC-005, A1 Owner Not Found" ;
+  prov:value "Trigger: No owner exists with the requested identifier (step 2). Flow: System cannot resolve the owner and shows the application error view (UC-010 A1). Use case ends." .
+pc:S-UC005-BR001 a app:Source ; prov:wasQuotedFrom pc:uc005 ; rdfs:label "UC-005, BR-001 Visit Ordering" ;
+  prov:value "A pet's visits are listed chronologically, by ascending visit date; visits on the same date appear in the order in which they were booked." .
+pc:S-UC005-BR002 a app:Source ; prov:wasQuotedFrom pc:uc005 ; rdfs:label "UC-005, BR-002 Pet Ordering" ;
+  prov:value "An owner's pets are listed alphabetically by name." .
+pc:S-UC007-Main a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, main success scenario" ;
+  prov:value "Clinic User clicks \"Add New Pet\" on the Owner Details view for the selected owner. System displays the pet creation form, showing the owner's name and offering a choice of the available pet types (BR-007). Clinic User enters the pet's name, birth date, and selects a type, then submits the form. System removes leading and trailing spaces from the name (BR-006) and validates that the name is not blank and does not exceed its maximum length (BR-004), that the birth date is provided and not in the future, that a type is selected, and that no other pet of the same owner already has the same name (BR-001). System records the new pet under the owner. System returns to the Owner Details view and displays the notification \"New Pet has been Added\"." .
+pc:S-UC007-A1 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A1 Duplicate Pet Name for Owner" ;
+  prov:value "Trigger: The submitted name matches a pet already owned by this owner (step 4). Flow: System rejects the name field with the error \"already exists\". System re-renders the pet form with the error message, keeping every value the Clinic User entered (BR-005). Clinic User adjusts the name. Use case continues at step 3." .
+pc:S-UC007-A2 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A2 Birth Date in the Future" ;
+  prov:value "Trigger: The submitted birth date is later than today (step 4). Flow: System rejects the birth date field with the error \"invalid date\". System re-renders the pet form with the error message, keeping every value the Clinic User entered (BR-005). Clinic User corrects the date. Use case continues at step 3." .
+pc:S-UC007-A3 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A3 Missing Required Field" ;
+  prov:value "Trigger: Name, birth date, or type is missing (step 4). Flow: System rejects the affected field with a \"required\" error. System re-renders the pet form with the error messages, keeping every value the Clinic User entered (BR-005). Clinic User supplies the missing value(s). Use case continues at step 3." .
+pc:S-UC007-A4 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A4 Pet Creation Cancelled" ;
+  prov:value "Trigger: Clinic User cancels instead of submitting the form (step 3). Flow: System discards the entered values and returns to the Owner Details view. Use case ends." .
+pc:S-UC007-A5 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A5 Owner Not Found" ;
+  prov:value "Trigger: No owner exists for the requested identifier, for example when the pet form is opened from an outdated bookmark (step 2). Flow: System cannot resolve the owner and shows the application error view (UC-010 A1). Use case ends." .
+pc:S-UC007-A6 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A6 Pet Name Too Long" ;
+  prov:value "Trigger: The submitted name exceeds its maximum length (step 4). Flow: System rejects the name field with an error stating the maximum length (BR-004). System re-renders the pet form with the error message, keeping every value the Clinic User entered (BR-005). Clinic User shortens the name. Use case continues at step 3." .
+pc:S-UC007-A7 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, A7 Pet Name Taken Meanwhile" ;
+  prov:value "Trigger: After the validation of step 4, another Clinic User recorded a pet with the same name for the same owner, so the name is no longer free when the pet is recorded (step 5). Flow: System records no pet and rejects the name field with the error \"already exists\" (BR-001). System re-renders the pet form with the error message, keeping every value the Clinic User entered (BR-005). Clinic User adjusts the name. Use case continues at step 3." .
+pc:S-UC007-BR001 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-001 Unique Pet Name per Owner" ;
+  prov:value "One owner cannot have two pets with the same name. Names are compared after surrounding spaces are removed (BR-006) and case-insensitively, so *Leo*, *leo*, and *\" Leo \"* are the same name; different owners may have pets with the same name. The rule holds when two Clinic Users record pets for the same owner at the same moment: the later one is rejected on the name field (A7), never with the application error view." .
+pc:S-UC007-BR002 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-002 Birth Date Not in Future" ;
+  prov:value "A pet's date of birth is always recorded, and it lies on or before today." .
+pc:S-UC007-BR003 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-003 Pet Type Required on Creation" ;
+  prov:value "A pet type must be chosen when a pet is first recorded." .
+pc:S-UC007-BR004 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-004 Pet Name Length" ;
+  prov:value "A pet's name holds at most 30 characters. A longer name is rejected on the name field like any other validation error, never with the application error view." .
+pc:S-UC007-BR005 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-005 Entries Preserved on Rejection" ;
+  prov:value "UC-003 BR-005 applies to the pet form as well." .
+pc:S-UC007-BR006 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-006 Surrounding Spaces Removed" ;
+  prov:value "UC-003 BR-006 applies to the pet name as well." .
+pc:S-UC007-BR007 a app:Source ; prov:wasQuotedFrom pc:uc007 ; rdfs:label "UC-007, BR-007 Pet Type Ordering" ;
+  prov:value "The pet types to choose from are offered alphabetically by name." .
+pc:S-UC009-Main a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, main success scenario" ;
+  prov:value "Clinic User clicks \"Add Visit\" next to the pet on the Owner Details view. System loads the owner and pet, then displays the visit form. The date field is pre-populated with today's date; the pet's name and all of its recorded visits, those dated in the future included (in the order of UC-005 BR-001), are shown for context. Clinic User optionally adjusts the date, enters a description of the visit, and submits the form. System removes leading and trailing spaces from the description (BR-007) and validates that a date is given and that the description is not blank (BR-001) and does not exceed its maximum length (BR-005). System records the visit for the pet. System returns to the Owner Details view and displays the notification \"Your visit has been booked\"." .
+pc:S-UC009-A1 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A1 Missing Description" ;
+  prov:value "Trigger: The description field is blank (step 4). Flow: System re-renders the visit form with a \"required\" error on the description field, keeping the entered date (BR-006). Clinic User enters a description. Use case continues at step 3." .
+pc:S-UC009-A2 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A2 Pet Not Owned by Given Owner" ;
+  prov:value "Trigger: The requested pet does not exist or does not belong to the owner (step 2). Flow: System cannot resolve the pet for the given owner and shows the application error view (UC-010 A1). Use case ends." .
+pc:S-UC009-A3 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A3 Owner Not Found" ;
+  prov:value "Trigger: No owner exists for the requested identifier (step 2). Flow: System cannot resolve the owner and shows the application error view (UC-010 A1). Use case ends." .
+pc:S-UC009-A4 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A4 Visit Booking Cancelled" ;
+  prov:value "Trigger: Clinic User cancels instead of submitting the form (step 3). Flow: System discards the entered values and returns to the Owner Details view. Use case ends." .
+pc:S-UC009-A5 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A5 Description Too Long" ;
+  prov:value "Trigger: The description exceeds its maximum length (step 4). Flow: System re-renders the visit form with an error on the description field stating the maximum length, keeping every value the Clinic User entered (BR-006). Clinic User shortens the description. Use case continues at step 3." .
+pc:S-UC009-A6 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, A6 Missing Visit Date" ;
+  prov:value "Trigger: The Clinic User cleared the date field (step 4). Flow: System re-renders the visit form with a \"required\" error on the date field, keeping the entered description (BR-006). Clinic User enters a date. Use case continues at step 3." .
+pc:S-UC009-BR001 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-001 Description Required" ;
+  prov:value "Every visit must have a non-blank description; a description of only spaces counts as blank (BR-007)." .
+pc:S-UC009-BR002 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-002 Default Date" ;
+  prov:value "If the user does not change the date field, the visit is recorded with today's date." .
+pc:S-UC009-BR003 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-003 Owner/Pet Consistency" ;
+  prov:value "A visit can only be booked for a pet through the owner who owns it; a request that names a pet of another owner is rejected." .
+pc:S-UC009-BR004 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-004 Visit Date Required, Past or Future" ;
+  prov:value "Every visit has a date. Any calendar date is accepted, so a walk-in can be recorded for today, a missed entry for an earlier day, and an appointment for a later day. The visit date is not compared with the pet's birth date: a date before it is accepted as well." .
+pc:S-UC009-BR005 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-005 Description Length" ;
+  prov:value "A visit description holds at most 255 characters. A longer description is rejected on the description field like any other validation error, never with the application error view." .
+pc:S-UC009-BR006 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-006 Entries Preserved on Rejection" ;
+  prov:value "UC-003 BR-005 applies to the visit form as well." .
+pc:S-UC009-BR007 a app:Source ; prov:wasQuotedFrom pc:uc009 ; rdfs:label "UC-009, BR-007 Surrounding Spaces Removed" ;
+  prov:value "UC-003 BR-006 applies to the visit description as well: surrounding spaces are removed before the description is validated and recorded, so the length of BR-005 is counted without them." .
+pc:S-FindOwnersView a app:Source ; prov:wasQuotedFrom pc:findOwnersView ; rdfs:label "The button of the search" ;
+  prov:value "new Button(\"Find Owner\", click -> search())" .
+pc:S-OwnerListing a app:Source ; prov:wasQuotedFrom pc:ownerListing ; rdfs:label "How the list shows the pets" ;
+  prov:value "return String.join(\" \", petNames);" .
+pc:S-OwnerDetailsView a app:Source ; prov:wasQuotedFrom pc:ownerDetailsView ; rdfs:label "The titles of the page" ;
+  prov:value "new H2(\"Owner Information\") [...] new H3(\"Pets and Visits\")" .
+pc:S-AddPetView a app:Source ; prov:wasQuotedFrom pc:addPetView ; rdfs:label "The texts of the form" ;
+  prov:value "new Button(\"Add Pet\"" .
+pc:S-BookVisitView a app:Source ; prov:wasQuotedFrom pc:bookVisitView ; rdfs:label "The texts of the form" ;
+  prov:value "\"Pet: \"" .
+pc:S-NotFound a app:Source ; prov:wasQuotedFrom pc:notFound ; rdfs:label "The texts of the error page" ;
+  prov:value "\"Owner not found\" [...] \"Pet not found\"" .
+pc:S-OwnerForm a app:Source ; prov:wasQuotedFrom pc:ownerForm ; rdfs:label "The messages of the form" ;
+  prov:value "\"First name is required\" [...] \"Last name is required\" [...] \"Address is required\" [...] \"City is required\" [...] \"Telephone is required\" [...] \"Telephone must be exactly 10 digits\" [...] \"At most \" + maxLength + \" characters\"" .
+pc:S-DateFormat a app:Source ; prov:wasQuotedFrom pc:ownerDetailsView ; rdfs:label "How the page shows a date" ;
+  prov:value "DATE_FORMAT = DateTimeFormatter.ISO_LOCAL_DATE" .
+pc:S-FullName a app:Source ; prov:wasQuotedFrom pc:ownerDetailsView ; rdfs:label "How the page shows the name" ;
+  prov:value "owner.firstName() + \" \" + owner.lastName()" .
+
+# Interpretations: decided here, because the documents do not decide.
+
+pc:I-Collation a app:Interpretation ;
+  rdfs:label "Alphabetical order: a letter with an accent is beside the letter without it" ;
+  rdfs:comment "NFR-003 asks for an alphabetical order. It does not say where a letter with an accent or a small letter goes. The application puts \"Ö\" beside \"O\" and \"de Vries\" beside \"Dean\". This order does not depend on the database. (Technical name: the Unicode root collation.)" ;
+  app:alternative "The order of the database, as in the finished application." ;
+  prov:wasDerivedFrom pc:NFR-003 .
+
+pc:I-DatePattern a app:Interpretation ;
+  rdfs:label "Dates are shown as yyyy-MM-dd" ;
+  rdfs:comment "No document says how a page shows a date. The finished application shows \"2010-03-04\", and its tests ask for that text." ;
+  app:alternative "The format of the browser's locale." ;
+  prov:wasDerivedFrom pc:S-DateFormat .
+
+pc:I-FullName a app:Interpretation ;
+  rdfs:label "The name of an owner is the first name, a space, and the last name" ;
+  rdfs:comment "UC-004 and UC-005 show \"their name\" and the entity model has two names. The finished application shows the first name before the last name." ;
+  app:alternative "The last name first, which agrees with the order of the list; two columns." ;
+  prov:wasDerivedFrom pc:S-FullName .
+
+pc:I-OwnerMessages a app:Interpretation ;
+  rdfs:label "The messages on the fields of an owner, and the message for a text that is too long" ;
+  rdfs:comment "UC-003 asks for an error message on each field and does not give the texts. UC-007 and UC-009 give \"required\" for an empty field, and no text for one that is too long. The model takes the texts of the finished application." ;
+  app:alternative "\"required\" for the fields of an owner too, as for a pet and a visit." ;
+  prov:wasDerivedFrom pc:S-OwnerForm .
+
+pc:I-NoVisits a app:Interpretation ;
+  rdfs:label "The form for a visit says \"(no visits yet)\" for a pet without visits" ;
+  rdfs:comment "UC-005 gives this text for the page of an owner. UC-009 does not say what its form shows for a pet without visits. The model takes the same text." ;
+  app:alternative "No text." ;
+  prov:wasDerivedFrom pc:S-UC005-Main .

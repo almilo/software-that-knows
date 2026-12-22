@@ -25,7 +25,7 @@ public final class ModelChecks {
             new Check("everyPartNamesItsSource", """
                             SELECT ?part WHERE {
                               { ?part a ?kind . VALUES ?kind { app:Entity app:External app:Derived app:State app:Role
-                                                               app:Action app:View app:UseCase app:Feature } }
+                                                               app:Action app:View app:Details app:UseCase app:Feature } }
                               UNION { ?shape sh:property ?part . ?part sh:name ?name }
                               UNION { ?shape sh:sparql ?part }
                               FILTER NOT EXISTS {
@@ -48,7 +48,7 @@ public final class ModelChecks {
                             }"""),
             new Check("aRequirementMarkedOutsideTheModelOrLaterIsNotUsedByIt", """
                             SELECT ?requirement WHERE {
-                              ?requirement app:outsideTheModel|app:laterRelease ?reason .
+                              ?requirement a app:Requirement ; app:outsideTheModel|app:laterRelease ?reason .
                               ?part prov:wasDerivedFrom ?requirement
                             }"""),
             new Check("everyInterpretationIsUsed", """
@@ -60,16 +60,18 @@ public final class ModelChecks {
                             SELECT ?action WHERE {
                               ?action a app:Action .
                               FILTER (NOT EXISTS { ?view app:rowAction|app:viewAction ?action }
-                                      || NOT EXISTS { ?useCase app:action ?action })
+                                      || NOT EXISTS { { ?useCase app:action ?action } UNION { ?action app:laterRelease ?reason } })
                             }"""),
             new Check("anActionOnARowHasATargetAndAnActionOnAViewHasNone", """
                             SELECT ?action WHERE {
                               { ?view app:rowAction ?action FILTER NOT EXISTS { ?action app:target ?entity } }
-                              UNION { ?view app:viewAction ?action . ?action app:target ?entity }
+                              UNION { ?view a app:View ; app:viewAction ?action . ?action app:target ?entity }
+                              UNION { ?details a app:Details ; app:shows ?entity ; app:viewAction ?action
+                                      FILTER NOT EXISTS { ?action app:target ?entity } }
                             }"""),
             new Check("everyViewAndActionNamesItsFeatureAndWhoMayUseIt", """
                             SELECT ?part WHERE {
-                              ?part a ?kind . VALUES ?kind { app:View app:Action }
+                              ?part a ?kind . VALUES ?kind { app:View app:Details app:Action }
                               FILTER (NOT EXISTS { ?part app:actor ?role } || NOT EXISTS { ?part app:feature ?feature })
                             }"""),
             // A query and a text name a property without its entity.
@@ -83,7 +85,7 @@ public final class ModelChecks {
                             SELECT ?view WHERE { ?view a app:View FILTER NOT EXISTS { ?view app:emptyText ?text } }"""),
             new Check("everyTextForAPersonIsInEnglish", """
                             SELECT ?part WHERE {
-                              { ?part a ?kind . VALUES ?kind { app:Entity app:Role app:Action app:View app:UseCase app:State } }
+                              { ?part a ?kind . VALUES ?kind { app:Entity app:Role app:Action app:View app:Details app:UseCase app:State } }
                               FILTER NOT EXISTS { ?part rdfs:label ?label FILTER (lang(?label) = "en") }
                             }""")
             );

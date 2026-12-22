@@ -1,8 +1,9 @@
 # The scenario vocabulary: the terms of a scenario, which the reference engine runs and a generator
 # writes as a test for a stack. Nothing in this file knows a domain.
 #
-# A scenario is a list of steps on stored data. A step is done by one account, and either does an
-# action (on a target) or opens a view (with a search text). The scenario does not say what the
+# A scenario is a list of steps on stored data. A step is done by one account (or by anyone, in an
+# application without sign-in), and either does an action (on a target, with inputs) or opens a view
+# (with a search text), the details of a row, or the form of an action. The scenario does not say what the
 # result must be: the reference engine runs the model and gives the expected result of each step.
 # A test for a stack does the same steps on the same data and compares its results with the results
 # of the engine. So the engine is the oracle of every stack.
@@ -43,14 +44,21 @@ sc:Step a rdfs:Class ;
   rdfs:comment "One thing that one account does: sc:do an action, or sc:open a view." .
 
 sc:as a rdf:Property ; rdfs:domain sc:Step ;
-  rdfs:comment "The account that does the step: a member of the app:accountClass." .
+  rdfs:comment "The account that does the step: a member of the app:accountClass. In an application without sign-in, a step has none." .
 
 sc:do a rdf:Property ; rdfs:domain sc:Step ; rdfs:range app:Action .
 
 sc:on a rdf:Property ; rdfs:domain sc:Step ;
-  rdfs:comment "The target of the action." .
+  rdfs:comment "The target of the action, or the row of the details." .
 
-sc:open a rdf:Property ; rdfs:domain sc:Step ; rdfs:range app:View .
+sc:open a rdf:Property ; rdfs:domain sc:Step ;
+  rdfs:comment "A view, details, or an action with inputs: its form opens, and nothing changes." .
 
 sc:search a rdf:Property ; rdfs:domain sc:Step ; rdfs:range xsd:string ;
   rdfs:comment "The text in the search field of the view, as the person types it. Without it: no text." .
+
+sc:under a rdf:Property ; rdfs:domain sc:Step ;
+  rdfs:comment "The member that the target is reached through, for an action with app:under." .
+
+sc:with a rdf:Property ; rdfs:domain sc:Step ;
+  rdfs:comment "What the person enters in the form of the action: a node with a value for the property of each app:input. An input that is not here keeps the value that the form starts with; an empty text is a field that the person leaves empty or clears; app:today is the day of the action." .

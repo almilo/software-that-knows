@@ -99,9 +99,41 @@ public final class Rdf {
         return steps.stream().map(step -> step.as(Property.class)).toList();
     }
 
-    // The name of a property (sh:name of its shape), or its local name.
+    // The steps of a SHACL path as SPARQL: each is a property, or a property read backwards (sh:inversePath).
+    public static String sparql(RDFNode path) {
+        var steps = path.canAs(RDFList.class) ? path.as(RDFList.class).asJavaList() : List.of(path);
+        return steps.stream().map(step -> inverse(step).map(p -> "^<" + p.getURI() + ">").orElseGet(() -> "<" + step + ">"))
+                .collect(Collectors.joining("/"));
+    }
+
+    // The property that a step of a path reads backwards.
+    public static Optional<Property> inverse(RDFNode step) {
+        return step.isAnon() ? resource(step.asResource(), Vocabulary.SH_INVERSE_PATH).map(p -> p.as(Property.class)) : Optional.empty();
+    }
+
+    // The entity whose shape has the property.
+    public static Optional<Resource> entityOf(Model model, Resource property) {
+        return subjects(model, Vocabulary.SH_PATH, property).flatMap(shape -> subjects(model, Vocabulary.SH_PROPERTY, shape))
+                .flatMap(shape -> resources(shape, Vocabulary.SH_TARGET_CLASS).stream()).findFirst();
+    }
+
+    // A value that one of the shapes of a property has for a term.
+    public static Optional<RDFNode> ofShape(Model model, Resource property, Property term) {
+        return subjects(model, Vocabulary.SH_PATH, property).map(shape -> shape.getProperty(term)).filter(Objects::nonNull)
+                .map(Statement::getObject).findFirst();
+    }
+
+    // The property of an entity that links its rows to a row of the other entity.
+    public static Optional<Property> link(Model model, Resource from, Resource to) {
+        return subjects(model, Vocabulary.SH_TARGET_CLASS, from).flatMap(shape -> resources(shape, Vocabulary.SH_PROPERTY).stream())
+                .filter(shape -> shape.hasProperty(Vocabulary.SH_CLASS, to))
+                .map(shape -> shape.getPropertyResourceValue(Vocabulary.SH_PATH).as(Property.class)).findFirst();
+    }
+
+    // The name of a property (sh:name of its shape), or its local name. A column of a view can have a name of its own:
+    // that is not the name of the property.
     public static String propertyName(Model model, Resource property) {
-        return subjects(model, Vocabulary.SH_PATH, property).map(shape -> text(shape, Vocabulary.SH_NAME))
+        return subjects(model, Vocabulary.SH_PATH, property).filter(shape -> model.contains(null, Vocabulary.SH_PROPERTY, shape)).map(shape -> text(shape, Vocabulary.SH_NAME))
                 .flatMap(Optional::stream).sorted().findFirst().orElse(property.getLocalName());
     }
 

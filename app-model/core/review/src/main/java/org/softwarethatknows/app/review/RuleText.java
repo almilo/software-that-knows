@@ -27,6 +27,7 @@ import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.Statement;
 import org.softwarethatknows.app.core.Rdf;
+import org.softwarethatknows.app.core.TextRule;
 
 // The conditions and the rules of a model as text: a state, an invariant, a calculated value, and the
 // messages with their values. A form that it does not know, it shows as it is, marked "not yet as text".
@@ -186,7 +187,15 @@ final class RuleText {
         return calculation(property).map(c -> new Sentence(
                 names.quoted(property) + " is " + names.quoted(c.total()) + " minus the number of " + c.counted().all()
                         + " whose " + names.quoted(c.counted().of()) + " is this " + names.noun(entity) + ".",
-                List.of(c.rule()), Sentence.sources(property)));
+                List.of(c.rule()), Sentence.sources(property))).or(() -> joined(property, names.quoted(property) + " is this text: "));
+    }
+
+    // "«Name» is «First name» and «Last name», with a space between them."
+    private Optional<Sentence> joined(Resource property, String start) {
+        return values(model, SH_RULE).map(RDFNode::asResource).flatMap(rule -> TextRule.of(model, string(rule, SH_CONSTRUCT)).stream()
+                .filter(text -> text.derived().equals(property)).map(text -> new Sentence(start
+                        + text.parts().stream().map(part -> part.property().map(names::quoted).orElse(part.text().equals(" ") ? "a space" : "“" + esc(part.text()) + "”"))
+                                .collect(Collectors.joining(", ")) + ".", List.of(rule.getProperty(SH_CONSTRUCT)), Sentence.sources(property)))).findFirst();
     }
 
     // "The «Units» of an item minus the number of open holds of that item."; with another name for the link,
@@ -196,7 +205,7 @@ final class RuleText {
                 "The " + names.quoted(c.total()) + " of " + article(noun) + " minus the number of " + c.counted().terms()
                         + (noun.equalsIgnoreCase(Rdf.propertyName(model, c.counted().of())) ? " of" : " whose " + names.quoted(c.counted().of()) + " is")
                         + " that " + noun + ".",
-                List.of(c.rule()), Sentence.sources(property))));
+                List.of(c.rule()), Sentence.sources(property)))).or(() -> joined(property, "This text: "));
     }
 
     // The end of a sentence: a message with {?name} for a value, which becomes the name of the property

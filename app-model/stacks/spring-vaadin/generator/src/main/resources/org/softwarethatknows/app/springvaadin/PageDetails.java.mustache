@@ -1,0 +1,82 @@
+package {{base}}.{{feature}}.ui;
+
+import {{base}}.core.ui.PageParts;
+import {{base}}.core.ui.RowNotFoundException;
+{{#imports}}
+import {{base}}.{{feature}}.domain.{{type}};
+{{/imports}}
+{{#layout}}
+import {{type}};
+{{/layout}}
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+import java.time.format.DateTimeFormatter;
+
+// Generated from the knowledge model by PageGenerator. Do not change it here.
+@Route(value = "{{route}}"{{#layout}}, layout = {{simple}}.class{{/layout}})
+@PageTitle("{{label}}")
+public class {{name}}View extends VerticalLayout implements BeforeEnterObserver {
+
+{{#dates}}
+	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("{{#datePattern}}{{.}}{{/datePattern}}");
+
+{{/dates}}
+{{#repositories}}
+	private final transient {{type}} {{name}};
+
+{{/repositories}}
+	public {{name}}View({{#repositories}}{{type}} {{name}}{{^-last}}, {{/-last}}{{/repositories}}) {
+{{#repositories}}
+		this.{{name}} = {{name}};
+{{/repositories}}
+	}
+
+	@Override
+	public void beforeEnter(BeforeEnterEvent event) {
+		var {{row.variable}} = event.getRouteParameters()
+			.get{{key}}("{{row.parameter}}")
+			.flatMap({{row.repository}}::findById)
+			.orElseThrow(() -> new RowNotFoundException("{{row.notFoundText}}"));
+		removeAll();
+		add(PageParts.heading("{{label}}"));
+{{#fields}}
+		add(new Paragraph({{{.}}}));
+{{/fields}}
+		add(new HorizontalLayout({{#links}}PageParts.link("{{label}}", {{{path}}}){{^-last}},
+				{{/-last}}{{/links}}));
+{{#parts}}
+{{#label}}
+		add(new H3("{{.}}"));
+{{/label}}
+		add(PageParts.rows({{{rows}}}, {{card.variable}} -> {{card.variable}}Card({{row.variable}}, {{card.variable}}), "{{#emptyText}}{{.}}{{/emptyText}}"));
+{{/parts}}
+	}
+
+{{#parts}}
+{{#card}}
+	private VerticalLayout {{variable}}Card({{arguments}}) {
+		var card = new VerticalLayout(new H3({{{title}}}){{#fields}}, new Paragraph({{{.}}}){{/fields}});
+		card.addClassName("{{cardClass}}");
+		card.setPadding(false);
+		card.setSpacing(false);
+		card.add(new HorizontalLayout({{#links}}PageParts.link("{{label}}", {{{path}}}){{^-last}},
+				{{/-last}}{{/links}}));
+{{#parts}}
+{{#label}}
+		card.add(new Paragraph("{{.}}"));
+{{/label}}
+		card.add(PageParts.rows({{{rows}}}, {{variable}} -> new Paragraph({{{line}}}), "{{#emptyText}}{{.}}{{/emptyText}}"));
+{{/parts}}
+		return card;
+	}
+
+{{/card}}
+{{/parts}}
+}

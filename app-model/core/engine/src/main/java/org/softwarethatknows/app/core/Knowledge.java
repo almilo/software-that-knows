@@ -48,11 +48,28 @@ public final class Knowledge {
             List<Property> inputs,
             List<Creation> creates,
             String effect,
-            Optional<Confirmation> confirmation) {}
+            Optional<Confirmation> confirmation,
+            Optional<Property> under,
+            Optional<String> refusedText,
+            Optional<Resource> next,
+            Content content) {}
 
-    public record Column(String path, String name) {}
+    // joinedBy: the text between the values of a column that can have more than one.
+    public record Column(String path, String name, Optional<String> joinedBy) {}
 
-    public record Order(String path, boolean descending, boolean ignoreCase) {}
+    public record Order(String path, boolean descending, boolean ignoreCase) {
+
+        boolean recorded() {
+            return path.equals("<" + RECORDED.getURI() + ">");
+        }
+    }
+
+    // What a page shows of one row: its values, and the rows that belong to it.
+    public record Content(List<Column> columns, List<Part> parts) {}
+
+    public record Part(Property through, Resource shows, Optional<String> label, List<Order> orderBy, String emptyText, Content content) {}
+
+    public record Details(Resource iri, List<Resource> actors, Resource shows, Content content) {}
 
     public record View(
             Resource iri,
@@ -65,24 +82,27 @@ public final class Knowledge {
             String emptyText,
             Optional<String> noMatchText,
             List<Resource> rowActions,
-            List<Resource> viewActions) {}
+            List<Resource> viewActions,
+            boolean startsWith,
+            Optional<Resource> onlyMatchOpens) {}
 
     private final Model model;
     private final String prefixes;
-    private final Resource accountClass;
-    private final Property roleProperty;
+    private final Optional<Resource> accountClass;
+    private final Optional<Property> roleProperty;
     private final Optional<Resource> collation;
     private final List<State> states;
     private final List<Rule> rules;
     private final List<Access> access;
     private final Map<Resource, Action> actions;
     private final Map<Resource, View> views;
+    private final Map<Resource, Details> details;
 
     public Knowledge(Model model) {
         this.model = model;
         this.prefixes = Rdf.prefixes(model);
-        this.accountClass = values(model, ACCOUNT_CLASS).findFirst().orElseThrow().asResource();
-        this.roleProperty = values(model, ROLE_PROPERTY).findFirst().orElseThrow().as(Property.class);
+        this.accountClass = values(model, ACCOUNT_CLASS).findFirst().map(RDFNode::asResource);
+        this.roleProperty = values(model, ROLE_PROPERTY).findFirst().map(node -> node.as(Property.class));
         this.collation = values(model, COLLATION).findFirst().map(RDFNode::asResource);
         this.states = subjects(model, RDF.type, STATE).map(this::readState).toList();
         this.rules = subjects(model, SH_RULE, null)
@@ -90,8 +110,10 @@ public final class Knowledge {
                 .sorted(Comparator.comparingInt(Rule::order)).toList();
         this.access = subjects(model, READABLE_BY, null)
                 .flatMap(shape -> resources(shape, READABLE_BY).stream().map(rule -> readAccess(shape, rule))).toList();
-        this.actions = subjects(model, RDF.type, ACTION).collect(Collectors.toMap(Function.identity(), this::readAction));
+        this.actions = subjects(model, RDF.type, ACTION).filter(action -> !action.hasProperty(LATER_RELEASE))
+                .collect(Collectors.toMap(Function.identity(), this::readAction));
         this.views = subjects(model, RDF.type, VIEW).collect(Collectors.toMap(Function.identity(), this::readView));
+        this.details = subjects(model, RDF.type, DETAILS).collect(Collectors.toMap(Function.identity(), this::readDetails));
     }
 
     public static Knowledge load(Path... files) {
@@ -102,11 +124,12 @@ public final class Knowledge {
         return model;
     }
 
-    public Resource accountClass() {
+    // Empty: the application has no sign-in.
+    public Optional<Resource> accountClass() {
         return accountClass;
     }
 
-    public Property roleProperty() {
+    public Optional<Property> roleProperty() {
         return roleProperty;
     }
 
@@ -130,8 +153,21 @@ public final class Knowledge {
         return Optional.ofNullable(actions.get(iri)).orElseThrow(() -> new IllegalArgumentException("Not an action: " + iri));
     }
 
+    public boolean isAction(Resource iri) {
+        return actions.containsKey(iri);
+    }
+
     public View view(Resource iri) {
         return Optional.ofNullable(views.get(iri)).orElseThrow(() -> new IllegalArgumentException("Not a view: " + iri));
+    }
+
+    public Optional<Details> details(Resource iri) {
+        return Optional.ofNullable(details.get(iri));
+    }
+
+    // The roles that a part of the model names, also an action of a later release.
+    public List<Resource> actors(Resource part) {
+        return resources(part.inModel(model), ACTOR);
     }
 
     private State readState(Resource state) {
@@ -160,7 +196,33 @@ public final class Knowledge {
                 action.getProperty(EFFECT).getString(),
                 resource(action, CONFIRMATION).map(node -> new Confirmation(
                         node.hasProperty(SH_SELECT) ? Optional.of(query(node, SH_SELECT)) : Optional.empty(),
-                        text(node, RDFS.label).orElseThrow())));
+                        text(node, RDFS.label).orElseThrow())),
+                resource(action, UNDER).map(node -> node.as(Property.class)),
+                text(action, REFUSED_TEXT),
+                resource(action, NEXT),
+                readContent(action));
+    }
+
+    private Details readDetails(Resource details) {
+        return new Details(details, resources(details, ACTOR), details.getPropertyResourceValue(SHOWS), readContent(details));
+    }
+
+    private Content readContent(Resource node) {
+        return new Content(list(node, COLUMN).stream().map(RDFNode::asResource).map(this::readColumn).toList(),
+                list(node, PART).stream().map(RDFNode::asResource).map(this::readPart).toList());
+    }
+
+    private Part readPart(Resource part) {
+        var through = part.getPropertyResourceValue(THROUGH).as(Property.class);
+        return new Part(through, Rdf.entityOf(model, through).orElseThrow(), text(part, RDFS.label), readOrder(part),
+                text(part, EMPTY_TEXT).orElse(""), readContent(part));
+    }
+
+    private static List<Order> readOrder(Resource node) {
+        return list(node, ORDER_BY).stream().map(RDFNode::asResource)
+                .map(key -> new Order(Rdf.sparql(key.getProperty(SH_PATH).getObject()),
+                        key.hasLiteral(DESCENDING, true), key.hasLiteral(IGNORE_CASE, true)))
+                .toList();
     }
 
     private View readView(Resource view) {
@@ -170,27 +232,21 @@ public final class Knowledge {
                 view.getPropertyResourceValue(SHOWS),
                 resource(view, IN_STATE),
                 list(view, COLUMN).stream().map(RDFNode::asResource).map(this::readColumn).toList(),
-                list(view, SEARCH_ON).stream().map(Knowledge::path).toList(),
-                list(view, ORDER_BY).stream().map(RDFNode::asResource)
-                        .map(key -> new Order(path(key.getProperty(SH_PATH).getObject()),
-                                key.hasLiteral(DESCENDING, true), key.hasLiteral(IGNORE_CASE, true)))
-                        .toList(),
+                list(view, SEARCH_ON).stream().map(Rdf::sparql).toList(),
+                readOrder(view),
                 text(view, EMPTY_TEXT).orElse(""),
                 text(view, NO_MATCH_TEXT),
                 resources(view, ROW_ACTION),
-                resources(view, VIEW_ACTION));
+                resources(view, VIEW_ACTION),
+                view.hasProperty(SEARCH_MATCH, STARTS_WITH),
+                resource(view, OPENS).filter(opens -> view.hasLiteral(ONLY_MATCH_OPENS, true)));
     }
 
     // The name of a column: its sh:name, or that of its property; a path of several steps has none.
     private Column readColumn(Resource column) {
         var path = column.getProperty(SH_PATH).getObject();
-        return new Column(path(path), text(column, SH_NAME)
-                .orElseGet(() -> path.isURIResource() ? Rdf.propertyName(model, path.asResource()) : ""));
-    }
-
-    // A SHACL path as a SPARQL property path.
-    private static String path(RDFNode path) {
-        return Rdf.steps(path).stream().map(step -> "<" + step.getURI() + ">").collect(Collectors.joining("/"));
+        return new Column(Rdf.sparql(path), text(column, SH_NAME)
+                .orElseGet(() -> path.isURIResource() ? Rdf.propertyName(model, path.asResource()) : ""), text(column, JOINED_BY));
     }
 
     private String query(Resource node, Property property) {

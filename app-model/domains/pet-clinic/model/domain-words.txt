@@ -1,0 +1,8 @@
+# Words of the Pet Clinic. No code of the core or of a stack may contain one (NoDomainTest).
+owner
+visit
+clinic
+veterin
+telephone
+birth
+pet

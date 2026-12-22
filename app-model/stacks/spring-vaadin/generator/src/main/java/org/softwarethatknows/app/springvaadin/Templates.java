@@ -44,4 +44,8 @@ final class Templates {
     static String lowerFirst(String name) {
         return Character.toLowerCase(name.charAt(0)) + name.substring(1);
     }
+
+    static String upperFirst(String name) {
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
 }

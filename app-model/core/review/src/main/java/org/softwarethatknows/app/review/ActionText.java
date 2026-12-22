@@ -1,6 +1,7 @@
 package org.softwarethatknows.app.review;
 
 import static org.softwarethatknows.app.core.Rdf.label;
+import static org.softwarethatknows.app.core.Rdf.list;
 import static org.softwarethatknows.app.core.Rdf.resource;
 import static org.softwarethatknows.app.core.Rdf.resources;
 import static org.softwarethatknows.app.core.Rdf.statements;
@@ -29,40 +30,42 @@ final class ActionText {
     private final Queries queries;
     private final ViewText views;
     private final RuleText rules;
+    private final PageText pages;
 
-    ActionText(Names names, Queries queries, ViewText views, RuleText rules) {
+    ActionText(Names names, Queries queries, ViewText views, RuleText rules, PageText pages) {
         this.names = names;
         this.queries = queries;
         this.views = views;
         this.rules = rules;
+        this.pages = pages;
     }
 
     // used: takes the properties that the sentences name, for each entity.
     List<Sentence> sentences(Resource action, Function<Resource, Set<Resource>> used) {
         var sentences = new ArrayList<Sentence>();
         var actors = resources(action, ACTOR);
-        sentences.add(new Sentence("Only a signed-in account with the role " + names.roles(actors) + " can do the action "
-                + quoted(label(action)) + ".", statements(action, ACTOR)));
+        if (action.hasProperty(LATER_RELEASE)) return List.of(PageText.later(action));
+        sentences.add(views.actors(action, "do the action"));
         resource(action, TARGET).ifPresent(target -> {
             var one = names.noun(target);
             var state = resource(action, IN_STATE);
             sentences.add(new Sentence("The action is for one " + one + state.map(s -> " in the state " + quoted(label(s))).orElse("") + ".",
                     Stream.of(TARGET, IN_STATE).flatMap(term -> statements(action, term).stream()).toList()));
             state.ifPresent(s -> sentences.add(rules.state(s, one, used.apply(target))));
-            for (var role : actors) {
+            if (names.signIn()) for (var role : actors) {
                 var access = views.access(target, role, "An account with the role " + quoted(label(role)) + " can do the action for ");
                 sentences.add(new Sentence(access.html().replaceFirst(" for only the ", " only for the "), access.reads()));
             }
         });
         for (var statement : statements(action, PRECONDITION)) sentences.add(precondition(statement));
-        for (var statement : statements(action, INPUT))
-            sentences.add(new Sentence(notYet("<code>app:input</code>"), List.of(statement)));
+        if (action.hasProperty(INPUT)) sentences.addAll(pages.form(action, used));
         sentences.addAll(effect(action, used));
         for (var statement : statements(action, CONFIRMATION)) {
             var node = statement.getResource();
             sentences.add(new Sentence("After the change, the application shows the message “"
                     + rules.message(label(node), queries.query(node, SH_SELECT)), List.of(statement)));
         }
+        sentences.addAll(pages.after(action));
         for (var invariant : rules.thatCanBreak(action)) sentences.add(rules.rule(invariant, "the"));
         return sentences;
     }
@@ -98,8 +101,14 @@ final class ActionText {
                     .orElse(Queries.isVariable(subject, "this") ? target : null);
             if (entity == null) return unwritten;
             var values = new ArrayList<String>();
+            var entered = new ArrayList<String>();
             for (var fact : entry.getValue()) {
                 if (Queries.isType(fact)) continue;
+                if (creates.isPresent() && isInput(fact, action)) {
+                    entered.add(names.quoted(fact.first()));
+                    used.apply(entity).add(fact.first());
+                    continue;
+                }
                 var value = value(fact.object(), target, effect.where());
                 if (value.isEmpty()) return unwritten;
                 used.apply(entity).add(fact.first());
@@ -107,10 +116,16 @@ final class ActionText {
                 values.add(creates.isPresent() ? "its " + name + " is " + value.get()
                         : "the " + name + " of the " + names.noun(entity) + " to " + value.get());
             }
+            if (!entered.isEmpty()) values.addFirst("its " + series(entered, "and") + (entered.size() == 1 ? " is the entered value" : " are the entered values"));
             sentences.add(new Sentence(creates.isPresent() ? "The action makes a new " + names.noun(entity) + ": " + series(values, "and") + "."
                     : "The action sets " + series(values, "and") + ".", Stream.concat(Stream.of(statement), creates.stream()).toList()));
         }
         return sentences;
+    }
+
+    // ?new <property> $property: the value that the person enters for the property.
+    private static boolean isInput(Queries.Fact fact, Resource action) {
+        return Queries.isVariable(fact.object(), fact.first().getLocalName()) && list(action, INPUT).contains(fact.first());
     }
 
     private Optional<String> value(Node node, Resource target, Queries.Pattern where) {

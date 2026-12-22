@@ -1,0 +1,47 @@
+# The scenarios of the second fixture, on data.ttl.
+
+@prefix app:  <https://example.org/app#> .
+@prefix sc:   <https://example.org/scenario#> .
+@prefix s:    <https://example.org/forms-scenarios#> .
+@prefix ex:   <https://example.org/forms#> .
+@prefix d:    <https://example.org/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+s:find_by_the_beginning a sc:Scenario ;
+  rdfs:label "a search finds the holders whose last name begins with the text" ;
+  sc:useCase ex:UC1 ; sc:shows ex:R-1 ;
+  sc:steps ( [ sc:open ex:FindHolders ; sc:search " mAR " ] [ sc:open ex:FindHolders ; sc:search "arsh" ] ) .
+
+s:one_match_opens a sc:Scenario ;
+  rdfs:label "a search with one match opens the holder" ;
+  sc:useCase ex:UC1 ; sc:shows ex:R-1 ;
+  sc:steps ( [ sc:open ex:FindHolders ; sc:search "Reed" ] ) .
+
+s:details a sc:Scenario ;
+  rdfs:label "the details show the items by title and the checks by date" ;
+  sc:useCase ex:UC1 ; sc:shows ex:R-2 ;
+  sc:steps ( [ sc:open ex:HolderDetails ; sc:on d:holder-1 ] [ sc:open ex:HolderDetails ; sc:on d:holder-2 ]
+             [ sc:open ex:HolderDetails ; sc:on d:holder-9 ] ) .
+
+s:register a sc:Scenario ;
+  rdfs:label "a form is refused with a message on each field, then registers the holder" ;
+  sc:useCase ex:UC2 ; sc:shows ex:R-3 ;
+  sc:steps ( [ sc:do ex:RegisterHolder ; sc:with [ ex:firstName "  " ; ex:lastName "A last name that is far too long" ] ]
+             [ sc:do ex:RegisterHolder ; sc:with [ ex:firstName " Mia " ; ex:lastName "Nord" ] ]
+             [ sc:open ex:FindHolders ; sc:search "nord" ] ) .
+
+s:add_item a sc:Scenario ;
+  rdfs:label "a title is used once by a holder, and the date is not in the future" ;
+  sc:useCase ex:UC3 ; sc:shows ex:R-4 ;
+  sc:steps ( [ sc:open ex:AddItem ; sc:on d:holder-1 ]
+             [ sc:do ex:AddItem ; sc:on d:holder-1 ; sc:with [ ex:title "SAW " ; ex:acquired "2099-01-01"^^xsd:date ] ]
+             [ sc:do ex:AddItem ; sc:on d:holder-2 ; sc:with [ ex:title "saw" ; ex:acquired app:today ; ex:kind d:kind-1 ] ] ) .
+
+s:record_check a sc:Scenario ;
+  rdfs:label "a check is of today, if the date does not change" ;
+  sc:useCase ex:UC4 ; sc:shows ex:R-5 ;
+  sc:steps ( [ sc:open ex:RecordCheck ; sc:on d:item-1 ; sc:under d:holder-1 ]
+             [ sc:do ex:RecordCheck ; sc:on d:item-1 ; sc:under d:holder-1 ; sc:with [ ex:remark "rusty" ] ]
+             [ sc:do ex:RecordCheck ; sc:on d:item-1 ; sc:under d:holder-1 ; sc:with [ ex:checkedOn "" ; ex:remark "" ] ]
+             [ sc:open ex:RecordCheck ; sc:on d:item-1 ; sc:under d:holder-2 ] ) .

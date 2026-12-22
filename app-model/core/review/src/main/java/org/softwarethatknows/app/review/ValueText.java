@@ -28,6 +28,7 @@ import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.Statement;
 import org.apache.jena.vocabulary.RDF;
+import org.apache.jena.vocabulary.XSD;
 
 // The values of an entity as sentences, one for each property, from the shapes of the property.
 final class ValueText {
@@ -35,7 +36,7 @@ final class ValueText {
     // The terms of a property shape that a sentence writes, or that need no text.
     private static final Set<Property> WRITTEN = Set.of(SH_PATH, SH_NAME, SH_ORDER, SH_MESSAGE, SH_MIN_COUNT, SH_MAX_COUNT, SH_DATATYPE,
             SH_CLASS, SH_IN, SH_PATTERN, UNIQUE, SH_MIN_LENGTH, SH_MAX_LENGTH, SH_MIN_INCLUSIVE, SH_MAX_INCLUSIVE,
-            SH_DESCRIPTION);
+            SH_DESCRIPTION, TRIMMED, NOT_AFTER, UNIQUE_WITHIN, IGNORE_CASE, SH_DEFAULT_VALUE);
 
     private final Names names;
     private final RuleText rules;
@@ -52,13 +53,17 @@ final class ValueText {
         var reads = new ArrayList<Statement>();
         List<Resource> extra = List.of();
         // The shape with a datatype first, a uniqueness shape after it.
-        var shapes = names.shapes(property).stream().filter(shape -> names.owner(shape).filter(entity::equals).isPresent())
+        var shapes = names.shapes(property).stream().filter(shape -> names.entityOfShape(shape).filter(entity::equals).isPresent())
                 .sorted(Comparator.comparing(shape -> shape.hasProperty(UNIQUE))).toList();
         var named = shapes.stream().flatMap(shape -> part("", shape, SH_MIN_COUNT, SH_MAX_COUNT, SH_NAME, SH_PATH, SH_CLASS).from().stream()).toList();
         if (shapes.stream().noneMatch(s -> s.hasProperty(SH_MIN_COUNT) || s.hasProperty(SH_MAX_COUNT)))
             text.add(new Part(count(one, name, 0, Optional.empty()), named));
+        else text.add(new Part(count(one, name, shapes.stream().flatMap(s -> integer(s, SH_MIN_COUNT).stream()).max(Comparator.naturalOrder()).orElse(0),
+                shapes.stream().flatMap(s -> integer(s, SH_MAX_COUNT).stream()).min(Comparator.naturalOrder())), named));
+        var lengthLater = shapes.stream().anyMatch(shape -> !shape.hasProperty(SH_DATATYPE) && shape.hasProperty(SH_MAX_LENGTH));
         for (var shape : shapes) {
-            text.addAll(texts(shape, property, one));
+            text.addAll(texts(shape, property, one, lengthLater));
+            resource(shape, SH_CLASS).ifPresent(kind -> reads.addAll(statements(kind, DISPLAYED_BY)));
             statements(shape).stream().filter(s -> !s.getPredicate().equals(WAS_DERIVED_FROM)).forEach(reads::add);
         }
         if (property.hasProperty(RDF.type, DERIVED)) {
@@ -73,15 +78,23 @@ final class ValueText {
         return new Sentence(text.stream().map(Part::text).collect(Collectors.joining(" ")), reads, extra, because);
     }
 
-    private List<Part> texts(Resource shape, Resource property, String one) {
+    // lengthLater: another shape says that it is a text, with its length.
+    private List<Part> texts(Resource shape, Resource property, String one, boolean lengthLater) {
         var name = names.quoted(property);
         var texts = new ArrayList<Part>();
-        if (shape.hasProperty(SH_MIN_COUNT) || shape.hasProperty(SH_MAX_COUNT))
-            texts.add(part(count(one, name, integer(shape, SH_MIN_COUNT).orElse(0), integer(shape, SH_MAX_COUNT)), shape, SH_MIN_COUNT, SH_MAX_COUNT, SH_NAME, SH_PATH, SH_CLASS));
-        resource(shape, SH_DATATYPE).ifPresent(type -> texts.add(part(name + kind(type.getURI(), shape) + ".", shape, SH_DATATYPE, SH_MIN_LENGTH, SH_MAX_LENGTH, SH_MIN_INCLUSIVE, SH_MAX_INCLUSIVE)));
+        resource(shape, SH_DATATYPE).filter(type -> !lengthLater).ifPresent(type -> texts.add(part(name + kind(type.getURI(), shape) + ".", shape, SH_DATATYPE, SH_MIN_LENGTH, SH_MAX_LENGTH, SH_MIN_INCLUSIVE, SH_MAX_INCLUSIVE)));
         // The kind of thing, when the name of the property does not say it.
         resource(shape, SH_CLASS).map(names::noun).filter(kind -> !name.equalsIgnoreCase(quoted(kind)))
                 .ifPresent(kind -> texts.add(part(name + " is " + article(kind) + ".", shape, SH_CLASS)));
+        resource(shape, SH_CLASS).flatMap(kind -> resource(kind, DISPLAYED_BY).map(by -> part("In a form, a person chooses one of the " + plural(names.noun(kind)) + " by its "
+                + names.quoted(by) + ". They are in alphabetical sequence.", kind, DISPLAYED_BY))).ifPresent(texts::add);
+        if (!shape.hasProperty(SH_DATATYPE) && shape.hasProperty(SH_MAX_LENGTH))
+            texts.add(part(name + kind(XSD.xstring.getURI(), shape) + ".", shape, SH_MIN_LENGTH, SH_MAX_LENGTH));
+        if (shape.hasLiteral(TRIMMED, true)) texts.add(part("The application removes the spaces at the start and at the end of an entered " + name + ".", shape, TRIMMED));
+        if (shape.hasProperty(SH_DEFAULT_VALUE, TODAY)) texts.add(part("A form starts with the day of the action as " + name + ".", shape, SH_DEFAULT_VALUE));
+        if (shape.hasProperty(NOT_AFTER, TODAY)) texts.add(part("An entered " + name + " is not after the day of the action.", shape, NOT_AFTER));
+        resource(shape, UNIQUE_WITHIN).ifPresent(group -> texts.add(part("No two " + plural(one) + " with the same " + names.quoted(group) + " have the same " + name + "."
+                + (shape.hasLiteral(IGNORE_CASE, true) ? " For this comparison, an upper-case letter and its lower-case letter are equal." : ""), shape, UNIQUE_WITHIN, IGNORE_CASE)));
         if (shape.hasProperty(SH_IN))
             texts.add(part(name + " is " + series(list(shape, SH_IN).stream().map(value -> value.isLiteral()
                     ? "“" + esc(value.asLiteral().getLexicalForm()) + "”" : quoted(label(value.asResource()))).toList(), "or") + ".", shape, SH_IN));
@@ -93,6 +106,8 @@ final class ValueText {
             texts.add(part("No two " + plural(one) + " have the same " + name + "." + text(shape, SH_MESSAGE)
                     .map(message -> " If a change gives two " + plural(one) + " the same " + name
                             + ", the change is refused with the message “" + esc(message.replaceFirst("\\.$", "")) + ".”").orElse(""), shape, UNIQUE, SH_MESSAGE));
+        else text(shape, SH_MESSAGE).ifPresent(message -> texts.add(part((shape.hasProperty(SH_MIN_COUNT) ? "If there is no " + name : "If a value breaks this rule")
+                + ", the message is “" + esc(message) + "”.", shape, SH_MESSAGE)));
         return texts;
     }
 

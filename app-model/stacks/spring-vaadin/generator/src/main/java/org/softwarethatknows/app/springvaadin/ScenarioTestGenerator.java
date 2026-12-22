@@ -110,7 +110,7 @@ final class ScenarioTestGenerator {
     }
 
     private Step step(Scenarios.Step step, Scenarios.Result result, Model all) {
-        var username = username(step.account(), all);
+        var username = username(step.account().orElseThrow(() -> new Unsupported("A step without an account: not generated yet")), all);
         return switch (step) {
             case Scenarios.Act act -> {
                 var action = inModel(act.action());
@@ -139,7 +139,7 @@ final class ScenarioTestGenerator {
         return switch (result) {
             case Scenarios.Outcome outcome -> outcome.status().name();
             case Scenarios.Failure failure -> failure.kind().name();
-            case Scenarios.Rows rows -> throw new IllegalStateException("An action gave rows");
+            default -> throw new IllegalStateException("An action gave " + result);
         };
     }
 
@@ -157,8 +157,8 @@ final class ScenarioTestGenerator {
 
     // The account signs in by the value of the property that map:signIn names on its class.
     private String username(Resource account, Model all) {
-        var property = relational.mapped(knowledge.accountClass(), SIGN_IN).map(node -> node.as(Property.class))
-                .orElseThrow(() -> new Unsupported("The mapping names no map:signIn for " + knowledge.accountClass()));
+        var property = relational.mapped(knowledge.accountClass().orElseThrow(), SIGN_IN).map(node -> node.as(Property.class))
+                .orElseThrow(() -> new Unsupported("The mapping names no map:signIn for " + knowledge.accountClass().orElseThrow()));
         return text(account.inModel(all), property).orElseThrow(() -> new Unsupported("The account " + account + " has no " + property));
     }
 
@@ -191,7 +191,7 @@ final class ScenarioTestGenerator {
     }
 
     // A resource of the test data has the id of its row at the end of its name: d:thing-902 is 902.
-    private static long id(Resource resource) {
+    static long id(Resource resource) {
         var digits = resource.getLocalName().replaceFirst("^.*?(\\d*)$", "$1");
         if (digits.isEmpty()) throw new Unsupported("No id at the end of the name of " + resource);
         return Long.parseLong(digits);

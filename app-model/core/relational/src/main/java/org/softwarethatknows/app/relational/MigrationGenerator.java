@@ -1,6 +1,8 @@
 package org.softwarethatknows.app.relational;
 
+import static org.softwarethatknows.app.core.Rdf.statements;
 import static org.softwarethatknows.app.core.Rdf.string;
+import static org.softwarethatknows.app.core.Rdf.values;
 import static org.softwarethatknows.app.core.Vocabulary.*;
 
 import java.util.ArrayList;
@@ -20,6 +22,9 @@ public final class MigrationGenerator {
     public static final String ORDERING = "app_ordering";
     public static final String ORDERING_IGNORE_CASE = "app_ordering_ignore_case";
 
+    // The same order as the first one, with the name that PostgreSQL has for it: for a database that has no migration of ours.
+    public static final String UNICODE_ROOT_COLLATION = "und-x-icu";
+
     private final Relational relational;
     private final SqlTranslator translator;
 
@@ -29,6 +34,10 @@ public final class MigrationGenerator {
     }
 
     public String migration() {
+        values(relational.model(), SH_PROPERTY).flatMap(shape -> statements(shape.asResource()).stream())
+                .filter(statement -> Relational.FORM_TERMS.contains(statement.getPredicate())).findFirst().ifPresent(rule -> {
+                    throw new Unsupported("Not generated yet in a migration: app:" + rule.getPredicate().getLocalName());
+                });
         var sql = new StringBuilder("""
                 -- Generated from the knowledge model by MigrationGenerator. Do not change it here: change the
                 -- model, and generate again.

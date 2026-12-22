@@ -1,0 +1,83 @@
+package {{base}}.{{feature}}.ui;
+
+import {{base}}.core.ui.PageParts;
+import {{base}}.{{feature}}.domain.{{row.name}};
+import {{base}}.{{feature}}.domain.{{repository.type}};
+{{#layout}}
+import {{type}};
+{{/layout}}
+import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.Route;
+
+import java.time.format.DateTimeFormatter;
+
+// Generated from the knowledge model by PageGenerator. Do not change it here.
+@Route(value = "{{route}}"{{#layout}}, layout = {{simple}}.class{{/layout}})
+@PageTitle("{{label}}")
+public class {{name}}View extends VerticalLayout {
+
+{{#dates}}
+	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("{{#datePattern}}{{.}}{{/datePattern}}");
+
+{{/dates}}
+	private final transient {{repository.type}} {{repository.name}};
+
+	private final TextField search = new TextField("{{field}}");
+
+	private final Grid<{{row.name}}> grid = new Grid<>({{row.name}}.class, false);
+
+	public {{name}}View({{repository.type}} {{repository.name}}) {
+		this.{{repository.name}} = {{repository.name}};
+		setSizeFull();
+
+		search.setClearButtonVisible(true);
+		var button = new Button("{{button}}", _ -> search());
+		button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+		button.addClickShortcut(Key.ENTER);
+		var toolbar = new HorizontalLayout(search, button{{#links}}, PageParts.link("{{label}}", {{{path}}}){{/links}});
+		toolbar.setAlignItems(Alignment.BASELINE);
+
+{{#columns}}
+		grid.addColumn(row -> {{{value}}}).setHeader("{{name}}").setAutoWidth(true);
+{{/columns}}
+{{#opens}}
+		grid.addItemClickListener(event -> open(event.getItem()));
+{{/opens}}
+		grid.setSizeFull();
+		grid.setVisible(false);
+
+		add(PageParts.heading("{{label}}"), toolbar, grid);
+		setFlexGrow(1, grid);
+	}
+
+	// The list is visible only after a search that finds rows{{#onlyMatchOpens}}; a row that is the only one opens{{/onlyMatchOpens}}.
+	private void search() {
+		var text = search.getValue().strip();
+		int count = {{repository.name}}.{{method}}Count(text);
+		search.setErrorMessage({{{message}}});
+		search.setInvalid(count == 0);
+{{#onlyMatchOpens}}
+		if (count == 1) {
+			{{repository.name}}.{{method}}(text, 0, 1).forEach(this::open);
+			return;
+		}
+{{/onlyMatchOpens}}
+		grid.setVisible(count > 0);
+		grid.setItems(query -> {{repository.name}}.{{method}}(text, query.getOffset(), query.getLimit()).stream(),
+				_ -> {{repository.name}}.{{method}}Count(text));
+	}
+
+{{#opens}}
+	private void open({{row.name}} row) {
+		getUI().ifPresent(ui -> ui.navigate({{{.}}}));
+	}
+
+{{/opens}}
+}

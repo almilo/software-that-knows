@@ -117,8 +117,8 @@ The generator translates the subset of SPARQL that [`app.ttl`](../../core/vocabu
 knowledge model that it cannot write, it stops with "Unsupported".
 
 [`targets/spring-vaadin/mapping.ttl`](targets/spring-vaadin/mapping.ttl) has eight statements that are not knowledge of the domain, such as the Java package and the table
-`app_user` of the starter. [`targets/spring-vaadin/generated/`](targets/spring-vaadin/generated/) is a copy of the generated files. `./review.sh slice` fails if the
-copy is old; `./review.sh snapshot` updates it.
+`app_user` of the starter. [`targets/spring-vaadin/generated/`](targets/spring-vaadin/generated/) is a copy of the generated files. `./review.sh book-library/spring-vaadin slice` fails if the
+copy is old; `./review.sh book-library/spring-vaadin snapshot` updates it.
 
 **Actions at the same time.** The finished application locks the rows of the member and of the book, separately for each rule. The generator has one
 solution for all rules: a SERIALIZABLE transaction that starts again after a conflict. `ConcurrentActionsTest` starts two borrows at the same

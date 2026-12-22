@@ -1,0 +1,15 @@
+package {{base}}.{{feature}}.domain;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+
+// Generated from the knowledge model by PageGenerator. Do not change it here.
+public record {{name}}({{#components}}{{type}} {{name}}{{^-last}}, {{/-last}}{{/components}}) implements Serializable {
+{{#derived}}
+
+	public String {{name}}() {
+		return {{{java}}};
+	}
+{{/derived}}
+
+}

@@ -29,15 +29,24 @@ public final class Vocabulary {
     public static final Resource STACK_DECISION = resource("StackDecision");
     public static final Resource OPEN_POINT = resource("OpenPoint");
     public static final Resource UNICODE_ROOT = resource("unicodeRoot");
+    public static final Resource DETAILS = resource("Details");
+    public static final Resource TODAY = resource("today");
+    public static final Resource STARTS_WITH = resource("startsWith");
 
     // The model as a whole
     public static final Property ACCOUNT_CLASS = app("accountClass");
     public static final Property ROLE_PROPERTY = app("roleProperty");
     public static final Property COLLATION = app("collation");
     public static final Property DATE_TIME_PATTERN = app("dateTimePattern");
+    public static final Property DATE_PATTERN = app("datePattern");
 
     // Entities, states, roles
     public static final Property UNIQUE = app("unique");
+    public static final Property UNIQUE_WITHIN = app("uniqueWithin");
+    public static final Property TRIMMED = app("trimmed");
+    public static final Property NOT_AFTER = app("notAfter");
+    public static final Property DISPLAYED_BY = app("displayedBy");
+    public static final Property NOT_FOUND_TEXT = app("notFoundText");
     public static final Property STATE_OF = app("stateOf");
     public static final Property CONDITION = app("condition");
     public static final Property IN = app("state");
@@ -58,6 +67,11 @@ public final class Vocabulary {
     public static final Property CLASS = app("class");
     public static final Property EFFECT = app("effect");
     public static final Property CONFIRMATION = app("confirmation");
+    public static final Property UNDER = app("under");
+    public static final Property SUBMIT_TEXT = app("submitText");
+    public static final Property REFUSED_TEXT = app("refusedText");
+    public static final Property NEXT = app("next");
+    public static final Property CANCEL = app("cancel");
 
     // Views
     public static final Property SHOWS = app("shows");
@@ -70,12 +84,22 @@ public final class Vocabulary {
     public static final Property NO_MATCH_TEXT = app("noMatchText");
     public static final Property ROW_ACTION = app("rowAction");
     public static final Property VIEW_ACTION = app("viewAction");
+    public static final Property SEARCH_MATCH = app("searchMatch");
+    public static final Property SEARCH_LABEL = app("searchLabel");
+    public static final Property SEARCH_TEXT = app("searchText");
+    public static final Property OPENS = app("opens");
+    public static final Property ONLY_MATCH_OPENS = app("onlyMatchOpens");
+    public static final Property JOINED_BY = app("joinedBy");
+    public static final Property RECORDED = app("recorded");
+    public static final Property PART = app("part");
+    public static final Property THROUGH = app("through");
 
     // Use cases, requirements, interpretations
     public static final Property ID = app("id");
     public static final Property USE_CASE_VIEW = app("view");
     public static final Property USE_CASE_ACTION = app("action");
     public static final Property ALTERNATIVE = app("alternative");
+    public static final Property LATER_RELEASE = app("laterRelease");
     public static final Property ABOUT = app("about");
     public static final Property ANSWER = app("answer");
     public static final Property BY = app("by");
@@ -97,6 +121,8 @@ public final class Vocabulary {
     public static final Property SH_DATATYPE = sh("datatype");
     public static final Property SH_CLASS = sh("class");
     public static final Property SH_IN = sh("in");
+    public static final Property SH_INVERSE_PATH = sh("inversePath");
+    public static final Property SH_DEFAULT_VALUE = sh("defaultValue");
     public static final Property SH_MIN_COUNT = sh("minCount");
     public static final Property SH_MAX_COUNT = sh("maxCount");
     public static final Property SH_MIN_LENGTH = sh("minLength");

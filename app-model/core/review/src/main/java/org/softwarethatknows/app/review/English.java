@@ -1,7 +1,9 @@
 package org.softwarethatknows.app.review;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 // The English of the generated text: articles, plurals, series, and words for an order or a range.
 final class English {
@@ -24,8 +26,9 @@ final class English {
         return String.join(", ", items.subList(0, items.size() - 1)) + " " + conjunction + " " + items.getLast();
     }
 
-    // "Name" -> "name"; an abbreviation such as "URL" stays.
+    // "Last Name" -> "last name"; an abbreviation such as "URL" stays.
     static String lower(String name) {
+        if (name.contains(" ")) return Arrays.stream(name.split(" ")).map(English::lower).collect(Collectors.joining(" "));
         if (name.length() > 1 && Character.isUpperCase(name.charAt(1))) return name;
         return name.isEmpty() ? name : Character.toLowerCase(name.charAt(0)) + name.substring(1);
     }

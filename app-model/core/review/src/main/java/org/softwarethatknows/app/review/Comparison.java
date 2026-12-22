@@ -62,6 +62,7 @@ final class Comparison {
     private final Model model;
     private final Names names;
     private final ViewText views;
+    private final PageText pages;
     private final ActionText actions;
     private final RuleText rules;
     private final ValueText values;
@@ -91,7 +92,8 @@ final class Comparison {
         var queries = new Queries(model);
         this.rules = new RuleText(model, names, queries);
         this.views = new ViewText(model, names, queries, rules);
-        this.actions = new ActionText(names, queries, views, rules);
+        this.pages = new PageText(names, views, rules);
+        this.actions = new ActionText(names, queries, views, rules, pages);
         this.values = new ValueText(names, rules);
         this.turtle = new Turtle(model);
         this.glossary = new Glossary(model, names, queries, rules);
@@ -226,11 +228,13 @@ final class Comparison {
             var property = part.isAnon() ? part.getPropertyResourceValue(SH_PATH) : null;
             if (part.hasProperty(RDF.type, VIEW))
                 part("View", part, views.sentences(part, used.apply(part.getPropertyResourceValue(SHOWS))), side);
+            else if (part.hasProperty(RDF.type, DETAILS)) part("Page", part, pages.details(part, used), side);
             else if (part.hasProperty(RDF.type, ACTION)) part("Action", part, actions.sentences(part, used), side);
-            else if (part.hasProperty(RDF.type, ENTITY)) used.apply(part).addAll(properties(part));
-            else if (property != null && names.owner(part).isPresent()) used.apply(names.owner(part).get()).add(property);
+            else if (part.hasProperty(RDF.type, ENTITY) || part.hasProperty(RDF.type, EXTERNAL)) used.apply(part).addAll(properties(part));
+            else if (property != null && names.entityOfShape(part).isPresent()) used.apply(names.entityOfShape(part).get()).add(property);
             else if (part.hasProperty(RDF.type, DERIVED) && names.entityOf(part).isPresent()) used.apply(names.entityOf(part).get()).add(part);
             else if (part.hasProperty(RDF.type, STATE) || model.contains(null, SH_SPARQL, part)) alone.add(part);
+            else if (part.hasProperty(RDF.type, ROLE_CLASS) && !names.signIn()) part("Role", part, List.of(PageText.role(part)), side);
             else notYet(part, side);
         }
         for (var part : alone) stateOrRule(part, used, side);

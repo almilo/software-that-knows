@@ -55,3 +55,12 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Alok Sharan"
 SPDX-License-Identifier = "LicenseRef-NotLicensed"
+
+# The Pet Clinic domain quotes and adapts the documents, the code and the test data of the Pet Clinic
+# of the AI Unified Process (https://github.com/AI-Unified-Process/petclinic), so the whole folder has
+# the licence of that project. Its licence file does not name a copyright holder.
+[[annotations]]
+path = "app-model/domains/pet-clinic/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["The authors of the AI Unified Process Pet Clinic", "2026 almilo"]
+SPDX-License-Identifier = "Apache-2.0"

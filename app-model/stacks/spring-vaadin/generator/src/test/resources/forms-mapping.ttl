@@ -1,0 +1,8 @@
+# The mapping of the fixture without sign-in (core/fixture-forms/model.ttl): the Java package, and one
+# name that SQL does not take. All other names, and the addresses, come from the model.
+
+@prefix map: <https://example.org/map#> .
+@prefix ex:  <https://example.org/forms#> .
+
+ex: map:basePackage "org.example.forms" .
+ex:Check map:table "item_check" .

@@ -217,7 +217,7 @@ mutate() {
   grep -q "$mutate_test" "$out/$stack/mutate.log" \
     || fail "the build failed, but not in $mutate_test (log: $out/$stack/mutate.log)"
   printf '  the tests that fail, as expected:\n'
-  grep -E "^\[ERROR\]   [A-Za-z0-9]+Test\.[a-z_]+" "$out/$stack/mutate.log" | sed 's/^\[ERROR\]   /    /; s/[:(].*//' | sort -u || true
+  grep -E "^\[ERROR\]   [A-Za-z0-9]+Test\.[A-Za-z0-9_]+" "$out/$stack/mutate.log" | sed 's/^\[ERROR\]   /    /; s/[:(].*//' | sort -u || true
   pass "the original test $mutate_test fails when the knowledge model changes (the knowledge model in Git does not change)"
 }
 
@@ -249,7 +249,7 @@ demo() {
   fi
   say "demo: open http://localhost:8080 (stop with Ctrl+C)"
   printf '%s\n\n' "$demo_text"
-  # Only this computer can open it: its accounts have known passwords.
+  # Only this computer can open it: it has accounts with known passwords, or no sign-in.
   cd "$app" && ./mvnw -B -q spring-boot:test-run -Dspring-boot.run.arguments=--server.address=127.0.0.1
 }
 

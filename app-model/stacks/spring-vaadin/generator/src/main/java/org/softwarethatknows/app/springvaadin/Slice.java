@@ -21,7 +21,7 @@ record Slice(List<Resource> actions, List<Resource> views, List<Resource> useCas
         var actions = chosen.stream().flatMap(useCase -> resources(useCase, USE_CASE_ACTION).stream()).distinct().toList();
         // A view of an action can be in another use case than the action.
         var views = Stream.concat(chosen.stream().flatMap(useCase -> resources(useCase, USE_CASE_VIEW).stream()),
-                actions.stream().flatMap(action -> subjects(model, ROW_ACTION, action))).distinct().toList();
+                actions.stream().flatMap(action -> subjects(model, ROW_ACTION, action)).filter(view -> view.hasProperty(RDF.type, VIEW))).distinct().toList();
         return new Slice(actions, views, useCases);
     }
 

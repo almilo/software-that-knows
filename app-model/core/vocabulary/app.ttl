@@ -18,7 +18,8 @@
 #      what must hold (app:precondition), what they need (app:input), what they do (app:effect,
 #      SPARQL Update) and what they confirm (app:confirmation).
 #   7. Views, which read data: who may open them, the rows (an entity, a state), the columns, the
-#      search, the order, and the actions offered on a row or on the view.
+#      search, the order, and the actions offered on a row or on the view; and details
+#      (app:Details), which show one row with the rows that belong to it.
 #   8. Use cases: a name and an id for a view and the actions that belong together.
 #   9. Sources, interpretations and open points: where each part comes from, and what the source
 #      does not say.
@@ -29,6 +30,7 @@
 #   $account  the account of the person who acts: an IRI of the entity that is app:accountClass
 #   $now      the time of the action: an xsd:dateTime without a time zone, the local time of the
 #             application
+#   $today    the day of the action: an xsd:date, the local date of the application
 #   $<name>   the value of an input, named by the local name of its property (lib:title is $title)
 #   $<name>   a new resource, named by app:variable in app:creates
 # In SPARQL, ?name and $name are the same variable: a query uses the name of a bound variable for
@@ -76,7 +78,7 @@ app:External a rdfs:Class ;
 app:accountClass a rdf:Property ;
   rdfs:comment "The kind of thing that is an account: a person signs in with one. Without this term, the application has no sign-in."@en ;
   rdfs:domain owl:Ontology ;
-  rdfs:comment "The entity whose members are the accounts that people sign in with. $account is a member of it." .
+  rdfs:comment "The entity whose members are the accounts that people sign in with. $account is a member of it. A knowledge model without it is of an application without sign-in: everyone may open every view, read every row and do every action, and app:actor only says whom a part is for." .
 app:roleProperty a rdf:Property ;
   rdfs:comment "Where an account has its role."@en ;
   rdfs:domain owl:Ontology ;
@@ -92,6 +94,11 @@ app:dateTimePattern a rdf:Property ;
   rdfs:domain owl:Ontology ;
   rdfs:range xsd:string ;
   rdfs:comment "How the views of the application show a date and a time: a pattern of the Unicode LDML (Unicode Technical Standard #35), for example \"yyyy-MM-dd HH:mm\"." .
+app:datePattern a rdf:Property ;
+  rdfs:comment "How the application shows a date without a time."@en ;
+  rdfs:domain owl:Ontology ;
+  rdfs:range xsd:string ;
+  rdfs:comment "The same for a date without a time, for example \"yyyy-MM-dd\"." .
 app:Collation a rdfs:Class ;
   rdfs:comment "A rule for the alphabetical sequence of texts."@en ;
   rdfs:comment "A rule for the order of texts, which every stack must apply in the same way." .
@@ -129,6 +136,46 @@ app:UniqueConstraintComponent a sh:ConstraintComponent ;
         ?other $PATH ?value .
         FILTER (?other != $this)
       }""" ] .
+
+app:uniqueWithin a rdf:Property ;
+  rdfs:comment "No two rows of the same group have the same value here. The value of this term says what the group is."@en ;
+  rdfs:domain sh:PropertyShape ;
+  rdfs:comment "Two rows are in the same group if they have the same value of the property that this term names. With app:ignoreCase true, texts that differ only in upper and lower case are the same." .
+
+app:UniqueWithinConstraintComponent a sh:ConstraintComponent ;
+  rdfs:comment "The formal meaning of app:uniqueWithin, for the programs that check it."@en ;
+  rdfs:comment "No other node in the same group has the same value for the path." ;
+  sh:parameter [ sh:path app:uniqueWithin ] , [ sh:path app:ignoreCase ; sh:datatype xsd:boolean ; sh:optional true ] ;
+  sh:propertyValidator [
+    a sh:SPARQLSelectValidator ;
+    sh:message "The value {?value} is already used." ;
+    sh:select """
+      SELECT $this ?value WHERE {
+        $this $PATH ?value ; $uniqueWithin ?group .
+        ?other $PATH ?same ; $uniqueWithin ?group .
+        FILTER (?other != $this && IF(COALESCE($ignoreCase, false), LCASE(STR(?same)) = LCASE(STR(?value)), ?same = ?value))
+      }""" ] .
+
+# What a person enters. These terms are about the value of an app:input, not about stored data.
+app:trimmed a rdf:Property ;
+  rdfs:comment "The application removes the spaces at the start and at the end of an entered text."@en ;
+  rdfs:domain sh:PropertyShape ;
+  rdfs:range xsd:boolean ;
+  rdfs:comment "With true: the spaces are removed before the text is checked and stored." .
+app:today a rdfs:Resource ;
+  rdfs:comment "The day on which the person does the action."@en ;
+  rdfs:comment "As sh:defaultValue, a form starts with this day. As app:notAfter, an entered date must not be later than this day." .
+app:notAfter a rdf:Property ;
+  rdfs:comment "The application refuses a date that is later than this day."@en ;
+  rdfs:domain sh:PropertyShape ;
+  rdfs:comment "With app:today, an entered date is the day of the action or a day before it. The rule is for the input and not for stored data, because the day changes. The message is the sh:message of the same shape." .
+app:displayedBy a rdf:Property ;
+  rdfs:comment "What a person sees when they choose one of these in a form."@en ;
+  rdfs:domain app:Entity ;
+  rdfs:comment "The term names the property whose value the person sees. The rows are offered in the alphabetical sequence of that value (app:collation)." .
+app:notFoundText a rdf:Property ;
+  rdfs:comment "The text that the application shows if the row of an address does not exist."@en ;
+  rdfs:domain app:Entity .
 
 app:Secret a rdfs:Class ;
   rdfs:comment "A value that the application never shows, such as a password."@en ;
@@ -194,10 +241,16 @@ app:Action a rdfs:Class ;
     3. Each app:precondition must be true. If one is false, the call is an error, not a result: the
        application must not offer the action then.
     4. The app:effect runs, with the inputs (typed by the sh:datatype of their property shape)
-       and the new resources bound.
+       and the new resources bound. An input that is empty is not bound, and the effect adds no
+       statement for it.
     5. The derived values are computed again, and the invariants checked. If one is broken, the
-       action changes nothing, and the messages of the broken invariants are the outcome.
-    6. Otherwise the changes are kept, and app:confirmation gives the message for the person.""" .
+       action changes nothing, and the messages of the broken invariants are the outcome: for an
+       app:input, on its field, after app:refusedText. The person keeps what they entered.
+    6. Otherwise the changes are kept, and app:confirmation gives the message for the person,
+       then app:next opens.
+  An action with app:input has a form: the fields in order, each with the sh:name of its property.
+  The form of an action with a target can show the target, with app:column and app:part as
+  app:Details does.""" .
 app:actor a rdf:Property ;
   rdfs:comment "The role that a part is for. With a sign-in, no other role can use it."@en ; rdfs:range app:Role .
 app:target a rdf:Property ;
@@ -206,6 +259,20 @@ app:target a rdf:Property ;
 app:input a rdf:Property ;
   rdfs:comment "The values that a person enters in the form, in this sequence."@en ;
   rdfs:comment "A list (rdf:List) of properties. The rules of each property apply to the entered value. In a query, $ with the local name of the property is the entered value." .
+app:under a rdf:Property ;
+  rdfs:comment "The address of the form also names the row that this one belongs to. The two must belong together."@en ;
+  rdfs:comment "The term names a property of the target that links it to the other row. If the target is not linked to that row, the application answers as if the target did not exist." .
+app:submitText a rdf:Property ;
+  rdfs:comment "The text of the button that sends the form."@en ;
+  rdfs:comment "Without this term, the button has the name of the action (rdfs:label), which is also the text that offers the action." .
+app:refusedText a rdf:Property ;
+  rdfs:comment "The message if the application refuses the entered values, together with the messages at the fields."@en .
+app:next a rdf:Property ;
+  rdfs:comment "The page that opens after the action."@en ;
+  rdfs:comment "A page for one row (app:Details) opens for the row that the action knows: the row that it creates, its target, or the row that its target is linked to." .
+app:cancel a rdf:Property ;
+  rdfs:comment "The page that opens if the person leaves the form. Nothing changes."@en ;
+  rdfs:comment "The row of the page is found as for app:next." .
 app:creates a rdf:Property ;
   rdfs:comment "The new row that the action makes."@en ;
   rdfs:comment "A node with app:variable (the name of the new row in the effect) and app:class (its entity)." .
@@ -247,14 +314,35 @@ app:View a rdfs:Class ;
        matches the search, app:noMatchText (or app:emptyText, if it has none).""" .
 app:shows a rdf:Property ;
   rdfs:comment "The kind of thing that the page shows."@en ; rdfs:range app:Entity .
+app:searchMatch a rdf:Property ;
+  rdfs:comment "How a search compares a value with the search text. Without this term, the value must contain the text."@en ;
+  rdfs:comment "With app:startsWith, a value matches if it starts with the search text." .
+app:startsWith a rdfs:Resource ;
+  rdfs:comment "The value must start with the search text."@en .
+app:searchLabel a rdf:Property ;
+  rdfs:comment "The name of the search field."@en .
+app:searchText a rdf:Property ;
+  rdfs:comment "The text of the search button. The list is empty until the person starts a search."@en ;
+  rdfs:comment "If no row matches, app:noMatchText is shown at the search field." .
+app:opens a rdf:Property ;
+  rdfs:comment "The page that opens when a person clicks a row."@en ; rdfs:range app:Details .
+app:onlyMatchOpens a rdf:Property ;
+  rdfs:comment "If a search finds only one row, its page opens immediately."@en ; rdfs:range xsd:boolean ;
+  rdfs:comment "With true: if a search finds exactly one row, the application does not show the list. It opens the page that app:opens names." .
 app:inState a rdf:Property ;
   rdfs:comment "Only rows in this state: the view shows no others, and the action accepts no others."@en ; rdfs:range app:State .
 app:column a rdf:Property ;
   rdfs:comment "The values that the page shows for a row, in this sequence."@en .
+app:joinedBy a rdf:Property ;
+  rdfs:comment "A row can have more than one value here. They are shown together, with this text between them."@en ; rdfs:range xsd:string ;
+  rdfs:comment "For a column whose path can have more than one value (it starts with sh:inversePath). The column shows all the values in alphabetical sequence (app:collation), with this text between two of them." .
 app:searchOn a rdf:Property ;
   rdfs:comment "The values in which a search looks for the search text."@en ; rdfs:comment "A list (rdf:List) of the paths to the values." .
 app:orderBy a rdf:Property ;
   rdfs:comment "How the rows are sorted. The second value decides only if the first is equal."@en .
+app:recorded a rdf:Property ;
+  rdfs:comment "The sequence in which the rows were stored."@en ;
+  rdfs:comment "As the sh:path of a sort key: the row that was stored first is the first row." .
 app:descending a rdf:Property ;
   rdfs:comment "From the last to the first, or from the largest to the smallest."@en ; rdfs:range xsd:boolean .
 app:ignoreCase a rdf:Property ;
@@ -269,7 +357,19 @@ app:rowAction a rdf:Property ;
   rdfs:comment "The row is the target of the action. Only the roles of the action (app:actor) get the offer." .
 app:viewAction a rdf:Property ;
   rdfs:comment "An action that the page offers once, not for each row of a list."@en ; rdfs:range app:Action ;
-  rdfs:comment "The action has no target." .
+  rdfs:comment "In a view (app:View), the action has no target. On a page for one row (app:Details), that row is the target of the action." .
+
+app:Details a rdfs:Class ;
+  rdfs:comment "A page for one row, with everything that belongs to it."@en ;
+  rdfs:comment """The role must be able to read the row, as in a view. The page shows app:column, then each
+    app:part, and offers app:viewAction. If the row does not exist, the page shows the
+    app:notFoundText of its entity.""" .
+app:part a rdf:Property ;
+  rdfs:comment "The rows that belong to the row above, shown below it."@en ;
+  rdfs:comment "A list (rdf:List). Each entry has app:through and app:column. It can also have a title (rdfs:label), app:orderBy, app:emptyText (if there is no row), app:rowAction, and its own app:part." .
+app:through a rdf:Property ;
+  rdfs:comment "What links these rows to the row above."@en ;
+  rdfs:comment "The term names the property that links these rows to the row above. The entity of that property is the entity of these rows." .
 
 # ---------------------------------------------------------------------------
 # 8. Use cases
@@ -321,8 +421,7 @@ app:outsideTheModel a rdf:Property ;
   rdfs:comment "Why a requirement is not in the knowledge model: it holds for the whole system, and an architecture decision or a test outside the knowledge model meets it (a response time, a technology)." .
 app:laterRelease a rdf:Property ;
   rdfs:comment "Why the knowledge model does not have this yet: it is planned for a later release."@en ;
-  rdfs:domain app:Requirement ;
-  rdfs:comment "The requirement stays in the catalog with its text, but the knowledge model has only the parts of the current release." .
+  rdfs:comment "The requirement stays in the catalog with its text, but the knowledge model has only the parts of the current release. On an action: a view already offers the action, but the knowledge model has nothing else of it." .
 
 app:Interpretation a rdfs:Class ;
   rdfs:comment "A decision of the knowledge model, because the original documents do not decide. A person must confirm it."@en ;
@@ -408,10 +507,11 @@ sh:prefixes rdfs:comment "Where the query finds the meaning of the short names."
   rdf:value (
     app:Entity app:External sh:NodeShape sh:targetClass sh:property sh:path sh:inversePath sh:name
     sh:description sh:order sh:datatype sh:class sh:minCount sh:maxCount sh:minLength sh:maxLength
-    sh:minInclusive sh:maxInclusive sh:pattern sh:in app:unique app:ignoreCase sh:defaultValue
-    sh:message app:Secret app:Derived sh:rule sh:SPARQLRule sh:construct app:State app:stateOf app:state
-    app:condition sh:sparql sh:SPARQLConstraint sh:select sh:ask sh:prefixes
-    app:UniqueConstraintComponent
+    sh:minInclusive sh:maxInclusive sh:pattern sh:in app:unique app:uniqueWithin app:ignoreCase
+    app:notAfter app:today app:trimmed sh:defaultValue sh:message app:Secret app:Derived sh:rule
+    sh:SPARQLRule sh:construct app:State app:stateOf app:state app:condition sh:sparql
+    sh:SPARQLConstraint sh:select sh:ask sh:prefixes app:UniqueConstraintComponent
+    app:UniqueWithinConstraintComponent
   ) .
 [] a skos:Collection ; skos:notation "2" ; skos:prefLabel "Access"@en ; skos:definition "Who may do it or see it?"@en ;
   rdf:value (
@@ -419,17 +519,19 @@ sh:prefixes rdfs:comment "Where the query finds the meaning of the short names."
   ) .
 [] a skos:Collection ; skos:notation "3" ; skos:prefLabel "Actions"@en ; skos:definition "What can a person do?"@en ;
   rdf:value (
-    app:UseCase app:view app:action app:Action app:target app:inState app:input app:precondition
-    app:effect app:creates app:variable app:class
+    app:UseCase app:view app:action app:Action app:target app:inState app:under app:input
+    app:displayedBy app:submitText app:precondition app:effect app:creates app:variable app:class
   ) .
 [] a skos:Collection ; skos:notation "4" ; skos:prefLabel "Presentation"@en ; skos:definition "What does a person see?"@en ;
   rdf:value (
-    app:View app:shows app:column app:rowAction app:viewAction app:searchOn app:orderBy app:descending
-    app:collation app:Collation app:unicodeRoot app:dateTimePattern app:emptyText app:noMatchText
+    app:View app:Details app:shows app:column app:joinedBy app:part app:through app:rowAction
+    app:viewAction app:opens app:onlyMatchOpens app:searchOn app:searchMatch app:startsWith
+    app:searchLabel app:searchText app:orderBy app:descending app:recorded app:collation app:Collation
+    app:unicodeRoot app:dateTimePattern app:datePattern app:emptyText app:noMatchText app:notFoundText
   ) .
 [] a skos:Collection ; skos:notation "5" ; skos:prefLabel "Outcome"@en ; skos:definition "What happens next?"@en ;
   rdf:value (
-    app:confirmation
+    app:confirmation app:refusedText app:next app:cancel
   ) .
 [] a skos:Collection ; skos:notation "6" ; skos:prefLabel "Provenance"@en ; skos:definition "Where does it come from, and who decided it?"@en ;
   rdf:value (

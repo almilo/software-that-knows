@@ -48,6 +48,7 @@ final class Glossary {
         KINDS.put(DERIVED, "calculated value");
         KINDS.put(ROLE_CLASS, "role");
         KINDS.put(VIEW, "view");
+        KINDS.put(DETAILS, "page");
         KINDS.put(ACTION, "action");
     }
 
@@ -124,20 +125,23 @@ final class Glossary {
                     .orElseGet(() -> new Sentence(notYet("a rule calculates " + names.quoted(part) + "."), List.of(), Sentence.sources(part)));
             case "role" -> role(part);
             case "view" -> new Sentence("A view that lists " + target(part, SHOWS, English::plural) + ".", reads(part, SHOWS, IN_STATE), Sentence.sources(part));
+            case "page" -> new Sentence("A page that shows one " + target(part, SHOWS, UnaryOperator.identity()) + ".", reads(part, SHOWS), Sentence.sources(part));
             default -> action(part);
         };
     }
 
     // "A record with one item, one holder and the date and time «Taken». It can also have ..."
     private Sentence entity(Resource entity) {
-        var shapes = subjects(model, SH_TARGET_CLASS, entity).flatMap(shape -> resources(shape, SH_PROPERTY).stream())
+        // A property can have more than one shape: the first one in sh:order has its type.
+        var all = subjects(model, SH_TARGET_CLASS, entity).flatMap(shape -> resources(shape, SH_PROPERTY).stream())
                 .filter(shape -> shape.hasProperty(SH_MAX_COUNT) || shape.hasProperty(SH_MIN_COUNT))
                 .sorted(Comparator.comparing((Resource shape) -> integer(shape, SH_ORDER).orElse(Integer.MAX_VALUE))
                         .thenComparing(shape -> String.valueOf(shape.getPropertyResourceValue(SH_PATH))))
                 .toList();
+        var shapes = all.stream().filter(shape -> all.stream().filter(other -> samePath(shape, other)).findFirst().orElseThrow().equals(shape)).toList();
         var calculated = shapes.stream().filter(shape -> shape.getPropertyResourceValue(SH_PATH).hasProperty(RDF.type, DERIVED)).toList();
         var stored = shapes.stream().filter(shape -> !calculated.contains(shape))
-                .collect(Collectors.partitioningBy(shape -> integer(shape, SH_MIN_COUNT).orElse(0) > 0));
+                .collect(Collectors.partitioningBy(shape -> all.stream().anyMatch(other -> samePath(shape, other) && integer(other, SH_MIN_COUNT).orElse(0) > 0)));
         var text = Stream.of(
                         "A record" + (stored.get(true).isEmpty() ? "" : " with " + properties(stored.get(true))),
                         stored.get(false).isEmpty() ? "" : "It can also have " + properties(stored.get(false)),
@@ -147,7 +151,11 @@ final class Glossary {
         return new Sentence(text, shapes.stream().map(shape -> shape.getProperty(SH_PATH)).toList(), Sentence.sources(entity));
     }
 
-    // "one item" for a link to an item, "one person («Owner»)" if the link has another name.
+    private static boolean samePath(Resource shape, Resource other) {
+        return shape.getPropertyResourceValue(SH_PATH).equals(other.getPropertyResourceValue(SH_PATH));
+    }
+
+    // "one item" for a link to an item, "one person («Holder»)" if the link has another name.
     private String properties(List<Resource> shapes) {
         return series(shapes.stream().map(shape -> {
             var property = shape.getPropertyResourceValue(SH_PATH);
@@ -178,10 +186,10 @@ final class Glossary {
     private Sentence role(Resource role) {
         var reads = subjects(model, ACTOR, role).flatMap(part -> statements(part, ACTOR).stream())
                 .filter(statement -> statement.getResource().equals(role)).toList();
-        var can = Stream.of(labels(reads, VIEW, "open the view"), labels(reads, ACTION, "do the action")).filter(text -> !text.isEmpty()).toList();
+        var can = Stream.of(labels(reads, VIEW, "open the view"), labels(reads, DETAILS, "open the page"), labels(reads, ACTION, "do the action")).filter(text -> !text.isEmpty()).toList();
         var account = subjects(model, ACCOUNT_CLASS, null).findFirst()
-                .flatMap(ontology -> resource(ontology, ACCOUNT_CLASS)).map(names::noun).orElse("account");
-        return new Sentence("A role of " + article(account) + "." + (can.isEmpty() ? "" : " A person with this role can " + series(can, "and") + "."),
+                .flatMap(ontology -> resource(ontology, ACCOUNT_CLASS)).map(names::noun).map(English::article).orElse("the persons who use the application");
+        return new Sentence("A role of " + account + "." + (can.isEmpty() ? "" : " A person with this role can " + series(can, "and") + "."),
                 reads, Sentence.sources(role));
     }
 
@@ -199,7 +207,8 @@ final class Glossary {
                 .map(fact -> "sets " + value(fact.first()));
         var does = Stream.concat(makes, sets).toList();
         return new Sentence("An action" + (action.hasProperty(TARGET) ? " on one " + target(action, TARGET, UnaryOperator.identity()) : "") + "."
-                + (does.isEmpty() ? "" : " It " + series(does, "and") + "."), reads(action, TARGET, IN_STATE, CREATES, EFFECT), Sentence.sources(action));
+                + (does.isEmpty() ? "" : " It " + series(does, "and") + ".")
+                + (action.hasProperty(LATER_RELEASE) ? " It is for a later release." : ""), reads(action, TARGET, IN_STATE, CREATES, EFFECT), Sentence.sources(action));
     }
 
     // "hold", or "open hold" if the part is for one state.

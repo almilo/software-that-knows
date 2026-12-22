@@ -492,7 +492,7 @@ public final class SqlTranslator {
             return;
         }
         var property = ResourceFactory.createProperty(predicate.getURI());
-        var owner = relational.owner(property);
+        var table = relational.tableOf(property);
         Row subject;
         if (known(triple.getSubject(), scope)) {
             subject = row(triple.getSubject(), scope);
@@ -501,18 +501,18 @@ public final class SqlTranslator {
                 scope.where.add(keyed.column("id") + " = " + subject.key());
                 subject = keyed;
             }
-            if (!subject.table().equals(owner)) throw new Unsupported(property + " is not a column of " + subject.table().name());
+            if (!subject.table().equals(table)) throw new Unsupported(property + " is not a column of " + subject.table().name());
         } else {
-            subject = scope.newRow(owner);
+            subject = scope.newRow(table);
             scope.bind(triple.getSubject(), new RowTerm(subject));
         }
-        var derived = owner.derived(property);
+        var derived = table.derived(property);
         if (derived.isPresent()) {
             value(triple.getObject(), "(" + derived(derived.get().construct(), subject, scope.numbers) + ")", false, scope);
             scope.subquery = true;
             return;
         }
-        var column = owner.column(property).orElseThrow();
+        var column = table.column(property).orElseThrow();
         var sql = subject.column(column.name());
         if (column.reference()) {
             var target = relational.table(column.target().orElseThrow());

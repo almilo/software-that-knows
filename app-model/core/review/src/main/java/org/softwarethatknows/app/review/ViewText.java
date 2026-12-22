@@ -23,10 +23,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.Property;
 import org.apache.jena.rdf.model.RDFNode;
 import org.apache.jena.rdf.model.Resource;
 import org.apache.jena.rdf.model.Statement;
+import org.softwarethatknows.app.core.Rdf;
 
 // A view as sentences: who may open it, its rows, columns, search and order, and the actions it offers.
 final class ViewText {
@@ -51,9 +55,8 @@ final class ViewText {
         var actors = resources(view, ACTOR);
         var sentences = new ArrayList<Sentence>();
 
-        sentences.add(new Sentence("Only a signed-in account with the role " + names.roles(actors) + " can open the view "
-                + quoted(label(view)) + ".", statements(view, ACTOR)));
-        for (var role : actors)
+        sentences.add(actors(view, "open the view"));
+        if (names.signIn()) for (var role : actors)
             sentences.add(access(entity, role, "For an account with the role " + quoted(label(role)) + ", the view shows "));
         for (var state : statements(view, IN_STATE)) {
             sentences.add(new Sentence("The view shows only the " + all + " in the state " + quoted(label(state.getResource())) + ".",
@@ -62,16 +65,28 @@ final class ViewText {
         }
         sentences.add(columns(view, one, used));
         if (view.hasProperty(SEARCH_ON)) sentences.addAll(search(view, all, used));
-        sentences.addAll(order(view, used));
+        sentences.addAll(order(view, used, "view", "the rows"));
         sentences.addAll(emptyTexts(view, one, all));
 
         for (var offer : statements(view, ROW_ACTION))
             sentences.add(new Sentence("On each row, the view offers the action " + quoted(label(offer.getResource())) + " for the " + one
-                    + " of the row, but only to an account with the role " + doers(offer.getResource(), actors) + ".", List.of(offer)));
+                    + " of the row" + (names.signIn() ? ", but only to an account with the role " + doers(offer.getResource(), actors) : "") + ".", List.of(offer)));
         for (var offer : statements(view, VIEW_ACTION))
             sentences.add(new Sentence("The view offers the action " + quoted(label(offer.getResource()))
-                    + ", which is not for one row, only to an account with the role " + doers(offer.getResource(), actors) + ".", List.of(offer)));
+                    + ", which is not for one row" + (names.signIn() ? ", only to an account with the role " + doers(offer.getResource(), actors) : "") + ".", List.of(offer)));
+        for (var opens : statements(view, OPENS))
+            sentences.add(new Sentence("When a person clicks a row, the page " + quoted(label(opens.getResource())) + " of the " + one + " opens.", List.of(opens)));
+        for (var only : statements(view, ONLY_MATCH_OPENS))
+            sentences.add(new Sentence("If a search finds only one " + one + ", that page opens immediately, without the list.", List.of(only)));
         return sentences;
+    }
+
+    // Who can use a part. Without sign-in the application does not check it.
+    Sentence actors(Resource part, String use) {
+        var roles = names.roles(resources(part, ACTOR));
+        var what = use + " " + quoted(label(part));
+        return new Sentence(names.signIn() ? "Only a signed-in account with the role " + roles + " can " + what + "."
+                : "Each person who uses the application can " + what + ", without a sign-in. It is for the role " + roles + ".", statements(part, ACTOR));
     }
 
     private String doers(Resource action, List<Resource> actors) {
@@ -96,18 +111,39 @@ final class ViewText {
     }
 
     private Sentence columns(Resource view, String one, Set<Resource> used) {
-        var columns = list(view, COLUMN).stream().map(RDFNode::asResource).toList();
-        var reads = new ArrayList<>(statements(view, COLUMN));
-        columns.forEach(column -> reads.add(column.getProperty(SH_PATH)));
-        return new Sentence("Each row of the view shows one " + one + ". The row shows these values, in this sequence: "
-                + series(columns.stream().map(column -> column(column, used)).toList(), "and") + ".", reads);
+        return new Sentence("Each row of the view shows one " + one + ". The row shows these values, in this sequence: " + columnNames(view, used) + ".",
+                columnReads(view));
+    }
+
+    String columnNames(Resource part, Set<Resource> used) {
+        return series(list(part, COLUMN).stream().map(column -> column(column.asResource(), used)).toList(), "and");
+    }
+
+    List<Statement> columnReads(Resource part) {
+        var reads = new ArrayList<>(statements(part, COLUMN));
+        for (var column : list(part, COLUMN)) {
+            reads.add(column.asResource().getProperty(SH_PATH));
+            reads.addAll(statements(column.asResource(), JOINED_BY));
+        }
+        return reads;
     }
 
     // A column: its name, and, for a path through other entities, what the value is.
     private String column(Resource column, Set<Resource> used) {
+        if (column.hasProperty(JOINED_BY)) return joined(column);
         var path = path(column, used);
         var name = quoted(text(column, SH_NAME).orElse(path));
         return steps(column.getProperty(SH_PATH).getObject()).size() == 1 ? name : name + " (" + esc(path) + ")";
+    }
+
+    // A column with a value of each row that links to this row.
+    private String joined(Resource column) {
+        var path = list(column, SH_PATH);
+        var link = Rdf.inverse(path.getFirst()).orElseThrow();
+        var value = names.quoted(path.getLast().asResource());
+        var between = string(column, JOINED_BY);
+        return quoted(text(column, SH_NAME).orElseThrow()) + " (the " + value + " of each " + names.noun(names.entityOf(link).orElseThrow()) + " whose " + names.quoted(link)
+                + " is the row, in alphabetical sequence, with " + (between.isBlank() ? "a space" : "“" + esc(between) + "”") + " between them)";
     }
 
     // The name of the path of a column or of a sort key.
@@ -122,19 +158,31 @@ final class ViewText {
     }
 
     private List<Sentence> search(Resource view, String all, Set<Resource> used) {
-        var reads = statements(view, SEARCH_ON);
+        var reads = Stream.of(SEARCH_ON, SEARCH_MATCH, SEARCH_LABEL, SEARCH_TEXT).flatMap(term -> statements(view, term).stream()).toList();
         var searched = list(view, SEARCH_ON).stream().map(path -> "the " + lower(path(path, used))).toList();
-        var found = "the view shows only the " + all + " for which " + series(searched, "or") + " contains the search text.";
+        var field = "The user can enter a search text" + text(view, SEARCH_LABEL).map(name -> " in the field " + quoted(name)).orElse("")
+                + text(view, SEARCH_TEXT).map(button -> ", and starts the search with the button " + quoted(button)).orElse("") + ".";
+        var found = "the view shows only the " + all + " for which " + series(searched, "or")
+                + (view.hasProperty(SEARCH_MATCH, STARTS_WITH) ? " starts with" : " contains") + " the search text.";
         return List.of(
-                new Sentence("The user can enter a search text. The view ignores the spaces at the start and at the end of the search text.", reads),
-                new Sentence("If the search text is then empty, the view shows all the " + all + " that the account can see.", reads),
-                new Sentence("If not, " + found + " For this comparison, an upper-case letter and its lower-case letter are equal.", reads, List.of(),
-                        Map.of(reads.getFirst(), capital(found))));
+                new Sentence(field + " The view ignores the spaces at the start and at the end of the search text.", reads, List.of(), because(reads, field, SEARCH_LABEL, SEARCH_TEXT)),
+                new Sentence("If the search text is then empty, the view shows all the " + all + seen() + ".", reads),
+                new Sentence("If not, " + found + " For this comparison, an upper-case letter and its lower-case letter are equal.", reads, List.of(), because(reads, capital(found), SEARCH_ON, SEARCH_MATCH)));
     }
 
-    private List<Sentence> order(Resource view, Set<Resource> used) {
+    // The text that the statements with these terms lead to.
+    private static Map<Statement, String> because(List<Statement> reads, String text, Property... terms) {
+        return reads.stream().filter(read -> List.of(terms).contains(read.getPredicate())).collect(Collectors.toMap(read -> read, read -> text));
+    }
+
+    private String seen() {
+        return names.signIn() ? " that the account can see" : "";
+    }
+
+    // place: the view or the page.
+    List<Sentence> order(Resource view, Set<Resource> used, String place, String rows) {
         var keys = list(view, ORDER_BY).stream().map(RDFNode::asResource).toList();
-        if (keys.isEmpty()) return List.of(new Sentence("The sequence of the rows is not specified.", List.of()));
+        if (keys.isEmpty()) return List.of(new Sentence("The sequence of " + rows + " is not specified.", List.of()));
         var sentences = new ArrayList<Sentence>();
         var before = new ArrayList<String>();
         var caseless = new ArrayList<String>();
@@ -142,11 +190,16 @@ final class ViewText {
         var texts = false;
         for (var key : keys) {
             var path = key.getProperty(SH_PATH);
+            if (path.getObject().equals(RECORDED)) {
+                sentences.add(new Sentence((before.isEmpty() ? "The " + place + " shows " + rows : "If two or more have the same " + series(before, "and") + ", the " + place + " shows them")
+                        + " in the sequence in which they were stored.", List.of(path)));
+                continue;
+            }
             var name = quoted(path(key, used));
             var datatype = names.datatype(steps(path.getObject()));
             var by = name + ", " + direction(datatype, key.hasLiteral(DESCENDING, true)) + ".";
-            sentences.add(new Sentence(before.isEmpty() ? "The view sorts the rows by " + by
-                    : "If two or more rows have the same " + series(before, "and") + ", the view sorts them by " + by, List.of(path)));
+            sentences.add(new Sentence(before.isEmpty() ? "The " + place + " sorts " + rows + " by " + by
+                    : "If two or more rows have the same " + series(before, "and") + ", the " + place + " sorts them by " + by, List.of(path)));
             before.add(name);
             texts |= datatype.equals("string");
             if (key.hasLiteral(IGNORE_CASE, true)) {
@@ -155,30 +208,30 @@ final class ViewText {
             }
         }
         if (!caseless.isEmpty())
-            sentences.add(new Sentence("For " + series(caseless, "and") + ", the view does not compare upper-case and lower-case letters: "
+            sentences.add(new Sentence("For " + series(caseless, "and") + ", the " + place + " does not compare upper-case and lower-case letters: "
                     + "two texts that are different only in upper-case and lower-case letters are the same.", caselessReads));
-        if (texts) sentences.add(collation());
+        if (texts) sentences.add(collation(place));
         return sentences;
     }
 
     // The rule for the order of texts, from the vocabulary's meaning of app:collation.
-    private Sentence collation() {
+    private Sentence collation(String place) {
         var statements = subjects(model, COLLATION, null).flatMap(ontology -> statements(ontology, COLLATION).stream()).toList();
-        if (statements.isEmpty()) return new Sentence("The view compares texts by the numbers of their Unicode characters.", List.of());
+        if (statements.isEmpty()) return new Sentence("The " + place + " compares texts by the numbers of their Unicode characters.", List.of());
         var collation = statements.getFirst().getResource();
         return new Sentence(collation.equals(UNICODE_ROOT)
-                ? "The view compares texts by the Unicode root collation (CLDR root, ICU locale “und”): first it compares the letters "
+                ? "The " + place + " compares texts by the Unicode root collation (CLDR root, ICU locale “und”): first it compares the letters "
                         + "without their accents, then the accents, then upper-case and lower-case letters. Thus “Ö” comes between “O” and “P”."
                 : notYet("the collation " + esc(collation.getURI())), statements);
     }
 
     private List<Sentence> emptyTexts(Resource view, String one, String all) {
         var empty = statements(view, EMPTY_TEXT);
-        var sentence = new Sentence("If the account can see no " + one + ", the view shows the text “" + esc(string(view, EMPTY_TEXT))
+        var sentence = new Sentence((names.signIn() ? "If the account can see no " : "If there is no ") + one + ", the view shows the text “" + esc(string(view, EMPTY_TEXT))
                 + "” instead of the rows.", empty);
         if (!view.hasProperty(SEARCH_ON)) return List.of(sentence);
         var noMatch = view.hasProperty(NO_MATCH_TEXT) ? NO_MATCH_TEXT : EMPTY_TEXT;
-        return List.of(sentence, new Sentence("If the account can see one or more " + all + ", but no " + one
+        return List.of(sentence, new Sentence((names.signIn() ? "If the account can see one or more " : "If there are one or more ") + all + ", but no " + one
                 + " agrees with the search text, the view shows the text “" + esc(string(view, noMatch)) + "” instead of the rows.",
                 statements(view, noMatch)));
     }

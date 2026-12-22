@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.softwarethatknows</groupId>
+        <artifactId>app-model</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>book-library-engine-tests</artifactId>
+    <name>Book Library: tests of the model</name>
+    <description>The Book Library model on the reference engine: the expectations of the tests of the tutorial, the checks of the model, and its scenarios.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.softwarethatknows</groupId>
+            <artifactId>engine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.softwarethatknows</groupId>
+            <artifactId>engine</artifactId>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

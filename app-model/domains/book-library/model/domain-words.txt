@@ -1,0 +1,9 @@
+# Words of the Book Library. No code of the core or of a stack may contain one (NoDomainTest).
+book
+loan
+member
+librar
+catalog
+isbn
+copies
+borrow

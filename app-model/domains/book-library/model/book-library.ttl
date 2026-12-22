@@ -1,0 +1,679 @@
+# A knowledge model of the Book Library, the example application of the AI Unified Process tutorial
+# (https://github.com/AI-Unified-Process/book-library): members search a catalog, borrow and return
+# books; a librarian manages the catalog and the members and sees the active loans.
+#
+# For release 1.0 of the tutorial (UC-001 to UC-003), it holds the same knowledge as the tutorial's
+# finished specification (branch complete, commit 007e256): the requirements catalog, the glossary, the entity model, the use case diagram, the use
+# case specifications and the answered open questions. Each part names the passage it
+# comes from (part 9). Where that specification does not decide, the model says so: an
+# interpretation (decided here, for a person to accept or replace) or an open point.
+#
+# The model says what the application knows, not how a stack stores or shows it: no table, no
+# column type, no widget. The vocabulary is in app.ttl.
+#
+# Each part names its sources (prov:wasDerivedFrom). Where one statement of a part has sources of
+# its own, an RDF 1.2 annotation names them: app:emptyText "..." {| prov:wasDerivedFrom ... |}.
+# The text generated from the model (review.sh workbench) shows, for each sentence, these sources.
+#
+# This file has nine parts, in the order of app.ttl:
+#   1. Entities: account (external), member, book, loan, and their features
+#   2. Derived values: available copies
+#   3. States: a loan is active or returned
+#   4. Invariants
+#   5. Roles
+#   6. Actions
+#   7. Views
+#   8. Use cases UC-001 to UC-003, release 1.0 of the tutorial. The requirements of the later use
+#      cases (UC-004 to UC-007) stay in part 9, marked app:laterRelease
+#   9. Sources: the documents, the requirements, the passages; interpretations and open points
+
+@prefix app:  <https://example.org/app#> .
+@prefix lib:  <https://example.org/book-library#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+lib: a owl:Ontology ;
+  rdfs:label "Book Library" ;
+  owl:imports app: ;
+  app:accountClass lib:Account ;
+  app:roleProperty lib:role ;
+  app:collation app:unicodeRoot {| prov:wasDerivedFrom lib:S-UC001-BR004 , lib:I-Collation |} ;
+  app:dateTimePattern "yyyy-MM-dd HH:mm" ;
+  sh:declare [ sh:prefix "lib" ; sh:namespace "https://example.org/book-library#"^^xsd:anyURI ] .
+
+# ---------------------------------------------------------------------------
+# 1. Entities
+# ---------------------------------------------------------------------------
+
+lib:catalog a app:Feature ; rdfs:label "catalog" ; prov:wasDerivedFrom lib:S-Arch-Features .
+lib:loan    a app:Feature ; rdfs:label "loan"    ; prov:wasDerivedFrom lib:S-Arch-Features .
+lib:member  a app:Feature ; rdfs:label "member"  ; prov:wasDerivedFrom lib:S-Arch-Features .
+
+# The user account: identity only. The starter owns it (app_user), so it is external.
+lib:Account a app:External ;
+  rdfs:label "User account"@en ;
+  rdfs:comment "The username, password, and role (Member or Librarian) a person signs in with. It holds no name or email; those belong to the member."@en ;
+  prov:wasDerivedFrom lib:S-Glossary-UserAccount , lib:C-007 , lib:S-V001 .
+
+lib:AccountShape a sh:NodeShape ;
+  sh:targetClass lib:Account ;
+  sh:property
+    [ sh:path lib:username ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 60 ; sh:order 1 ;
+      sh:name "Username"@en ;
+      prov:wasDerivedFrom lib:S-V001 , lib:FR-011 ] ,
+    [ sh:path lib:username ; app:unique true ;
+      sh:message "This username is already taken."@en ;
+      prov:wasDerivedFrom lib:S-V001 ] ,
+    [ sh:path lib:password ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+      sh:order 2 ;
+      sh:name "Initial password"@en ;
+      prov:wasDerivedFrom lib:FR-011 , lib:NFR-006 ] ,
+    [ sh:path lib:role ; sh:in ( lib:memberRole lib:librarianRole ) ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:order 3 ;
+      sh:name "Role"@en ;
+      prov:wasDerivedFrom lib:S-V001 ] ;
+  app:readableBy [ app:role lib:librarianRole ] ,
+                 [ app:role lib:memberRole ; app:when [ sh:prefixes lib: ; sh:ask "ASK { FILTER ($this = $account) }" ] ] .
+
+lib:password a app:Secret ; prov:wasDerivedFrom lib:NFR-006 .
+
+# The member: the profile of a person who borrows.
+lib:Member a app:Entity ;
+  app:feature lib:member ;
+  rdfs:label "Member"@en ;
+  rdfs:comment "A person who borrows books from the library. Each member signs in with a user account the librarian created."@en ;
+  prov:wasDerivedFrom lib:S-Glossary-Member , lib:S-EM-Member .
+
+lib:MemberShape a sh:NodeShape ;
+  sh:targetClass lib:Member ;
+  sh:property
+    [ sh:path lib:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ;
+      sh:name "Name"@en ;
+      sh:description "The full name of the member."@en ;
+      prov:wasDerivedFrom lib:S-EM-Member , lib:OQ-006 ] ,
+    [ sh:path lib:email ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:maxLength 100 ; sh:pattern "^[^@\\s]+@[^@\\s]*\\.[^@\\s]*$" ; sh:order 2 ;
+      sh:name "Email"@en ;
+      prov:wasDerivedFrom lib:S-EM-Member , lib:OQ-010 , lib:OQ-014 ] ,
+    [ sh:path lib:email ; app:unique true ;
+      sh:message "Another member already has this email address."@en ;
+      prov:wasDerivedFrom lib:S-EM-Member , lib:OQ-008 ] ,
+    [ sh:path lib:account ; sh:class lib:Account ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "User account"@en ;
+      prov:wasDerivedFrom lib:S-EM-Member ] ,
+    [ sh:path lib:account ; app:unique true ;
+      sh:message "This user account already belongs to a member."@en ;
+      prov:wasDerivedFrom lib:S-EM-Member ] ;
+  sh:sparql [
+    a sh:SPARQLConstraint ; sh:prefixes lib: ;
+    sh:message "Only a user account with the role Member can have a member record."@en ;
+    sh:select """
+      SELECT $this WHERE { $this lib:account/lib:role ?role FILTER (?role != lib:memberRole) }""" ;
+    prov:wasDerivedFrom lib:S-Glossary-Librarian , lib:S-Arch-Identity ] ;
+  app:readableBy [ app:role lib:librarianRole ] ,
+                 [ app:role lib:memberRole ; app:when [ sh:prefixes lib: ; sh:ask "ASK { $this lib:account $account }" ] ] .
+
+# The book: a work in the catalog, with the number of copies the library owns.
+lib:Book a app:Entity ;
+  app:feature lib:catalog ;
+  rdfs:label "Book"@en ;
+  rdfs:comment "A work in the catalog, identified by its ISBN, with a title, an author, and a number of copies. The copies are not told apart."@en ;
+  prov:wasDerivedFrom lib:S-Glossary-Book , lib:S-Glossary-Copy , lib:S-EM-Book .
+
+lib:BookShape a sh:NodeShape ;
+  sh:targetClass lib:Book ;
+  sh:property
+    [ sh:path lib:title ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 200 ; sh:order 1 ;
+      sh:name "Title"@en ;
+      prov:wasDerivedFrom lib:S-EM-Book , lib:OQ-009 ] ,
+    [ sh:path lib:author ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 200 ; sh:order 2 ;
+      sh:name "Author"@en ;
+      sh:description "Several authors are separated by commas."@en ;
+      prov:wasDerivedFrom lib:S-EM-Book , lib:OQ-005 ] ,
+    [ sh:path lib:isbn ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:pattern "^[0-9]{13}$" ; sh:order 3 ;
+      sh:name "ISBN"@en ;
+      sh:description "The ISBN-13: 13 digits without hyphens."@en ;
+      prov:wasDerivedFrom lib:S-EM-Book ] ,
+    [ sh:path lib:isbn ; app:unique true ;
+      sh:message "Another book in the catalog has this ISBN."@en ;
+      prov:wasDerivedFrom lib:S-EM-Book ] ,
+    [ sh:path lib:copies ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minInclusive 1 ; sh:maxInclusive 999 ; sh:order 4 ;
+      sh:name "Copies"@en ;
+      prov:wasDerivedFrom lib:S-EM-Book , lib:OQ-007 ] ,
+    [ sh:path lib:availableCopies ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 5 ;
+      sh:name "Available Copies"@en ;
+      prov:wasDerivedFrom lib:FR-002 , lib:S-UC001-BR003 , lib:S-UC001-Main ] ;
+  app:readableBy [ app:role lib:memberRole ; prov:wasDerivedFrom lib:FR-001 ] ,
+                 [ app:role lib:librarianRole ; prov:wasDerivedFrom lib:FR-007 ] .
+
+# The loan: one copy of a book, lent to a member, from a time until it is returned.
+lib:Loan a app:Entity ;
+  app:feature lib:loan ;
+  rdfs:label "Loan"@en ;
+  rdfs:comment "The record that a member borrowed one copy of a book, with the date and time of borrowing and, once returned, of the return. A returned loan stays: the returned loans of a member are their loan history."@en ;
+  prov:wasDerivedFrom lib:S-Glossary-Loan , lib:S-Glossary-LoanHistory , lib:S-EM-Loan , lib:NFR-007 .
+
+lib:LoanShape a sh:NodeShape ;
+  sh:targetClass lib:Loan ;
+  sh:property
+    [ sh:path lib:book ; sh:class lib:Book ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ;
+      sh:name "Book"@en ;
+      prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] ,
+    [ sh:path lib:member ; sh:class lib:Member ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ;
+      sh:name "Member"@en ;
+      prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] ,
+    [ sh:path lib:borrowedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "Borrowed"@en ;
+      prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] ,
+    [ sh:path lib:returnedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ;
+      sh:name "Returned"@en ;
+      prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] ;
+  app:readableBy [ app:role lib:librarianRole ] ,
+                 [ app:role lib:memberRole ; app:when [ sh:prefixes lib: ; sh:ask "ASK { $this lib:member/lib:account $account }" ] ;
+                   prov:wasDerivedFrom lib:S-UC003-BR002 ] .
+
+# ---------------------------------------------------------------------------
+# 2. Derived values
+# ---------------------------------------------------------------------------
+
+lib:availableCopies a app:Derived ;
+  rdfs:label "Available copies"@en ;
+  rdfs:comment "The number of copies of a book minus the number of its active loans. A book without an available copy shows 0."@en ;
+  prov:wasDerivedFrom lib:S-UC001-BR003 , lib:S-Glossary-AvailableCopy .
+
+lib:BookShape sh:rule [
+  a sh:SPARQLRule ; sh:order 1 ; sh:prefixes lib: , app: ;
+  sh:construct """
+    CONSTRUCT { $this lib:availableCopies ?available }
+    WHERE {
+      $this lib:copies ?copies .
+      { SELECT (COUNT(?loan) AS ?onLoan) WHERE { ?loan lib:book $this ; app:state lib:Active } }
+      BIND (?copies - ?onLoan AS ?available)
+    }""" ] .
+
+# ---------------------------------------------------------------------------
+# 3. States
+# ---------------------------------------------------------------------------
+
+lib:Active a app:State ;
+  app:stateOf lib:Loan ;
+  rdfs:label "Active"@en ;
+  rdfs:comment "A loan whose copy has not been returned yet."@en ;
+  app:condition [ sh:prefixes lib: ; sh:ask "ASK { FILTER NOT EXISTS { $this lib:returnedAt ?returned } }" ] ;
+  prov:wasDerivedFrom lib:S-Glossary-ActiveLoan , lib:S-EM-Loan .
+
+lib:Returned a app:State ;
+  app:stateOf lib:Loan ;
+  rdfs:label "Returned"@en ;
+  rdfs:comment "The copy came back. The loan stays, as history."@en ;
+  app:condition [ sh:prefixes lib: ; sh:ask "ASK { $this lib:returnedAt ?returned }" ] ;
+  prov:wasDerivedFrom lib:S-Glossary-LoanHistory , lib:S-UC003-Postconditions .
+
+# ---------------------------------------------------------------------------
+# 4. Invariants
+# ---------------------------------------------------------------------------
+# With the constraints of the property shapes in part 1. Each holds after every action; an action
+# that breaks one changes nothing and shows its message. So a rule is stated once: borrowing the
+# last copy, and lowering the copies below the active loans, break the same invariant.
+
+lib:BookShape sh:sparql [
+  a sh:SPARQLConstraint ; sh:prefixes lib: ;
+  sh:message "All copies of {?title} are on loan."@en ;
+  sh:select """
+    SELECT $this ?title WHERE { $this lib:availableCopies ?available ; lib:title ?title FILTER (?available < 0) }""" ;
+  prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR001 , lib:S-UC002-A1 ] ,
+[
+  a sh:SPARQLConstraint ; sh:prefixes lib: ;
+  sh:message "The ISBN {?isbn} does not end with a valid ISBN-13 check digit."@en ;
+  sh:select """
+    SELECT $this ?isbn WHERE {
+      $this lib:isbn ?isbn FILTER (REGEX(?isbn, "^[0-9]{13}$"))
+      BIND (xsd:integer(SUBSTR(?isbn, 1, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 2, 1))
+          + xsd:integer(SUBSTR(?isbn, 3, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 4, 1))
+          + xsd:integer(SUBSTR(?isbn, 5, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 6, 1))
+          + xsd:integer(SUBSTR(?isbn, 7, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 8, 1))
+          + xsd:integer(SUBSTR(?isbn, 9, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 10, 1))
+          + xsd:integer(SUBSTR(?isbn, 11, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 12, 1))
+          + xsd:integer(SUBSTR(?isbn, 13, 1)) AS ?sum)
+      FILTER (?sum - 10 * FLOOR(?sum / 10) != 0)
+    }""" ;
+  prov:wasDerivedFrom lib:S-EM-Book ] .
+
+lib:LoanShape sh:sparql [
+  a sh:SPARQLConstraint ; sh:prefixes lib: ;
+  sh:message "A book is returned after it was borrowed."@en ;
+  sh:select """
+    SELECT $this WHERE { $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned FILTER (?returned < ?borrowed) }""" ;
+  prov:wasDerivedFrom lib:S-EM-Loan ] ,
+[
+  a sh:SPARQLConstraint ; sh:prefixes lib: , app: ;
+  sh:message "You already have {?title} at home."@en ;
+  sh:select """
+    SELECT $this ?title WHERE {
+      $this app:state lib:Active ; lib:book ?book ; lib:member ?member .
+      ?other app:state lib:Active ; lib:book ?book ; lib:member ?member .
+      ?book lib:title ?title .
+      FILTER (?other != $this)
+    }""" ;
+  prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR002 , lib:S-UC002-A2 ] .
+
+lib:MemberShape sh:sparql [
+  a sh:SPARQLConstraint ; sh:prefixes lib: , app: ;
+  sh:message "You have five books at home. Return one before you borrow another."@en ;
+  sh:select """
+    SELECT $this WHERE { ?loan lib:member $this ; app:state lib:Active }
+    GROUP BY $this HAVING (COUNT(?loan) > 5)""" ;
+  prov:wasDerivedFrom lib:S-UC002-BR003 , lib:S-UC002-A3 ] .
+
+# ---------------------------------------------------------------------------
+# 5. Roles
+# ---------------------------------------------------------------------------
+# The access to rows is in part 1, on each entity (app:readableBy): every view and every action on a
+# row follows it.
+
+lib:memberRole a app:Role ;
+  app:code "MEMBER" ;
+  rdfs:label "Member"@en ;
+  prov:wasDerivedFrom lib:S-Glossary-Member , lib:S-V001 .
+
+lib:librarianRole a app:Role ;
+  app:code "LIBRARIAN" ;
+  rdfs:label "Librarian"@en ;
+  rdfs:comment "The person who manages the catalog and the members and keeps the overview of all loans. A librarian does not borrow books."@en ;
+  prov:wasDerivedFrom lib:S-Glossary-Librarian , lib:S-V001 .
+
+# ---------------------------------------------------------------------------
+# 6. Actions
+# ---------------------------------------------------------------------------
+
+lib:BorrowBook a app:Action ;
+  app:feature lib:loan ;
+  rdfs:label "Borrow"@en ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-003 , lib:NFR-005 |} ;
+  app:target lib:Book {| prov:wasDerivedFrom lib:FR-003 |} ;
+  app:precondition [ sh:prefixes lib: ; sh:ask "ASK { ?member lib:account $account }" ] {| prov:wasDerivedFrom lib:OQ-017 |} ;
+  app:creates [ app:variable "loan" ; app:class lib:Loan ] {| prov:wasDerivedFrom lib:S-UC002-Main |} ;
+  app:effect """
+    PREFIX lib: <https://example.org/book-library#>
+    INSERT { $loan a lib:Loan ; lib:book $this ; lib:member ?member ; lib:borrowedAt $now }
+    WHERE { ?member lib:account $account }"""
+    {| prov:wasDerivedFrom lib:S-UC002-Main |} ;
+  app:confirmation [ sh:prefixes lib: ; sh:select "SELECT ?title WHERE { $this lib:title ?title }" ;
+                     rdfs:label "You borrowed {?title}."@en ] {| prov:wasDerivedFrom lib:S-UC002-Main |} ;
+  prov:wasDerivedFrom lib:FR-003 , lib:S-UC002-Main , lib:OQ-017 , lib:NFR-005 .
+
+lib:ReturnBook a app:Action ;
+  app:feature lib:loan ;
+  rdfs:label "Return"@en ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 , lib:OQ-015 |} ;
+  app:target lib:Loan {| prov:wasDerivedFrom lib:FR-004 |} ;
+  app:inState lib:Active {| prov:wasDerivedFrom lib:S-UC003-Main , lib:S-UC003-BR002 |} ;
+  app:effect """
+    PREFIX lib: <https://example.org/book-library#>
+    INSERT { $this lib:returnedAt $now } WHERE { }"""
+    {| prov:wasDerivedFrom lib:S-UC003-Main |} ;
+  app:confirmation [ sh:prefixes lib: ; sh:select "SELECT ?title WHERE { $this lib:book/lib:title ?title }" ;
+                     rdfs:label "You returned {?title}."@en ] {| prov:wasDerivedFrom lib:S-UC003-Main |} ;
+  prov:wasDerivedFrom lib:FR-004 , lib:S-UC003-Main , lib:S-UC003-BR002 , lib:OQ-015 , lib:NFR-005 .
+
+# ---------------------------------------------------------------------------
+# 7. Views
+# ---------------------------------------------------------------------------
+# Every view needs a signed-in account with one of its roles (NFR-003, NFR-005).
+
+lib:SearchCatalog a app:View ;
+  app:feature lib:catalog ;
+  rdfs:label "Catalog"@en ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-001 , lib:NFR-003 |} ,
+            lib:librarianRole {| prov:wasDerivedFrom lib:FR-007 , lib:NFR-003 |} ;
+  app:shows lib:Book ;
+  app:column ( [ sh:path lib:title ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:author ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-Main ]
+               [ sh:path lib:availableCopies ; prov:wasDerivedFrom lib:S-UC001-Main , lib:FR-002 ] ) ;
+  app:searchOn ( lib:title lib:author lib:isbn )
+    {| prov:wasDerivedFrom lib:FR-001 , lib:FR-007 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-A3 , lib:OQ-001 , lib:OQ-011 |} ;
+  app:orderBy ( [ sh:path lib:title ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-Main , lib:S-UC001-BR004 ]
+                [ sh:path lib:author ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-BR004 , lib:OQ-013 ]
+                [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-BR004 ] ) ;
+  app:emptyText "The catalog contains no books yet."@en {| prov:wasDerivedFrom lib:S-UC001-A1 , lib:OQ-012 |} ;
+  app:noMatchText "No books match your search."@en {| prov:wasDerivedFrom lib:S-UC001-A2 , lib:OQ-012 |} ;
+  app:rowAction lib:BorrowBook {| prov:wasDerivedFrom lib:FR-003 , lib:S-UC002-Main |} ;
+  prov:wasDerivedFrom lib:FR-001 , lib:FR-002 , lib:FR-007 , lib:NFR-003 , lib:S-UC001-Main , lib:S-UC001-A1 ,
+                      lib:S-UC001-A2 , lib:S-UC001-A3 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-BR004 , lib:OQ-011 , lib:OQ-013 , lib:I-Collation , lib:S-Glossary-Catalog .
+
+lib:ReturnBooks a app:View ;
+  app:feature lib:loan ;
+  rdfs:label "Return book"@en ;
+  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 |} ;
+  app:shows lib:Loan ;
+  app:inState lib:Active {| prov:wasDerivedFrom lib:S-UC003-Main |} ;
+  app:column ( [ sh:path ( lib:book lib:title ) ; sh:name "Title"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
+               [ sh:path ( lib:book lib:author ) ; sh:name "Author"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
+               [ sh:path lib:borrowedAt ; prov:wasDerivedFrom lib:S-UC003-Main , lib:S-ReturnBookView ] ) ;
+  app:orderBy ( [ sh:path lib:borrowedAt ; prov:wasDerivedFrom lib:S-LoanOrder , lib:I-LoanOrder ] ) ;
+  app:emptyText "You have no books at home."@en {| prov:wasDerivedFrom lib:S-UC003-A1 |} ;
+  app:rowAction lib:ReturnBook {| prov:wasDerivedFrom lib:FR-004 , lib:S-UC003-Main |} ;
+  prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 , lib:S-UC003-Main , lib:S-UC003-A1 , lib:S-UC003-BR002 , lib:I-DateTimePattern .
+
+# ---------------------------------------------------------------------------
+# 8. Use cases
+# ---------------------------------------------------------------------------
+
+lib:UC001 a app:UseCase ; app:id "UC-001" ; rdfs:label "Search Catalog"@en ;
+  app:view lib:SearchCatalog ; prov:wasDerivedFrom lib:S-UseCases .
+lib:UC002 a app:UseCase ; app:id "UC-002" ; rdfs:label "Borrow Book"@en ;
+  app:action lib:BorrowBook ; prov:wasDerivedFrom lib:S-UseCases .
+lib:UC003 a app:UseCase ; app:id "UC-003" ; rdfs:label "Return Book"@en ;
+  app:view lib:ReturnBooks ; app:action lib:ReturnBook ; prov:wasDerivedFrom lib:S-UseCases .
+
+# ---------------------------------------------------------------------------
+# 9. Sources
+# ---------------------------------------------------------------------------
+# The documents of the tutorial's finished specification, at one commit, so that a quote stays true.
+
+lib:requirements rdfs:label "Requirements catalog" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/requirements.md> .
+lib:glossary a app:Glossary ; rdfs:label "Glossary" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/glossary.md> .
+lib:entityModel rdfs:label "Entity model" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/entity_model.md> .
+lib:useCaseDiagram rdfs:label "Use case diagram" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/use_cases.puml> .
+lib:uc001 rdfs:label "UC-001 Search Catalog" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/use_cases/UC-001-search-catalog.md> .
+lib:uc002 rdfs:label "UC-002 Borrow Book" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/use_cases/UC-002-borrow-book.md> .
+lib:returnBookView rdfs:label "ReturnBookView.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/src/main/java/ai/unified/process/demo/book/library/loan/ui/ReturnBookView.java> .
+lib:loanRepository rdfs:label "LoanRepository.java of the finished application" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/src/main/java/ai/unified/process/demo/book/library/loan/domain/LoanRepository.java> .
+lib:uc003 rdfs:label "UC-003 Return Book" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/use_cases/UC-003-return-book.md> .
+lib:openQuestions rdfs:label "Open questions" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/open_questions.md> .
+lib:architecture rdfs:label "Architecture: Package Structure" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/docs/architecture.md> .
+lib:v001 rdfs:label "Migration V001__create_app_user.sql" ;
+  prov:atLocation <https://github.com/AI-Unified-Process/book-library/blob/007e2563f44e1aefc1504379eb3f0be018208cff/src/main/resources/db/migration/V001__create_app_user.sql> .
+
+# The requirements, as the catalog states them.
+
+lib:FR-001 a app:Requirement ; app:id "FR-001" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-001 Search Catalog" ;
+  prov:value "As a member, I want to search the catalog by title, author, or ISBN so that I can find a book without asking the librarian." .
+lib:FR-002 a app:Requirement ; app:id "FR-002" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-002 Show Availability" ;
+  prov:value "As a member, I want to see the number of available copies of each book in the search result so that I know whether I can borrow it now." .
+lib:FR-003 a app:Requirement ; app:id "FR-003" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-003 Borrow Book" ;
+  prov:value "As a member, I want to borrow an available copy of a book so that I can take it home." .
+lib:FR-004 a app:Requirement ; app:id "FR-004" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-004 Return Book" ;
+  prov:value "As a member, I want to return a book I borrowed so that the copy is available to other members again." .
+lib:FR-005 a app:Requirement ; app:id "FR-005" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-005 My Active Loans" ;
+  prov:value "As a member, I want to see my active loans with the date I borrowed each book so that I know which books I still have." ;
+  app:laterRelease "UC-004 View My Loans, after release 1.0." .
+lib:FR-006 a app:Requirement ; app:id "FR-006" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-006 My Loan History" ;
+  prov:value "As a member, I want to see my loan history with the borrow and return date of each loan so that I can look up which books I have read." ;
+  app:laterRelease "UC-004 View My Loans, after release 1.0." .
+lib:FR-007 a app:Requirement ; app:id "FR-007" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-007 Librarian Search" ;
+  prov:value "As a librarian, I want to search the catalog by title, author, or ISBN so that I can help a member find a book." .
+lib:FR-008 a app:Requirement ; app:id "FR-008" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-008 All Active Loans" ;
+  prov:value "As a librarian, I want to see all active loans with the member, the book, and the borrow date so that I know at any time who has which book." ;
+  app:laterRelease "UC-005 View Active Loans, after release 1.0." .
+lib:FR-009 a app:Requirement ; app:id "FR-009" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-009 Add Book" ;
+  prov:value "As a librarian, I want to add a book with title, author, ISBN, and number of copies to the catalog so that members can find and borrow it." ;
+  app:laterRelease "UC-006 Manage Catalog, after release 1.0." .
+lib:FR-010 a app:Requirement ; app:id "FR-010" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-010 Edit Book" ;
+  prov:value "As a librarian, I want to change the title, author, ISBN, and number of copies of a book so that the catalog matches the books on the shelf." ;
+  app:laterRelease "UC-006 Manage Catalog, after release 1.0." .
+lib:FR-011 a app:Requirement ; app:id "FR-011" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-011 Create Member" ;
+  prov:value "As a librarian, I want to create a member with name, email, username, and initial password so that the person can sign in and borrow books." .
+lib:FR-012 a app:Requirement ; app:id "FR-012" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-012 Edit Member" ;
+  prov:value "As a librarian, I want to change the name and email of a member so that the member data stays correct." ;
+  app:laterRelease "UC-007 Manage Members, after release 1.0." .
+lib:FR-013 a app:Requirement ; app:id "FR-013" ; app:kind app:Functional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "FR-013 List Members" ;
+  prov:value "As a librarian, I want to see a list of all members with name, email, and username so that I can find the member I want to edit." ;
+  app:laterRelease "UC-007 Manage Members, after release 1.0." .
+
+lib:NFR-001 a app:Requirement ; app:id "NFR-001" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-001 Search Response Time" ;
+  prov:value "95% of catalog searches show their result within 1 second, with up to 10,000 books in the catalog." ;
+  app:outsideTheModel "A response time of the whole system: a load test verifies it." .
+lib:NFR-002 a app:Requirement ; app:id "NFR-002" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-002 Concurrent Users" ;
+  prov:value "The system supports 120 signed-in users at the same time without exceeding the response time of NFR-001." ;
+  app:outsideTheModel "A load of the whole system: a load test verifies it." .
+lib:NFR-003 a app:Requirement ; app:id "NFR-003" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-003 Sign-In Required" ;
+  prov:value "Every screen except the sign-in screen requires a signed-in user account; a request without one is redirected to the sign-in screen." .
+lib:NFR-004 a app:Requirement ; app:id "NFR-004" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-004 Librarian-Only Screens" ;
+  prov:value "The screens Active Loans, Manage Catalog, and Manage Members are reachable only by a user account with the role Librarian; any other user account gets an access denied response." ;
+  app:laterRelease "The screens of UC-005 to UC-007, after release 1.0." .
+lib:NFR-005 a app:Requirement ; app:id "NFR-005" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-005 Member-Only Screens" ;
+  prov:value "The screens Borrow Book, Return Book, and My Loans are reachable only by a user account with the role Member; any other user account gets an access denied response." .
+lib:NFR-006 a app:Requirement ; app:id "NFR-006" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-006 Password Storage" ;
+  prov:value "Passwords are stored only as a salted one-way hash; no password appears in plain text in the database or in the log files." .
+lib:NFR-007 a app:Requirement ; app:id "NFR-007" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-007 Loan Traceability" ;
+  prov:value "100% of loans record the member, the book, the date and time of borrowing, and, once returned, the date and time of the return." .
+lib:NFR-008 a app:Requirement ; app:id "NFR-008" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-008 Up-to-Date Loan View" ;
+  prov:value "The Active Loans screen shows every borrow and return that was saved before the librarian opened or refreshed the screen." ;
+  app:laterRelease "UC-005 View Active Loans, after release 1.0." .
+lib:NFR-009 a app:Requirement ; app:id "NFR-009" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-009 Borrowing Clicks" ;
+  prov:value "A member borrows a book from the search result with at most two clicks (select, confirm)." ;
+  app:outsideTheModel "How a screen offers an action: the generator of the views meets it (a row action and a confirmation)." .
+lib:NFR-010 a app:Requirement ; app:id "NFR-010" ; app:kind app:NonFunctional ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "NFR-010 Package Rules" ;
+  prov:value "The package rules of docs/architecture.md are checked by automated architecture tests; every violation fails the build (`./mvnw test`)." ;
+  app:outsideTheModel "A rule of the code: the generators place their files by app:feature, and the ArchUnit tests of the starter check it." .
+
+lib:C-001 a app:Requirement ; app:id "C-001" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-001 Runtime Platform" ; prov:value "The application runs on Java 25." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-002 a app:Requirement ; app:id "C-002" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-002 Application Framework" ; prov:value "The application is built with Spring Boot 4.1." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-003 a app:Requirement ; app:id "C-003" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-003 UI Framework" ; prov:value "The user interface is built with Vaadin Flow 25 as a server-side web UI." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-004 a app:Requirement ; app:id "C-004" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-004 Data Access" ; prov:value "Data access uses jOOQ." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-005 a app:Requirement ; app:id "C-005" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-005 Database" ; prov:value "Data is stored in PostgreSQL 18." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-006 a app:Requirement ; app:id "C-006" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-006 Schema Migrations" ; prov:value "Every database schema change is a versioned Flyway migration." ;
+  app:outsideTheModel "A technology: the generators target it." .
+lib:C-007 a app:Requirement ; app:id "C-007" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-007 Existing Authentication" ;
+  prov:value "Sign-in uses the Spring Security setup and the `app_user` table of the starter project; `app_user` holds authentication data only." .
+lib:C-008 a app:Requirement ; app:id "C-008" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-008 No Payments" ; prov:value "The system handles no payments and no fines." ;
+  app:outsideTheModel "A non-goal: the model has no payment and no fine." .
+lib:C-009 a app:Requirement ; app:id "C-009" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-009 No Reservations" ; prov:value "The system offers no reservations and no waiting lists." ;
+  app:outsideTheModel "A non-goal: the model has no reservation." .
+lib:C-010 a app:Requirement ; app:id "C-010" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-010 Single Branch" ; prov:value "The system serves one library with one location; there is no multi-branch support." ;
+  app:outsideTheModel "A non-goal: the model has no branch." .
+lib:C-011 a app:Requirement ; app:id "C-011" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-011 Accounts by Librarian" ;
+  prov:value "Only the librarian creates user accounts; there is no self-service sign-up, no password reset, and no social login." ;
+  app:laterRelease "UC-007 Manage Members, where the librarian creates the accounts, after release 1.0." .
+lib:C-012 a app:Requirement ; app:id "C-012" ; app:kind app:Constraint ; prov:wasQuotedFrom lib:requirements ;
+  rdfs:label "C-012 Seeded Accounts" ;
+  prov:value "On first start the system contains one librarian user account (`librarian`) and one member user account (`alice`)." ;
+  app:outsideTheModel "Data, not knowledge: the starter seeds the two accounts." .
+
+# The passages of the other documents.
+
+lib:S-Glossary-Member a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Member" ;
+  prov:value "A person who borrows books from the library. Each member signs in with a user account the librarian created." .
+lib:S-Glossary-Librarian a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Librarian" ;
+  prov:value "The person who manages the catalog and the members and keeps the overview of all loans. A librarian does not borrow books." .
+lib:S-Glossary-UserAccount a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, User Account" ;
+  prov:value "The username, password, and role (Member or Librarian) a person signs in with. It holds no name or email; those belong to the member." .
+lib:S-Glossary-Catalog a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Catalog" ;
+  prov:value "The list of all books the library owns." .
+lib:S-Glossary-Book a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Book" ;
+  prov:value "A work in the catalog, identified by its ISBN, with a title, an author, and a number of copies." .
+lib:S-Glossary-Copy a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Copy" ;
+  prov:value "One physical specimen of a book on the shelf. The catalog records how many copies of each book the library owns." .
+lib:S-Glossary-AvailableCopy a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Available Copy" ;
+  prov:value "A copy of a book that is not part of an active loan. A member can borrow a book only while it has at least one available copy." .
+lib:S-Glossary-Loan a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Loan" ;
+  prov:value "The record that a member borrowed one copy of a book, with the date and time of borrowing and, once returned, of the return." .
+lib:S-Glossary-ActiveLoan a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Active Loan" ;
+  prov:value "A loan whose copy has not been returned yet." .
+lib:S-Glossary-LoanHistory a app:Source ; prov:wasQuotedFrom lib:glossary ; rdfs:label "Glossary, Loan History" ;
+  prov:value "The returned loans of a member." .
+
+lib:S-EM-Book a app:Source ; prov:wasQuotedFrom lib:entityModel ; rdfs:label "Entity model, BOOK" ;
+  prov:value "title Title of the book String 200 Not Null [...] author Author of the book; several authors separated by commas String 200 Not Null [...] isbn ISBN-13 of the book, 13 digits without hyphens String 13 Not Null, Unique [...] copies Number of copies the library owns Integer 10 Not Null, Min: 1, Max: 999 [...] The isbn consists of exactly 13 digits and ends with a valid ISBN-13 check digit." .
+lib:S-EM-Member a app:Source ; prov:wasQuotedFrom lib:entityModel ; rdfs:label "Entity model, MEMBER" ;
+  prov:value "user_id User account the member signs in with Long 19 Not Null, Unique, Foreign Key (APP_USER.id) [...] name Full name of the member String 100 Not Null [...] email Email address of the member String 100 Not Null, Unique, Format: Email [...] The email contains exactly one @ and no spaces, has at least one character before the @, and has a dot in the part after the @." .
+lib:S-EM-Loan a app:Source ; prov:wasQuotedFrom lib:entityModel ; rdfs:label "Entity model, LOAN" ;
+  prov:value "returned_at must not be before borrowed_at. The number of active loans (returned_at empty) of a book must not exceed the book's copies. A member has at most one active loan of the same book (member_id, book_id are unique together among the loans whose returned_at is empty)." .
+
+lib:S-UseCases a app:Source ; prov:wasQuotedFrom lib:useCaseDiagram ; rdfs:label "Use case diagram" ;
+  prov:value "Member: UC-001 Search Catalog, UC-002 Borrow Book, UC-003 Return Book, UC-004 View My Loans. Librarian: UC-001 Search Catalog, UC-005 View Active Loans, UC-006 Manage Catalog, UC-007 Manage Members." .
+
+lib:S-UC001-Main a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, Main Success Scenario" ;
+  prov:value "The system displays all books of the catalog with the columns Title, Author, ISBN, and Available Copies, sorted by title ascending." .
+lib:S-UC001-A1 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, A1: Catalog Is Empty" ;
+  prov:value "The system displays the message \"The catalog contains no books yet.\"" .
+lib:S-UC001-A2 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, A2: No Book Matches" ;
+  prov:value "The system displays the message \"No books match your search.\" instead of the list." .
+lib:S-UC001-A3 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, A3: Search Term Cleared" ;
+  prov:value "The system displays all books of the catalog again, as in step 2 (BR-002)." .
+lib:S-UC001-BR001 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, BR-001: Search Match" ;
+  prov:value "A book matches the search term when its title, author, or ISBN contains the search term, ignoring upper and lower case. Spaces before and after the search term are ignored." .
+lib:S-UC001-BR002 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, BR-002: Empty Search Term" ;
+  prov:value "A search term that is empty or contains only spaces lists all books of the catalog." .
+lib:S-UC001-BR003 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, BR-003: Available Copies" ;
+  prov:value "The number of available copies of a book is its number of copies minus the number of its active loans. A book without an available copy stays in the list and shows 0." .
+lib:S-UC001-BR004 a app:Source ; prov:wasQuotedFrom lib:uc001 ; rdfs:label "UC-001, BR-004: Sort Order" ;
+  prov:value "The books are listed in alphabetical order of their title, ascending, ignoring upper and lower case. Books with the same title are ordered by author, then by ISBN. Titles that differ only in upper and lower case count as the same title, and the author order ignores upper and lower case too." .
+
+lib:S-UC002-Main a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, Main Success Scenario" ;
+  prov:value "System records the loan with the member, the book, and the current date and time. System shows the message \"You borrowed <title>.\" and the new available copies of the book." .
+lib:S-UC002-A1 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, A1: No Copy Available" ;
+  prov:value "System shows the message \"All copies of <title> are on loan.\"" .
+lib:S-UC002-A2 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, A2: Book Already Borrowed" ;
+  prov:value "System shows the message \"You already have <title> at home.\"" .
+lib:S-UC002-A3 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, A3: Loan Limit Reached" ;
+  prov:value "System shows the message \"You have five books at home. Return one before you borrow another.\"" .
+lib:S-UC002-BR001 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, BR-001: Available Copy" ;
+  prov:value "A book can be borrowed only while its available copies are above zero." .
+lib:S-UC002-BR002 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, BR-002: One Loan per Book" ;
+  prov:value "A member has at most one active loan of the same book." .
+lib:S-UC002-BR003 a app:Source ; prov:wasQuotedFrom lib:uc002 ; rdfs:label "UC-002, BR-003: Loan Limit" ;
+  prov:value "A member has at most five active loans at the same time." .
+
+lib:S-LoanOrder a app:Source ; prov:wasQuotedFrom lib:loanRepository ; rdfs:label "LoanRepository, the order of the active loans" ;
+  prov:value ".orderBy(LOAN.BORROWED_AT, LOAN.ID)" .
+lib:S-ReturnBookView a app:Source ; prov:wasQuotedFrom lib:returnBookView ; rdfs:label "ReturnBookView, the format of the borrow date" ;
+  prov:value "private static final DateTimeFormatter BORROWED_AT_FORMAT = DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm\");" .
+lib:S-UC003-Main a app:Source ; prov:wasQuotedFrom lib:uc003 ; rdfs:label "UC-003, Main Success Scenario" ;
+  prov:value "System shows the active loans of the member, each with the title and author of the book and the date and time of the borrowing. [...] System records the current date and time as the return of the loan. System shows the message \"You returned <title>.\"" .
+lib:S-UC003-A1 a app:Source ; prov:wasQuotedFrom lib:uc003 ; rdfs:label "UC-003, A1: No active loan" ;
+  prov:value "System shows the message \"You have no books at home.\"" .
+lib:S-UC003-BR002 a app:Source ; prov:wasQuotedFrom lib:uc003 ; rdfs:label "UC-003, BR-002: Own loans only" ;
+  prov:value "A member returns only their own active loans. Nobody else records the return of a loan." .
+lib:S-UC003-Postconditions a app:Source ; prov:wasQuotedFrom lib:uc003 ; rdfs:label "UC-003, Success Postconditions" ;
+  prov:value "The loan is no longer active. It stays in the system as history, with the date and time of the borrowing and of the return." .
+
+lib:OQ-001 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-001: By which fields can the catalog be searched? (open in the original spec)" ;
+  prov:value "Assumed: The catalog is searched by title, author, or ISBN; FR-007 uses the same fields for the librarian." ;
+  app:alternative "The title only; further fields, such as a subject." .
+lib:OQ-005 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-005: Can a book have more than one author? (open in the original spec)" ;
+  prov:value "Assumed: One String attribute of 200 characters; several authors are separated by commas. There is no AUTHOR entity." ;
+  app:alternative "An entity AUTHOR, linked to BOOK many to many." .
+lib:OQ-006 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-006: One name or a first and a last name? (open in the original spec)" ;
+  prov:value "Assumed: One full name attribute of 100 characters." ;
+  app:alternative "A first name and a last name, for a list of members sorted by last name." .
+lib:OQ-007 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-007: Does a book need a mark for withdrawn? (open in the original spec)" ;
+  prov:value "Assumed: No. The model has no withdrawn attribute; a book stays in the catalog and in the search with all its loans. The catalog has no removal of books (FR-009 and FR-010 only add and edit), and BOOK.copies is at least 1." ;
+  app:alternative "A book is marked as withdrawn, hidden from the search, and keeps its loans." .
+lib:OQ-008 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-008: Does a member need a member number? (open in the original spec)" ;
+  prov:value "Assumed: No. The email, which no two members share, tells two members apart; the model has no member number." ;
+  app:alternative "A member number, for example one printed on a library card." .
+lib:OQ-009 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-009: Maximum length of a title (open in the original spec)" ;
+  prov:value "Assumed: 200 characters." .
+lib:OQ-010 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-010: Maximum length of an email address (open in the original spec)" ;
+  prov:value "Assumed: 100 characters." .
+lib:OQ-011 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-011: How does a search term match a book? (open in the original spec)" ;
+  prov:value "Assumed: A book matches when its title, author, or ISBN contains the search term anywhere, ignoring upper and lower case; spaces before and after the term are ignored." ;
+  rdfs:comment "UC-001 BR-001, status Done, states the same rule." ;
+  app:alternative "The title and the author must start with the term; the ISBN must match in full." .
+lib:OQ-012 a app:Source , app:Assumption ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-012: Which texts do the empty-catalog and no-match messages show? (open in the original spec)" ;
+  prov:value "Assumed: A1 shows \"The catalog contains no books yet.\"; A2 shows \"No books match your search.\"" .
+lib:OQ-013 a app:Source ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-013: Do the tie-breakers of the sort order also ignore case? (resolved in the original spec)" ;
+  prov:value "Titles that differ only in upper and lower case count as the same title; the author order ignores upper and lower case too; the ISBN orders the rest." .
+lib:OQ-014 a app:Source ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-014: Which email format must the database accept? (resolved in the original spec)" ;
+  prov:value "A minimal CHECK: one @, no spaces, a non-empty local part, and a dot in the domain." .
+lib:OQ-015 a app:Source ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-015: Can the librarian record the return of a book for a member? (resolved in the original spec)" ;
+  prov:value "Only the member. The return box is emptied every evening, and the members record their returns the next morning. I do not want to record returns for others." .
+lib:OQ-017 a app:Source ; prov:wasQuotedFrom lib:openQuestions ; rdfs:label "OQ-017: Can a signed-in member without a member record borrow a book? (resolved in the original spec)" ;
+  prov:value "Not a flow of UC-002. Every member account is created together with its member record (UC-007). The service rejects the call as an error." .
+
+lib:S-Arch-Features a app:Source ; prov:wasQuotedFrom lib:architecture ; rdfs:label "Architecture, Layout" ;
+  prov:value "Borrowing and returning both live in loan because they operate on the same aggregate." .
+lib:S-Arch-Identity a app:Source ; prov:wasQuotedFrom lib:architecture ; rdfs:label "Architecture, Security, Model" ;
+  prov:value "A librarian is an app_user with role LIBRARIAN and no member row." .
+lib:S-V001 a app:Source ; prov:wasQuotedFrom lib:v001 ; rdfs:label "Migration V001" ;
+  prov:value "username VARCHAR(60) NOT NULL UNIQUE, password_hash VARCHAR(120) NOT NULL, role VARCHAR(20) NOT NULL CHECK (role IN ('MEMBER', 'LIBRARIAN'))" .
+
+# Interpretations: what the specification does not decide, and the model must.
+
+lib:I-Collation a app:Interpretation ;
+  rdfs:label "Alphabetical order: a letter with an accent is beside the letter without it" ;
+  rdfs:comment "UC-001 BR-004 asks for the alphabetical order without regard to case. It does not say where a letter with an accent goes. The application puts \"Ö\" beside \"O\", so \"Ölberg\" comes before \"Refactoring\". This order does not depend on the database. (Technical name: the Unicode root collation.)" ;
+  app:alternative "\"Ö\" after \"Z\"; the order of the database, as in the finished application of the tutorial." ;
+  prov:wasDerivedFrom lib:S-UC001-BR004 , lib:OQ-013 .
+
+lib:I-LoanOrder a app:Interpretation ;
+  rdfs:label "The active loans of a member: the oldest first" ;
+  rdfs:comment "No document gives the order of the loans in the return view. The finished application sorts them by the date and time of borrowing, the oldest first. The model takes the same order." ;
+  app:alternative "The newest first; by title." ;
+  prov:wasDerivedFrom lib:S-LoanOrder .
+
+lib:I-DateTimePattern a app:Interpretation ;
+  rdfs:label "Dates and times are shown as yyyy-MM-dd HH:mm" ;
+  rdfs:comment "No document says how a view shows a date and a time. The finished application shows the borrow date of a loan as \"2026-09-10 11:00\", and its test of UC-003 asks for that text. The model takes the same pattern (app:dateTimePattern) for every view." ;
+  app:alternative "The format of the browser's locale; the date only." ;
+  prov:wasDerivedFrom lib:S-ReturnBookView .
+
+# Open points: open in the specification too.
+
+lib:OP-IsbnWithHyphens a app:OpenPoint ;
+  rdfs:label "An ISBN typed with hyphens in the search" ;
+  rdfs:comment "OQ-011 leaves open whether an ISBN typed with hyphens (978-3-16-148410-0) matches the stored 13 digits. The model finds it only without hyphens." ;
+  prov:wasDerivedFrom lib:OQ-011 .

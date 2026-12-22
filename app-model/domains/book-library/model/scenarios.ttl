@@ -1,0 +1,203 @@
+# The scenarios of the Book Library, on the test data of the tutorial's finished application
+# (data/tutorial-data.ttl). The vocabulary is in core/vocabulary/scenario.ttl.
+#
+# For UC-001 to UC-003, each scenario repeats one or more tests of the finished application
+# (sc:basedOn), with its steps and on its data. The expected results are in scenarios.expected.txt: the
+# reference engine must give them (BookLibraryTest). The generated test of a stack does the same steps
+# and must give what the engine gives.
+#
+# Not here, because no step can do them yet:
+#   UC001SearchCatalogTest.empty_catalog_shows_the_message: it needs a catalog without books (a step
+#   cannot remove data). BookLibraryTest has it.
+# The test of a stack compares the rows only: the columns and the texts of an empty list are parts of its
+# view, and the tutorial's tests check them.
+
+@prefix sc:   <https://example.org/scenario#> .
+@prefix s:    <https://example.org/book-library-scenarios#> .
+@prefix lib:  <https://example.org/book-library#> .
+@prefix d:    <https://example.org/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ---------------------------------------------------------------------------
+# UC-001 Search Catalog
+# ---------------------------------------------------------------------------
+
+s:catalog_lists_all_books a sc:Scenario ;
+  rdfs:label "catalog lists all books sorted by title then author then isbn" ;
+  sc:useCase lib:UC001 ;
+  sc:basedOn "UC001SearchCatalogTest.catalog_lists_all_books_sorted_by_title_then_author_then_isbn" ,
+    "UC001SearchCatalogTest.first_row_shows_title_author_isbn_and_available_copies" ,
+    "UC001SearchCatalogTest.available_copies_are_the_copies_minus_the_active_loans_only" ,
+    "UC001SearchCatalogTest.book_without_an_available_copy_stays_in_the_list_and_shows_zero" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ] ) .
+
+s:search_matches_the_title a sc:Scenario ;
+  rdfs:label "search term matches the title" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:FR-001 ;
+  sc:basedOn "UC001SearchCatalogTest.search_term_matches_the_title" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "code" ] ) .
+
+s:search_matches_the_author_ignoring_case a sc:Scenario ;
+  rdfs:label "search term matches the author ignoring case" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:OQ-001 , lib:OQ-011 ;
+  sc:basedOn "UC001SearchCatalogTest.search_term_matches_the_author_ignoring_case" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "FOWLER" ] ) .
+
+s:search_matches_a_part_of_the_isbn a sc:Scenario ;
+  rdfs:label "search term matches a part of the isbn" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:OQ-001 , lib:OQ-011 , lib:OP-IsbnWithHyphens ;
+  sc:basedOn "UC001SearchCatalogTest.search_term_matches_a_part_of_the_isbn" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "0321125217" ] ) .
+
+s:spaces_around_the_search_term_are_ignored a sc:Scenario ;
+  rdfs:label "spaces before and after the search term are ignored" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:OQ-011 ;
+  sc:basedOn "UC001SearchCatalogTest.spaces_before_and_after_the_search_term_are_ignored" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "  fowler  " ] ) .
+
+s:matching_books_keep_the_order a sc:Scenario ;
+  rdfs:label "matching books are listed in the same order" ;
+  sc:useCase lib:UC001 ;
+  sc:basedOn "UC001SearchCatalogTest.matching_books_are_listed_in_the_same_order" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "Martin" ] ) .
+
+s:search_without_a_match a sc:Scenario ;
+  rdfs:label "search without a match shows no rows" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:FR-001 , lib:OQ-012 ;
+  sc:basedOn "UC001SearchCatalogTest.search_without_a_match_shows_the_message_instead_of_the_list" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "no such book" ] ) .
+
+s:clearing_the_search_lists_all_books a sc:Scenario ;
+  rdfs:label "clearing the search term lists all books" ;
+  sc:useCase lib:UC001 ;
+  sc:basedOn "UC001SearchCatalogTest.clearing_the_search_term_lists_all_books" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "code" ]
+             [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "" ] ) .
+
+s:search_of_only_spaces_lists_all_books a sc:Scenario ;
+  rdfs:label "search term of only spaces lists all books" ;
+  sc:useCase lib:UC001 ;
+  sc:basedOn "UC001SearchCatalogTest.search_term_of_only_spaces_lists_all_books" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "   " ] ) .
+
+# I-Collation. Not a test of the tutorial: accents are a secondary difference ("Ölberg" before "Zen"), and
+# with case ignored, the same title in other case lets the author decide.
+s:titles_follow_the_unicode_root_collation a sc:Scenario ;
+  rdfs:label "titles are ordered by the unicode root collation" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:I-Collation ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:SearchCatalog ] ) .
+d:book-951 sc:givenFor s:titles_follow_the_unicode_root_collation ;
+  a lib:Book ; lib:title "Zen and the Art of Motorcycle Maintenance" ; lib:author "Robert M. Pirsig" ; lib:isbn "9780060839871" ; lib:copies 1 .
+d:book-952 sc:givenFor s:titles_follow_the_unicode_root_collation ;
+  a lib:Book ; lib:title "Ölberg" ; lib:author "Anna Weiss" ; lib:isbn "9783161484100" ; lib:copies 1 .
+d:book-953 sc:givenFor s:titles_follow_the_unicode_root_collation ;
+  a lib:Book ; lib:title "clean code" ; lib:author "Aaron Able" ; lib:isbn "9780306406157" ; lib:copies 1 .
+
+s:librarian_reaches_the_catalog a sc:Scenario ;
+  rdfs:label "signed in librarian reaches the catalog" ;
+  sc:useCase lib:UC001 ;
+  sc:shows lib:FR-007 ;
+  sc:basedOn "UC001SearchCatalogTest.signed_in_librarian_reaches_the_catalog" ;
+  sc:steps ( [ sc:as d:user-librarian ; sc:open lib:SearchCatalog ] ) .
+
+# ---------------------------------------------------------------------------
+# UC-002 Borrow Book
+# ---------------------------------------------------------------------------
+
+s:member_borrows_a_book a sc:Scenario ;
+  rdfs:label "member borrows a book with an available copy" ;
+  sc:useCase lib:UC002 ;
+  sc:shows lib:FR-002 , lib:FR-003 ;
+  sc:basedOn "UC002BorrowBookTest.member_borrows_a_book_with_an_available_copy" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:do lib:BorrowBook ; sc:on d:book-902 ]
+             [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "Pragmatic" ]
+             [ sc:as d:user-911 ; sc:open lib:ReturnBooks ] ) .
+
+s:no_copy_available a sc:Scenario ;
+  rdfs:label "borrowing a book without an available copy is rejected" ;
+  sc:useCase lib:UC002 ;
+  sc:shows lib:FR-003 ;
+  sc:basedOn "UC002BorrowBookTest.borrowing_a_book_without_an_available_copy_is_rejected" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:do lib:BorrowBook ; sc:on d:book-906 ]
+             [ sc:as d:user-911 ; sc:open lib:SearchCatalog ; sc:search "Domain" ] ) .
+
+s:book_already_borrowed a sc:Scenario ;
+  rdfs:label "borrowing a book the member already has is rejected" ;
+  sc:useCase lib:UC002 ;
+  sc:shows lib:FR-003 ;
+  sc:basedOn "UC002BorrowBookTest.borrowing_a_book_the_member_already_has_is_rejected" ;
+  sc:steps ( [ sc:as d:user-913 ; sc:do lib:BorrowBook ; sc:on d:book-916 ] ) .
+
+s:loan_limit_reached a sc:Scenario ;
+  rdfs:label "member with five active loans cannot borrow a sixth book" ;
+  sc:useCase lib:UC002 ;
+  sc:shows lib:FR-003 ;
+  sc:basedOn "UC002BorrowBookTest.member_with_five_active_loans_cannot_borrow_a_sixth_book" ;
+  sc:steps ( [ sc:as d:user-912 ; sc:do lib:BorrowBook ; sc:on d:book-902 ]
+             [ sc:as d:user-912 ; sc:open lib:SearchCatalog ; sc:search "Pragmatic" ] ) .
+
+s:librarian_cannot_borrow a sc:Scenario ;
+  rdfs:label "a librarian cannot borrow" ;
+  sc:useCase lib:UC002 ;
+  sc:steps ( [ sc:as d:user-librarian ; sc:do lib:BorrowBook ; sc:on d:book-902 ] ) .
+
+# OQ-017: an account with the role Member but no member record. Not a flow: the call is an error.
+s:account_without_a_member_record a sc:Scenario ;
+  rdfs:label "an account without a member record is an error" ;
+  sc:useCase lib:UC002 ;
+  sc:steps ( [ sc:as d:user-999 ; sc:do lib:BorrowBook ; sc:on d:book-902 ] ) .
+d:user-999 sc:givenFor s:account_without_a_member_record ;
+  a lib:Account ; lib:username "nomember" ; lib:password "nomember" ; lib:role lib:memberRole .
+
+# ---------------------------------------------------------------------------
+# UC-003 Return Book
+# ---------------------------------------------------------------------------
+
+s:return_view_lists_the_active_loans a sc:Scenario ;
+  rdfs:label "return view lists the active loans of the member" ;
+  sc:useCase lib:UC003 ;
+  sc:shows lib:NFR-007 , lib:I-LoanOrder , lib:I-DateTimePattern ;
+  sc:basedOn "UC003ReturnBookTest.return_view_lists_the_active_loans_of_the_member_with_title_author_and_borrowing" ;
+  sc:steps ( [ sc:as d:user-921 ; sc:open lib:ReturnBooks ] ) .
+
+s:member_returns_a_book a sc:Scenario ;
+  rdfs:label "member returns a book" ;
+  sc:useCase lib:UC003 ;
+  sc:shows lib:FR-004 ;
+  sc:basedOn "UC003ReturnBookTest.member_returns_a_book" ;
+  sc:steps ( [ sc:as d:user-921 ; sc:do lib:ReturnBook ; sc:on d:loan-921 ]
+             [ sc:as d:user-921 ; sc:open lib:ReturnBooks ]
+             [ sc:as d:user-921 ; sc:open lib:SearchCatalog ; sc:search "Specification" ] ) .
+
+s:borrow_again_after_the_return a sc:Scenario ;
+  rdfs:label "after the return the member can borrow the book again" ;
+  sc:useCase lib:UC003 ;
+  sc:basedOn "UC003ReturnBookTest.after_the_return_the_member_can_borrow_the_book_again" ;
+  sc:steps ( [ sc:as d:user-921 ; sc:do lib:ReturnBook ; sc:on d:loan-921 ]
+             [ sc:as d:user-921 ; sc:do lib:BorrowBook ; sc:on d:book-921 ]
+             [ sc:as d:user-921 ; sc:open lib:ReturnBooks ] ) .
+
+s:member_without_an_active_loan a sc:Scenario ;
+  rdfs:label "member without an active loan sees no rows" ;
+  sc:useCase lib:UC003 ;
+  sc:shows lib:FR-004 ;
+  sc:basedOn "UC003ReturnBookTest.member_without_an_active_loan_sees_the_message" ;
+  sc:steps ( [ sc:as d:user-911 ; sc:open lib:ReturnBooks ] ) .
+
+# BR-002: the loan of another member is not found.
+s:loan_of_another_member a sc:Scenario ;
+  rdfs:label "the loan of another member is not found" ;
+  sc:useCase lib:UC003 ;
+  sc:steps ( [ sc:as d:user-911 ; sc:do lib:ReturnBook ; sc:on d:loan-921 ] ) .
+
+s:returned_loan a sc:Scenario ;
+  rdfs:label "a returned loan is not found" ;
+  sc:useCase lib:UC003 ;
+  sc:steps ( [ sc:as d:user-921 ; sc:do lib:ReturnBook ; sc:on d:loan-923 ]
+             [ sc:as d:user-921 ; sc:open lib:ReturnBooks ] ) .

@@ -1,0 +1,17 @@
+# The answers of the acceptance page, one for each requirement or decision.
+
+@prefix app: <https://example.org/app#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[] a app:Answer ; app:about <https://example.org/book-library#OQ-011> ; app:answer "confirm" ;
+  rdfs:comment "Confirmed before the acceptance page existed." ;
+  app:on "2026-12-20"^^xsd:date ; app:seen "2b23527d59f9" .
+
+[] a app:Answer ; app:about <https://example.org/book-library#I-Collation> ; app:answer "confirm" ;
+  rdfs:comment "Confirmed before the acceptance page existed." ;
+  app:on "2026-12-20"^^xsd:date ; app:seen "6cd14f628263" .
+
+[] a app:Answer ; app:about <https://example.org/book-library#I-DateTimePattern> ; app:answer "confirm" ;
+  rdfs:comment "Confirmed before the acceptance page existed." ;
+  app:on "2026-12-20"^^xsd:date ; app:seen "f93a5c2bd059" .

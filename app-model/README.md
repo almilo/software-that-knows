@@ -19,16 +19,21 @@ app-model/
 │   └── relational/        the model as tables, its SPARQL as PostgreSQL, the migration
 ├── stacks/
 │   └── spring-vaadin/     the generator for Spring Boot, Vaadin, jOOQ and PostgreSQL
-├── domains/               (none yet) domains/<domain>/: the model, its data, scenarios and targets
+├── domains/
+│   └── book-library/      the model, its scenarios, its test data, its tests on the engine
+│       └── targets/
+│           └── spring-vaadin/   the mapping to the starter, the build, our own tests, the generated files
 └── review.sh              ./review.sh help: the steps of a review, demo first
 ```
 
-There is no domain yet: the core and the stack are tested on the fixture only.
+| Domain | Targets | Start with |
+| --- | --- | --- |
+| Book Library: the example application of the AI Unified Process tutorial, release 1.0 (UC-001 to UC-003) | `spring-vaadin` | [`domains/book-library/README.md`](domains/book-library/README.md) |
 
 How the rules are checked:
 
-- **Maven modules:** `core/engine` ← `core/relational` ← `stacks/*/generator`. A domain will have
-  no code that a stack or the core uses.
+- **Maven modules:** `core/engine` ← `core/relational` ← `stacks/*/generator`. A domain has no code
+  that a stack or the core uses.
 - **`NoDomainTest`:** each domain lists its words in `model/domain-words.txt`. No code of the core
   or of a stack may contain the words of any domain.
 - **`ModelChecks`:** the checks of a model (sources, requirements, interpretations, reachable

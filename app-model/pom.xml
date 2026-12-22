@@ -18,6 +18,8 @@
         <module>core/engine</module>
         <module>core/relational</module>
         <module>stacks/spring-vaadin/generator</module>
+        <module>domains/book-library/engine-tests</module>
+        <module>domains/book-library/targets/spring-vaadin</module>
     </modules>
 
     <properties>

@@ -1,0 +1,75 @@
+# The test data of the tutorial's finished application (branch complete, commit 007e256), in Turtle:
+# src/test/resources/db/migration/R__uc001_search_catalog.sql, R__uc002_borrow_book.sql and
+# R__uc003_return_book.sql, with the same ids, and the librarian that the starter seeds (C-012).
+# The times have no time zone, as the TIMESTAMP columns there.
+
+@prefix d:   <https://example.org/data#> .
+@prefix lib: <https://example.org/book-library#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Seeded by the starter (SecuritySeed).
+d:user-librarian a lib:Account ; lib:username "librarian" ; lib:password "librarian" ; lib:role lib:librarianRole .
+
+# R__uc001_search_catalog.sql: two members, eight books, four loans.
+#   1 Clean Code                            Robert C. Martin  9780132350884  copies 3, 1 active + 1 returned loan -> 2
+#   2 Domain-Driven Design                  Eric Evans        9780321125217  copies 2, 2 active loans            -> 0
+#   3 eXtreme Programming Explained         Kent Beck         9780321278654  copies 1                            -> 1
+#   4 Refactoring                           Martin Fowler     9780134757599  copies 4                            -> 4
+#   5 Refactoring                           Martin Fowler     9780201485677  copies 1                            -> 1
+#   6 The Pragmatic Programmer              Andrew Hunt       9780201616224  copies 1                            -> 1
+#   7 The Pragmatic Programmer              David Thomas      9780135957059  copies 2                            -> 2
+#   8 Working Effectively with Legacy Code  Michael Feathers  9780131177055  copies 1                            -> 1
+d:user-901 a lib:Account ; lib:username "uc001-reader-1" ; lib:password "no-password" ; lib:role lib:memberRole .
+d:user-902 a lib:Account ; lib:username "uc001-reader-2" ; lib:password "no-password" ; lib:role lib:memberRole .
+d:member-901 a lib:Member ; lib:account d:user-901 ; lib:name "Uma Reader" ; lib:email "uma.reader@example.com" .
+d:member-902 a lib:Member ; lib:account d:user-902 ; lib:name "Ben Reader" ; lib:email "ben.reader@example.com" .
+
+d:book-901 a lib:Book ; lib:title "Working Effectively with Legacy Code" ; lib:author "Michael Feathers" ; lib:isbn "9780131177055" ; lib:copies 1 .
+d:book-902 a lib:Book ; lib:title "The Pragmatic Programmer" ; lib:author "David Thomas" ; lib:isbn "9780135957059" ; lib:copies 2 .
+d:book-903 a lib:Book ; lib:title "Refactoring" ; lib:author "Martin Fowler" ; lib:isbn "9780201485677" ; lib:copies 1 .
+d:book-904 a lib:Book ; lib:title "eXtreme Programming Explained" ; lib:author "Kent Beck" ; lib:isbn "9780321278654" ; lib:copies 1 .
+d:book-905 a lib:Book ; lib:title "The Pragmatic Programmer" ; lib:author "Andrew Hunt" ; lib:isbn "9780201616224" ; lib:copies 1 .
+d:book-906 a lib:Book ; lib:title "Domain-Driven Design" ; lib:author "Eric Evans" ; lib:isbn "9780321125217" ; lib:copies 2 .
+d:book-907 a lib:Book ; lib:title "Refactoring" ; lib:author "Martin Fowler" ; lib:isbn "9780134757599" ; lib:copies 4 .
+d:book-908 a lib:Book ; lib:title "Clean Code" ; lib:author "Robert C. Martin" ; lib:isbn "9780132350884" ; lib:copies 3 .
+
+d:loan-901 a lib:Loan ; lib:book d:book-908 ; lib:member d:member-901 ; lib:borrowedAt "2026-09-07T10:00:00"^^xsd:dateTime .
+d:loan-902 a lib:Loan ; lib:book d:book-908 ; lib:member d:member-902 ; lib:borrowedAt "2026-08-06T09:30:00"^^xsd:dateTime ;
+  lib:returnedAt "2026-08-20T16:00:00"^^xsd:dateTime .
+d:loan-903 a lib:Loan ; lib:book d:book-906 ; lib:member d:member-901 ; lib:borrowedAt "2026-09-15T14:00:00"^^xsd:dateTime .
+d:loan-904 a lib:Loan ; lib:book d:book-906 ; lib:member d:member-902 ; lib:borrowedAt "2026-09-17T11:15:00"^^xsd:dateTime .
+
+# R__uc002_borrow_book.sql: Alice has no active loan; Bob has five (BR-003 reached); Carla has one,
+# of The Mythical Man-Month (BR-002).
+d:user-911 a lib:Account ; lib:username "alice" ; lib:password "alice" ; lib:role lib:memberRole .
+d:user-912 a lib:Account ; lib:username "bob" ; lib:password "bob" ; lib:role lib:memberRole .
+d:user-913 a lib:Account ; lib:username "carla" ; lib:password "carla" ; lib:role lib:memberRole .
+d:member-911 a lib:Member ; lib:account d:user-911 ; lib:name "Alice Keller" ; lib:email "alice.keller@example.com" .
+d:member-912 a lib:Member ; lib:account d:user-912 ; lib:name "Bob Meier" ; lib:email "bob.meier@example.com" .
+d:member-913 a lib:Member ; lib:account d:user-913 ; lib:name "Carla Rossi" ; lib:email "carla.rossi@example.com" .
+
+d:book-911 a lib:Book ; lib:title "Effective Java" ; lib:author "Joshua Bloch" ; lib:isbn "9780134685991" ; lib:copies 2 .
+d:book-912 a lib:Book ; lib:title "Growing Object-Oriented Software, Guided by Tests" ; lib:author "Steve Freeman" ; lib:isbn "9780321503626" ; lib:copies 2 .
+d:book-913 a lib:Book ; lib:title "Java Concurrency in Practice" ; lib:author "Brian Goetz" ; lib:isbn "9780321349606" ; lib:copies 2 .
+d:book-914 a lib:Book ; lib:title "Release It!" ; lib:author "Michael T. Nygard" ; lib:isbn "9781680502398" ; lib:copies 2 .
+d:book-915 a lib:Book ; lib:title "Test-Driven Development" ; lib:author "Kent Beck" ; lib:isbn "9780321146533" ; lib:copies 2 .
+d:book-916 a lib:Book ; lib:title "The Mythical Man-Month" ; lib:author "Frederick P. Brooks" ; lib:isbn "9780201835953" ; lib:copies 2 .
+
+d:loan-911 a lib:Loan ; lib:member d:member-912 ; lib:book d:book-911 ; lib:borrowedAt "2026-09-07T10:00:00"^^xsd:dateTime .
+d:loan-912 a lib:Loan ; lib:member d:member-912 ; lib:book d:book-912 ; lib:borrowedAt "2026-09-07T10:05:00"^^xsd:dateTime .
+d:loan-913 a lib:Loan ; lib:member d:member-912 ; lib:book d:book-913 ; lib:borrowedAt "2026-09-08T15:20:00"^^xsd:dateTime .
+d:loan-914 a lib:Loan ; lib:member d:member-912 ; lib:book d:book-914 ; lib:borrowedAt "2026-09-08T15:25:00"^^xsd:dateTime .
+d:loan-915 a lib:Loan ; lib:member d:member-912 ; lib:book d:book-915 ; lib:borrowedAt "2026-09-08T15:30:00"^^xsd:dateTime .
+d:loan-916 a lib:Loan ; lib:member d:member-913 ; lib:book d:book-916 ; lib:borrowedAt "2026-09-09T09:30:00"^^xsd:dateTime .
+
+# R__uc003_return_book.sql: Dora has two active loans and one returned loan.
+d:user-921 a lib:Account ; lib:username "dora" ; lib:password "dora" ; lib:role lib:memberRole .
+d:member-921 a lib:Member ; lib:account d:user-921 ; lib:name "Dora Weber" ; lib:email "dora.weber@example.com" .
+
+d:book-921 a lib:Book ; lib:title "Specification by Example" ; lib:author "Gojko Adzic" ; lib:isbn "9781617290084" ; lib:copies 1 .
+d:book-922 a lib:Book ; lib:title "User Story Mapping" ; lib:author "Jeff Patton" ; lib:isbn "9781491904909" ; lib:copies 2 .
+
+d:loan-921 a lib:Loan ; lib:member d:member-921 ; lib:book d:book-921 ; lib:borrowedAt "2026-09-10T11:00:00"^^xsd:dateTime .
+d:loan-922 a lib:Loan ; lib:member d:member-921 ; lib:book d:book-922 ; lib:borrowedAt "2026-09-12T17:45:00"^^xsd:dateTime .
+d:loan-923 a lib:Loan ; lib:member d:member-921 ; lib:book d:book-922 ; lib:borrowedAt "2026-07-01T09:00:00"^^xsd:dateTime ;
+  lib:returnedAt "2026-07-15T10:30:00"^^xsd:dateTime .

@@ -1,0 +1,25 @@
+# What the generator cannot take from the model or from its conventions: how the model meets the
+# tutorial's starter project. It holds no knowledge of the domain.
+#
+# Conventions of the generator (no entry needed): a table is the snake case of the entity's local
+# name; a column the snake case of the property's local name, with "_id" for a reference; the key is
+# "id" from the sequence <table>_seq.
+
+@prefix map: <https://example.org/map#> .
+@prefix lib: <https://example.org/book-library#> .
+
+# The Java packages of the starter, and its sequences, which start at 1000 (V001).
+lib: map:basePackage "ai.unified.process.demo.book.library" ;
+  map:sequenceStart 1000 .
+
+# The user account is the starter's table app_user (V001); a member refers to it by user_id.
+lib:Account map:table "app_user" .
+lib:password map:column "password_hash" .
+lib:account map:column "user_id" .
+
+# The starter signs an account in by its username (the tests of the scenarios do the same).
+lib:Account map:signIn lib:username .
+
+# The Java names of the return view in the starter's tests: ReturnBookView, with rows of ActiveLoan.
+lib:ReturnBooks map:javaName "ReturnBook" ;
+  map:rowType "ActiveLoan" .

@@ -94,8 +94,20 @@ depends on the time now does not run in Spring + Vaadin yet (not tried).
 
 [`eu-rent/`](eu-rent/rules.md): all 31 rules of EU-Rent, the car rental company of the SBVR specification. 5 fit the terms or a
 plain limit, 17 need a query by hand, 9 are not rules of a state (prices over time, or an activity that changes another thing).
-So the terms fit the domains that they were made for much better than this one. What is missing most is "if ... then".
-Booking a rental does not work: the generator cannot see which of the drivers books, and which values are known only later.
+So the terms fitted the domains that they were made for much better than this one. What was missing most was "if ... then":
+
+```turtle
+eu:R22 a rul:Rule ; rul:if ( [ rul:value eu:payment ; rul:is "points" ] ) ;
+  rul:value ( eu:renter eu:clubMember ) ; rul:is true .
+```
+
+"For each rental: if Payment is "points", then Club member of the Renter is yes." It says what is true, not what to do: conditions that are all true, and one
+conclusion. There is no "or", no "else" and no rule in a rule. With it, 15 of the 17 queries are not needed any more.
+
+[`blood/`](blood/rules.md) is the fair test of that: a law, the rules for blood donors in the EU, with the terms frozen. 6 of 40 rules fit the terms, 27 need a
+query, 7 cannot be checked. What is missing there is one pattern: no illness, vaccination or other thing of the same person in a period before.
+
+In EU-Rent, booking a rental does not work: the generator cannot see which of the drivers books, and which values are known only later.
 
 ## The vocabulary, and PROV-O
 

@@ -1,0 +1,24 @@
+# A state in which every rule is kept.
+@prefix d: <https://example.org/data#> .
+@prefix bd: <https://example.org/blood#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+d:whole-1 a bd:Component ; bd:componentName "whole blood" ; bd:cellular true . d:plasma-2 a bd:Component ; bd:componentName "apheresis plasma" ; bd:cellular false . d:platelets-3 a bd:Component ; bd:componentName "apheresis platelets" ; bd:cellular true .
+# The table of the law: a period of days or of months from the recovery. "exempt": the asterisk.
+d:other-10 a bd:Infection ; bd:infectionName "other" ; bd:deferDays 14 ; bd:exempt false .
+d:brucellosis-13 a bd:Infection ; bd:infectionName "Brucellosis" ; bd:deferMonths 24 ; bd:exempt true .
+d:osteomyelitis-14 a bd:Infection ; bd:infectionName "Osteomyelitis" ; bd:deferMonths 24 ; bd:exempt false .
+d:qfever-15 a bd:Infection ; bd:infectionName "Q fever" ; bd:deferMonths 24 ; bd:exempt true .
+d:syphilis-16 a bd:Infection ; bd:infectionName "Syphilis" ; bd:deferMonths 12 ; bd:exempt true .
+d:toxoplasmosis-17 a bd:Infection ; bd:infectionName "Toxoplasmosis" ; bd:deferMonths 6 ; bd:exempt true .
+d:tuberculosis-18 a bd:Infection ; bd:infectionName "Tuberculosis" ; bd:deferMonths 24 ; bd:exempt false .
+d:rheumatic-19 a bd:Infection ; bd:infectionName "Rheumatic fever" ; bd:deferMonths 24 ; bd:exempt false .
+d:fever-20 a bd:Infection ; bd:infectionName "Fever" ; bd:deferDays 14 ; bd:exempt false .
+d:flu-21 a bd:Infection ; bd:infectionName "Flu-like illness" ; bd:deferDays 14 ; bd:exempt false .
+d:malaria-23 a bd:Infection ; bd:infectionName "Malaria" ; bd:deferMonths 36 ; bd:exempt true .
+d:unknown-26 a bd:Infection ; bd:infectionName "Fever after a malarial area" ; bd:deferMonths 36 ; bd:monthsIfNegative 4 ; bd:exempt true .
+d:ann-61 a bd:Donor ; bd:donorName "Ann" ; bd:sex "female" ; bd:birthDate "1990-05-05T00:00:00"^^xsd:dateTime ; bd:minorByLaw false ; bd:malarialChildhood false .
+d:max-62 a bd:Donor ; bd:donorName "Max" ; bd:sex "male" ; bd:birthDate "1980-05-05T00:00:00"^^xsd:dateTime ; bd:minorByLaw false ; bd:malarialChildhood false .
+d:don-81 a bd:Donation ; bd:donor d:ann-61 ; bd:component d:whole-1 ; bd:givenAt "2026-12-20T09:00:00"^^xsd:dateTime ; bd:autologous false ; bd:exceptional false ; bd:onlyFractionation false ; bd:weight 50 ; bd:haemoglobin 125 .
+d:don-82 a bd:Donation ; bd:donor d:max-62 ; bd:component d:plasma-2 ; bd:givenAt "2026-12-20T09:00:00"^^xsd:dateTime ; bd:autologous false ; bd:exceptional false ; bd:onlyFractionation false ; bd:weight 80 ; bd:haemoglobin 120 ; bd:protein 60 .
+d:don-83 a bd:Donation ; bd:donor d:max-62 ; bd:component d:platelets-3 ; bd:givenAt "2026-10-20T09:00:00"^^xsd:dateTime ; bd:autologous false ; bd:exceptional false ; bd:onlyFractionation false ; bd:weight 80 ; bd:haemoglobin 135 ; bd:platelets 150 .
+d:analysis-91 a bd:ProteinAnalysis ; bd:analysedDonor d:max-62 ; bd:analysedAt "2025-12-20T09:00:00"^^xsd:dateTime .

@@ -1,0 +1,152 @@
+# Who can give blood: Directive 2004/33/EC, Annex III, parts 1 and 2.2 (rules.md). A test of a model, not medical advice.
+@prefix bd:   <https://example.org/blood#> .
+@prefix rul:  <https://example.org/rules#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/blood/domain> a owl:Ontology ; sh:declare [ sh:prefix "bd" ; sh:namespace "https://example.org/blood#"^^xsd:anyURI ] , [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+bd:Component a owl:Class ; rdfs:label "Component"@en .
+bd:ComponentShape sh:targetClass bd:Component ; sh:property
+    [ sh:path bd:componentName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Component"@en ] ,
+    [ sh:path bd:cellular ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Has blood cells"@en ] .
+
+bd:Infection a owl:Class ; rdfs:label "Infection"@en .
+bd:InfectionShape sh:targetClass bd:Infection ; sh:property
+    [ sh:path bd:infectionName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Infection"@en ] ,
+    [ sh:path bd:deferDays ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 2 ; sh:name "Days to wait"@en ] ,
+    [ sh:path bd:deferMonths ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 3 ; sh:name "Months to wait"@en ] ,
+    [ sh:path bd:monthsIfNegative ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 4 ; sh:name "Months to wait with a negative test"@en ] ,
+    [ sh:path bd:exempt ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 5 ; sh:name "Not for fractionation"@en ] .
+
+bd:Donor a owl:Class ; rdfs:label "Donor"@en .
+bd:DonorShape sh:targetClass bd:Donor ; sh:property
+    [ sh:path bd:donorName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Name"@en ] ,
+    [ sh:path bd:sex ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Sex"@en ] ,
+    [ sh:path bd:birthDate ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Date of birth"@en ] ,
+    [ sh:path bd:minorByLaw ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "Minor by law"@en ] ,
+    [ sh:path bd:malarialChildhood ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 5 ; sh:name "Lived in a malarial area as a small child"@en ] .
+
+bd:Donation a owl:Class ; rdfs:label "Donation"@en .
+bd:DonationShape sh:targetClass bd:Donation ; sh:sparql bd:B2 , bd:B3 , bd:B4 , bd:B5 , bd:B10 , bd:B12_ill , bd:B12_days , bd:B12_months , bd:B22 , bd:B24 , bd:B25 , bd:B27 , bd:B28 , bd:B30 , bd:B35 , bd:B37 , bd:B38 , bd:B39 ; sh:property
+    [ sh:path bd:donor ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:component ; sh:class bd:Component ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Component"@en ] ,
+    [ sh:path bd:givenAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Given"@en ] ,
+    [ sh:path bd:autologous ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "For the donor"@en ] ,
+    [ sh:path bd:exceptional ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 5 ; sh:name "Exceptional"@en ] ,
+    [ sh:path bd:documentation ; sh:datatype xsd:string ; sh:maxCount 1 ; sh:order 6 ; sh:name "Documentation of the exception"@en ] ,
+    [ sh:path bd:onlyFractionation ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 7 ; sh:name "Only for fractionation"@en ] ,
+    [ sh:path bd:weight ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 8 ; sh:name "Body weight"@en ] ,
+    [ sh:path bd:haemoglobin ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 9 ; sh:name "Haemoglobin"@en ] ,
+    [ sh:path bd:protein ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 10 ; sh:name "Protein"@en ] ,
+    [ sh:path bd:platelets ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 11 ; sh:name "Platelets"@en ] ,
+    [ sh:path bd:parentalConsent ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 12 ; sh:name "Consent of the parents"@en ] ,
+    [ sh:path bd:physicianAgrees ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 13 ; sh:name "A physician agrees"@en ] ,
+    [ sh:path bd:malariaTestNegative ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 14 ; sh:name "Malaria test negative"@en ] ,
+    [ sh:path bd:westNileTestNegative ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 15 ; sh:name "West Nile Virus test negative"@en ] ,
+    [ sh:path bd:hepatitisCTestNegative ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 16 ; sh:name "Hepatitis C test negative"@en ] .
+
+bd:Permission a owl:Class ; rdfs:label "Permission"@en .
+bd:PermissionShape sh:targetClass bd:Permission ; sh:property
+    [ sh:path bd:permitted ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:permittedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Permitted"@en ] .
+
+bd:ProteinAnalysis a owl:Class ; rdfs:label "Protein analysis"@en .
+bd:ProteinAnalysisShape sh:targetClass bd:ProteinAnalysis ; sh:property
+    [ sh:path bd:analysedDonor ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:analysedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Analysed"@en ] .
+
+bd:Illness a owl:Class ; rdfs:label "Illness"@en .
+bd:IllnessShape sh:targetClass bd:Illness ; sh:property
+    [ sh:path bd:patient ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:infection ; sh:class bd:Infection ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Infection"@en ] ,
+    [ sh:path bd:startedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Started"@en ] ,
+    [ sh:path bd:recoveredAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ; sh:name "Recovered"@en ] ,
+    [ sh:path bd:chronicHeartDisease ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 5 ; sh:name "Chronic heart disease"@en ] .
+
+bd:Stay a owl:Class ; rdfs:label "Stay"@en .
+bd:StayShape sh:targetClass bd:Stay ; sh:property
+    [ sh:path bd:visitor ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:risk ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Risk of the area"@en ] ,
+    [ sh:path bd:arrivedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Arrived"@en ] ,
+    [ sh:path bd:leftAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ; sh:name "Left"@en ] .
+
+bd:Exposure a owl:Class ; rdfs:label "Exposure"@en .
+bd:ExposureShape sh:targetClass bd:Exposure ; sh:property
+    [ sh:path bd:exposedDonor ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:exposure ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Exposure"@en ] ,
+    [ sh:path bd:exposedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Exposed"@en ] ,
+    [ sh:path bd:sterileByQualified ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:order 4 ; sh:name "Sterile, by a qualified person"@en ] .
+
+bd:Vaccination a owl:Class ; rdfs:label "Vaccination"@en .
+bd:VaccinationShape sh:targetClass bd:Vaccination ; sh:property
+    [ sh:path bd:vaccinated ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:vaccine ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Vaccine"@en ] ,
+    [ sh:path bd:vaccinatedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Vaccinated"@en ] ,
+    [ sh:path bd:afterExposure ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "After an exposure"@en ] .
+
+bd:Pregnancy a owl:Class ; rdfs:label "Pregnancy"@en .
+bd:PregnancyShape sh:targetClass bd:Pregnancy ; sh:property
+    [ sh:path bd:mother ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:pregnantFrom ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Began"@en ] ,
+    [ sh:path bd:pregnancyEndedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 3 ; sh:name "Ended"@en ] .
+
+bd:Treatment a owl:Class ; rdfs:label "Treatment"@en .
+bd:TreatmentShape sh:targetClass bd:Treatment ; sh:property
+    [ sh:path bd:treatedDonor ; sh:class bd:Donor ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Donor"@en ] ,
+    [ sh:path bd:treatment ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Treatment"@en ] ,
+    [ sh:path bd:treatedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Treated"@en ] .
+
+# --- Rules with terms ---
+bd:B1 a rul:Rule ; rul:if ( [ rul:value bd:exceptional ; rul:is true ] ) ;
+  rul:value bd:documentation ; rul:isThere true .
+bd:B6 a rul:Rule ; rul:if ( [ rul:value bd:autologous ; rul:is false ] [ rul:value bd:exceptional ; rul:is false ] ) ;
+  rul:value bd:weight ; rul:atLeast 50 .
+bd:B7 a rul:Rule ; rul:if ( [ rul:value bd:autologous ; rul:is false ] [ rul:value bd:exceptional ; rul:is false ] [ rul:value ( bd:component bd:cellular ) ; rul:is true ] [ rul:value ( bd:donor bd:sex ) ; rul:is "female" ] ) ;
+  rul:value bd:haemoglobin ; rul:atLeast 125 .
+bd:B8 a rul:Rule ; rul:if ( [ rul:value bd:autologous ; rul:is false ] [ rul:value bd:exceptional ; rul:is false ] [ rul:value ( bd:component bd:cellular ) ; rul:is true ] [ rul:value ( bd:donor bd:sex ) ; rul:is "male" ] ) ;
+  rul:value bd:haemoglobin ; rul:atLeast 135 .
+bd:B9 a rul:Rule ; rul:if ( [ rul:value bd:autologous ; rul:is false ] [ rul:value bd:exceptional ; rul:is false ] [ rul:value ( bd:component bd:componentName ) ; rul:is "apheresis plasma" ] ) ;
+  rul:value bd:protein ; rul:atLeast 60 .
+bd:B11 a rul:Rule ; rul:if ( [ rul:value bd:autologous ; rul:is false ] [ rul:value bd:exceptional ; rul:is false ] [ rul:value ( bd:component bd:componentName ) ; rul:is "apheresis platelets" ] ) ;
+  rul:value bd:platelets ; rul:atLeast 150 .
+
+# --- Rules without terms: a person wrote these queries ---
+bd:B2 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "A donor is at least 17 years old."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:exceptional false . ?donor bd:birthDate ?birth FILTER (?at < ?birth + "P17Y"^^xsd:yearMonthDuration) }""" .
+bd:B3 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "A donor of 17 is an adult by law, or the parents agree in writing."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:exceptional false . ?donor bd:birthDate ?birth ; bd:minorByLaw true FILTER (?at < ?birth + "P18Y"^^xsd:yearMonthDuration && !(?at < ?birth + "P17Y"^^xsd:yearMonthDuration)) FILTER NOT EXISTS { $this bd:parentalConsent true } }""" .
+bd:B4 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "A first donation after 60 needs a physician."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:exceptional false . ?donor bd:birthDate ?birth FILTER (!(?at < ?birth + "P61Y"^^xsd:yearMonthDuration)) FILTER NOT EXISTS { ?other bd:donor ?donor ; bd:givenAt ?before FILTER (?before < ?at) } FILTER NOT EXISTS { $this bd:physicianAgrees true } }""" .
+bd:B5 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "A donation after 65 needs a permission of a physician from the last year."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:exceptional false . ?donor bd:birthDate ?birth FILTER (!(?at < ?birth + "P66Y"^^xsd:yearMonthDuration)) FILTER NOT EXISTS { ?permission bd:permitted ?donor ; bd:permittedAt ?permitted FILTER (?permitted <= ?at && ?permitted >= ?at - "P12M"^^xsd:yearMonthDuration) } }""" .
+bd:B10 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "The protein of a donor of apheresis plasma was analysed in the last year."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:exceptional false . $this bd:component/bd:componentName "apheresis plasma" FILTER NOT EXISTS { ?analysis bd:analysedDonor ?donor ; bd:analysedAt ?analysed FILTER (?analysed <= ?at && ?analysed >= ?at - "P12M"^^xsd:yearMonthDuration) } }""" .
+bd:B12_ill a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "A donor is not ill."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?illness bd:patient ?donor ; bd:infection ?infection ; bd:startedAt ?started . FILTER (?started <= ?at) FILTER NOT EXISTS { ?infection bd:exempt true . $this bd:onlyFractionation true } FILTER NOT EXISTS { ?illness bd:recoveredAt ?recovered FILTER (?recovered <= ?at) } }""" .
+bd:B12_days a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After an illness, a donor waits the days that its infection has."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?illness bd:patient ?donor ; bd:infection ?infection ; bd:startedAt ?started . FILTER (?started <= ?at) FILTER NOT EXISTS { ?infection bd:exempt true . $this bd:onlyFractionation true } ?illness bd:recoveredAt ?recovered . ?infection bd:deferDays ?days FILTER (?recovered <= ?at && ?recovered > ?at - STRDT(CONCAT("P", STR(?days), "D"), xsd:dayTimeDuration)) }""" .
+bd:B12_months a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After an illness, a donor waits the months that its infection has, or fewer with a negative test. A chronic heart disease has another rule."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?illness bd:patient ?donor ; bd:infection ?infection ; bd:startedAt ?started . FILTER (?started <= ?at) FILTER NOT EXISTS { ?infection bd:exempt true . $this bd:onlyFractionation true } ?illness bd:recoveredAt ?recovered . ?infection bd:deferMonths ?months FILTER (?recovered <= ?at && ?recovered > ?at - STRDT(CONCAT("P", STR(?months), "M"), xsd:yearMonthDuration)) FILTER NOT EXISTS { ?illness bd:chronicHeartDisease true } FILTER NOT EXISTS { $this bd:malariaTestNegative true . ?infection bd:monthsIfNegative ?few FILTER (?recovered <= ?at - STRDT(CONCAT("P", STR(?few), "M"), xsd:yearMonthDuration)) } }""" .
+bd:B22 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "Who lived in a malarial area as a small child waits 3 years after the last visit, or 4 months with a negative test."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:onlyFractionation false . ?donor bd:malarialChildhood true . ?stay bd:visitor ?donor ; bd:risk "malaria" ; bd:arrivedAt ?arrived . OPTIONAL { ?stay bd:leftAt ?end } FILTER (?arrived <= ?at) BIND (COALESCE(?end, ?at) AS ?left) FILTER (?left > ?at - "P36M"^^xsd:yearMonthDuration) FILTER NOT EXISTS { $this bd:malariaTestNegative true FILTER (?left <= ?at - "P4M"^^xsd:yearMonthDuration) } }""" .
+bd:B24 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After malaria, a donation needs a negative test."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:onlyFractionation false . ?illness bd:patient ?donor ; bd:infection/bd:infectionName "Malaria" ; bd:startedAt ?started FILTER (?started <= ?at) FILTER NOT EXISTS { $this bd:malariaTestNegative true }  }""" .
+bd:B25 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "Other visitors of a malarial area wait 6 months, or have a negative test."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:onlyFractionation false . ?donor bd:malarialChildhood false . ?stay bd:visitor ?donor ; bd:risk "malaria" ; bd:arrivedAt ?arrived . OPTIONAL { ?stay bd:leftAt ?end } FILTER (?arrived <= ?at) BIND (COALESCE(?end, ?at) AS ?left) FILTER (?left > ?at - "P6M"^^xsd:yearMonthDuration) FILTER NOT EXISTS { $this bd:malariaTestNegative true }  }""" .
+bd:B27 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "Visitors of a West Nile Virus area wait 28 days, or have a negative test."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . $this bd:onlyFractionation false . ?stay bd:visitor ?donor ; bd:risk "West Nile Virus" ; bd:arrivedAt ?arrived . OPTIONAL { ?stay bd:leftAt ?end } FILTER (?arrived <= ?at) BIND (COALESCE(?end, ?at) AS ?left) FILTER (?left > ?at - "P28D"^^xsd:dayTimeDuration) FILTER NOT EXISTS { $this bd:westNileTestNegative true } }""" .
+bd:B28 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After an exposure to a risk, a donor waits 6 months, or 4 months with a negative test. A sterile acupuncture is no risk."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?exposure bd:exposedDonor ?donor ; bd:exposedAt ?exposed FILTER (?exposed <= ?at && ?exposed > ?at - "P6M"^^xsd:yearMonthDuration) FILTER NOT EXISTS { ?exposure bd:exposure "acupuncture" ; bd:sterileByQualified true } FILTER NOT EXISTS { $this bd:hepatitisCTestNegative true FILTER (?exposed <= ?at - "P4M"^^xsd:yearMonthDuration) } }""" .
+bd:B30 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After an attenuated vaccine, a donor waits 4 weeks."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?vaccination bd:vaccinated ?donor ; bd:vaccine "attenuated" ; bd:vaccinatedAt ?when FILTER (?when <= ?at && ?when > ?at - "P28D"^^xsd:dayTimeDuration) }""" .
+bd:B35 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After a rabies vaccine because of an exposure, a donor waits 1 year."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?vaccination bd:vaccinated ?donor ; bd:vaccine "rabies" ; bd:afterExposure true ; bd:vaccinatedAt ?when FILTER (?when <= ?at && ?when > ?at - "P12M"^^xsd:yearMonthDuration) }""" .
+bd:B37 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After a pregnancy, a donor waits 6 months, or a physician agrees to an exception."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?pregnancy bd:mother ?donor ; bd:pregnantFrom ?from . OPTIONAL { ?pregnancy bd:pregnancyEndedAt ?over } FILTER (?from <= ?at && COALESCE(?over, ?at) > ?at - "P6M"^^xsd:yearMonthDuration) FILTER NOT EXISTS { $this bd:exceptional true ; bd:physicianAgrees true } }""" .
+bd:B38 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After minor surgery, a donor waits 1 week."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?treatment bd:treatedDonor ?donor ; bd:treatment "minor surgery" ; bd:treatedAt ?when FILTER (?when <= ?at && ?when > ?at - "P7D"^^xsd:dayTimeDuration) }""" .
+bd:B39 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/blood/domain> ; rdfs:comment "After a small dental treatment, a donor waits until the next day."@en ;
+  sh:select """SELECT $this WHERE { $this bd:donor ?donor ; bd:givenAt ?at ; bd:autologous false . ?treatment bd:treatedDonor ?donor ; bd:treatment "dental" ; bd:treatedAt ?when FILTER (?when <= ?at && SUBSTR(STR(?when), 1, 10) = SUBSTR(STR(?at), 1, 10)) }""" .

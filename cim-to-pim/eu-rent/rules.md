@@ -87,3 +87,11 @@ values of later. There are no pages, because the profile has none, and no applic
 
 Limits: the same person wrote the model, the cases and the generators; only the rules are from somebody else. Some words
 are read simply: "qualified" is one value, and the business currency is that of the country of the pick-up branch.
+
+## After the test: "if ... then"
+
+With `rul:if` and its comparisons, 15 of the 17 rules need no query any more. R24 (at most 90 days) and R25 (two periods that overlap) still do.
+So 20 of the 31 rules have terms or a plain limit now. The queries by hand are the reference in
+[`eu-rent-rules-by-hand.ttl`](../test/models/eu-rent-rules-by-hand.ttl): on 250 random data sets the generated ones find the same. The translation to
+SQL still takes all queries, with at most one additional driver. EU-Rent is not a fair test of these terms any more, because they were made for it:
+see [`blood/`](../blood/rules.md).

@@ -107,6 +107,12 @@ expect "Generated queries of EU-Rent find what the queries of a person find" 18 
 run Generate.java "$work/eu-pim.ttl" vocabulary/activity.ttl eu-rent/cim.ttl eu-rent/rules.ttl eu-rent/profile.ttl > "$work/eu.log" || true
 if grep -q "STOPPED: Rental has two links to Driver" "$work/eu.log"; then echo "gap   EU-Rent: which driver of a rental books it"; else echo "FAIL  EU-Rent: the generator must stop at the two drivers"; failed=1; fi
 
+echo "== Blood donors: a law"
+run Rules.java rules "$work/blood-rules.ttl" blood/cim.ttl; same "blood/rules.ttl is up to date" blood/rules.ttl "$work/blood-rules.ttl"
+run Rules.java text "$work/blood-domain.md" blood/cim.ttl; same "blood/domain.md is up to date" blood/domain.md "$work/blood-domain.md"
+run eu-rent/Cases.java blood/data.ttl blood/cases.tsv blood/cim.ttl blood/rules.ttl > "$work/blood.txt" || true
+expect "Cases of the blood donors" 98 "$work/blood.txt"
+
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
 run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"

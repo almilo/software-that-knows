@@ -1,0 +1,34 @@
+# Generated from the rules of the domain model. Do not edit.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B1> .
+<https://example.org/blood#B1> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if Exceptional is yes, then Documentation of the exception is there."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#exceptional> ?value1 . FILTER (?value1 = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) FILTER NOT EXISTS { $this <https://example.org/blood#documentation> ?value } }" .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B11> .
+<https://example.org/blood#B11> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if For the donor is no, Exceptional is no and Component of the component is \"apheresis platelets\", then Platelets is 150 or more."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#autologous> ?value1 . FILTER (?value1 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#exceptional> ?value2 . FILTER (?value2 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#component>/<https://example.org/blood#componentName> ?value3 . FILTER (?value3 = \"apheresis platelets\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/blood#platelets> ?value . FILTER (?value < 150) }" .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B6> .
+<https://example.org/blood#B6> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if For the donor is no and Exceptional is no, then Body weight is 50 or more."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#autologous> ?value1 . FILTER (?value1 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#exceptional> ?value2 . FILTER (?value2 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#weight> ?value . FILTER (?value < 50) }" .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B7> .
+<https://example.org/blood#B7> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if For the donor is no, Exceptional is no, Has blood cells of the component is yes and Sex of the donor is \"female\", then Haemoglobin is 125 or more."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#autologous> ?value1 . FILTER (?value1 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#exceptional> ?value2 . FILTER (?value2 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#component>/<https://example.org/blood#cellular> ?value3 . FILTER (?value3 = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#donor>/<https://example.org/blood#sex> ?value4 . FILTER (?value4 = \"female\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/blood#haemoglobin> ?value . FILTER (?value < 125) }" .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B8> .
+<https://example.org/blood#B8> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if For the donor is no, Exceptional is no, Has blood cells of the component is yes and Sex of the donor is \"male\", then Haemoglobin is 135 or more."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#autologous> ?value1 . FILTER (?value1 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#exceptional> ?value2 . FILTER (?value2 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#component>/<https://example.org/blood#cellular> ?value3 . FILTER (?value3 = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#donor>/<https://example.org/blood#sex> ?value4 . FILTER (?value4 = \"male\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/blood#haemoglobin> ?value . FILTER (?value < 135) }" .
+
+<https://example.org/blood#DonationShape> sh:sparql <https://example.org/blood#B9> .
+<https://example.org/blood#B9> a sh:SPARQLConstraint ;
+  rdfs:comment "For each donation: if For the donor is no, Exceptional is no and Component of the component is \"apheresis plasma\", then Protein is 60 or more."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/blood#autologous> ?value1 . FILTER (?value1 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#exceptional> ?value2 . FILTER (?value2 = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/blood#component>/<https://example.org/blood#componentName> ?value3 . FILTER (?value3 = \"apheresis plasma\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/blood#protein> ?value . FILTER (?value < 60) }" .
+

@@ -1,0 +1,20 @@
+# The terms that every domain model uses to describe a kind of activity. They are not about an application.
+# act: speaks about kinds ("a borrowing begins a loan"), PROV-O about facts ("this borrowing generated this loan").
+# So the terms are not equal: act:inProv names, once for each term, the PROV-O relation that each single activity
+# of the kind then has, to at least one thing of the other kind (toProv.ru writes it as OWL).
+@prefix act:  <https://example.org/activity#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+act:inProv a owl:AnnotationProperty ; rdfs:comment "Each activity of the kind has this PROV-O relation to some thing of the other kind." .
+act:Activity a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:comment "Something that a person does and that changes the state of the domain." .
+act:performer a owl:ObjectProperty ; act:inProv prov:wasAssociatedWith ; rdfs:comment "The kind of person that does the activity. No other kind does it." .
+act:object a owl:ObjectProperty ; act:inProv prov:used ; rdfs:comment "The kind of thing that the activity is done to. prov:used is wider: it is also true for a tool." .
+act:begins a owl:ObjectProperty ; act:inProv prov:generated ; rdfs:comment "The kind of thing that starts to exist with the activity." .
+act:ends a owl:ObjectProperty ; act:inProv prov:invalidated ; rdfs:comment "The object comes to its end with the activity. It stays as history. A thing ends once." .
+# Without an equal in PROV-O.
+act:changes a owl:ObjectProperty ; rdfs:comment "A property of the object that can get another value with the activity. The other properties stay as they are." .
+act:performerIs a owl:ObjectProperty ; rdfs:comment "A property of the object. Its value is the only person who can do the activity to this object." .
+act:NotAfterBegin a owl:Class ; rdfs:comment "A property whose value is never later than the day on which the thing began." .
+# The times come from PROV-O: a property for the begin is a rdfs:subPropertyOf prov:generatedAtTime, one for the
+# end is a rdfs:subPropertyOf prov:invalidatedAtTime.

@@ -1,0 +1,10 @@
+# The terms of an application profile: the decisions that belong to one application and not to its domain.
+@prefix prf:  <https://example.org/profile#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+prf:Application rdfs:comment "The application. With prf:account, a person signs in; without it, there is no sign-in." .
+prf:account rdfs:comment "The kind of thing that a person signs in with." .
+prf:roleProperty rdfs:comment "The property of the account that has the role." .
+prf:accountLink rdfs:comment "The property of a person that has the account." .
+prf:role rdfs:comment "The role of a kind of person." .
+prf:action rdfs:comment "The name of the action of an activity." .
+prf:confirmation rdfs:comment "The text after an activity. {property} is a value of the object, {new.property} of the thing that begins; a.b follows a link." .

@@ -1,0 +1,99 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+# The domain of a lending library: what is true in the library itself. It does not mention an application, a
+# screen, a message or an account. It would be true for a library with paper cards.
+
+@prefix lib:  <https://example.org/book-library#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/book-library/domain> a owl:Ontology ;
+  sh:declare [ sh:prefix "lib" ; sh:namespace "https://example.org/book-library#"^^xsd:anyURI ] .
+
+# --- Concepts ---
+lib:Member a owl:Class ; rdfs:label "Member"@en ; rdfs:comment "A person who borrows books from the library."@en .
+lib:Librarian a owl:Class ; rdfs:label "Librarian"@en ; owl:disjointWith lib:Member ;
+  rdfs:comment "A person who manages the catalog and the members. A librarian does not borrow books."@en .
+lib:Book a owl:Class ; rdfs:label "Book"@en ;
+  rdfs:comment "An edition of a work, with a number of copies that are not told apart. Two editions of a work are two books with the same title. Members and librarians can look at every book."@en .
+lib:Loan a owl:Class ; rdfs:label "Loan"@en ;
+  rdfs:comment "One copy of a book is with a member, from the borrowing until the return. A returned loan stays, as history."@en .
+lib:ActiveLoan a owl:Class ; rdfs:subClassOf lib:Loan ; rdfs:label "Active loan"@en ;
+  rdfs:comment "A loan without a time of return."@en .
+
+lib:MemberShape a sh:NodeShape ; sh:targetClass lib:Member ;
+  sh:property [ sh:path lib:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Name"@en ] .
+
+lib:BookShape a sh:NodeShape ; sh:targetClass lib:Book ;
+  sh:property
+    [ sh:path lib:title ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Title"@en ] ,
+    [ sh:path lib:copies ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ; sh:name "Copies"@en ] ,
+    [ sh:path lib:availableCopies ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:name "Available copies"@en ;
+      sh:description "The copies of the book minus its active loans."@en ] ;
+  sh:rule lib:AvailableCopiesRule .
+
+lib:LoanShape a sh:NodeShape ; sh:targetClass lib:Loan ;
+  sh:property
+    [ sh:path lib:book ; sh:class lib:Book ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Book"@en ;
+      sh:description "The book of which one copy is borrowed."@en ] ,
+    [ sh:path lib:member ; sh:class lib:Member ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Member"@en ;
+      sh:description "The person who borrowed the copy."@en ] ,
+    [ sh:path lib:borrowedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Borrowed"@en ;
+      sh:description "The time of the borrowing."@en ] ,
+    [ sh:path lib:returnedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:name "Returned"@en ;
+      sh:description "The time of the return."@en ] .
+
+lib:AvailableCopiesRule a sh:SPARQLRule ; sh:order 1 ; sh:prefixes <https://example.org/book-library/domain> ;
+  sh:construct """
+    CONSTRUCT { $this lib:availableCopies ?available }
+    WHERE {
+      $this lib:copies ?copies .
+      { SELECT (COUNT(?loan) AS ?onLoan) WHERE { ?loan lib:book $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } } }
+      BIND (?copies - ?onLoan AS ?available)
+    }""" .
+
+# --- Rules of the library ---
+lib:BookShape sh:sparql lib:LastCopyStays .
+lib:LastCopyStays a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "One copy of each book always stays in the library."@en ;
+  sh:select """SELECT $this ?title WHERE { $this lib:availableCopies ?available ; lib:title ?title FILTER (?available < 1) }""" .
+
+lib:LoanShape sh:sparql lib:OneLoanPerTitle .
+lib:OneLoanPerTitle a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most one active loan of books with the same title."@en ;
+  sh:select """
+    SELECT $this ?title WHERE {
+      $this lib:member ?member ; lib:book/lib:title ?title .
+      ?other lib:member ?member ; lib:book/lib:title ?title .
+      FILTER (?other != $this)
+      FILTER NOT EXISTS { $this lib:returnedAt ?time }
+      FILTER NOT EXISTS { ?other lib:returnedAt ?otherTime }
+    }""" .
+
+lib:MemberShape sh:sparql lib:LoanLimit .
+lib:LoanLimit a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most three active loans at the same time."@en ;
+  sh:select """
+    SELECT $this WHERE { ?loan lib:member $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } }
+    GROUP BY $this HAVING (COUNT(?loan) > 3)""" .
+
+lib:LoanShape sh:sparql lib:AtLeastOneNight .
+lib:AtLeastOneNight a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A borrowed book stays away for at least one night: the day of the return is later than the day of the borrowing."@en ;
+  sh:select """
+    SELECT $this ?title WHERE {
+      $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned ; lib:book/lib:title ?title .
+      FILTER (SUBSTR(STR(?returned), 1, 10) <= SUBSTR(STR(?borrowed), 1, 10))
+    }""" .
+
+# --- Activities ---
+lib:borrowedAt rdfs:subPropertyOf prov:generatedAtTime .
+lib:returnedAt rdfs:subPropertyOf prov:invalidatedAtTime .
+lib:Borrowing a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Borrow"@en ;
+  rdfs:comment "A member takes one copy of a book home."@en ;
+  act:performer lib:Member ; act:object lib:Book ; act:begins lib:Loan .
+lib:Returning a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Return"@en ;
+  rdfs:comment "A member brings back the copy of a loan of their own."@en ;
+  act:performer lib:Member ; act:object lib:Loan ; act:performerIs lib:member ; act:ends lib:Loan .

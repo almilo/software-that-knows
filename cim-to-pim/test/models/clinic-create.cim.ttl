@@ -1,0 +1,66 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+# The domain of a clinic for pets: what is true in the clinic itself. It does not mention an application, a
+# screen, a message or an account. It would be true for a clinic with paper cards.
+
+@prefix pc:   <https://example.org/pet-clinic#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/pet-clinic/domain> a owl:Ontology ;
+  sh:declare [ sh:prefix "pc" ; sh:namespace "https://example.org/pet-clinic#"^^xsd:anyURI ] .
+
+# --- Concepts ---
+pc:Employee a owl:Class ; rdfs:label "Employee"@en ;
+  rdfs:comment "A person who works at the clinic. Every employee can look at every owner and pet."@en .
+pc:Owner a owl:Class ; rdfs:label "Owner"@en ; rdfs:comment "A person who brings pets to the clinic."@en .
+pc:Pet a owl:Class ; rdfs:label "Pet"@en ; rdfs:comment "An animal of an owner, known to the clinic."@en .
+pc:PetType a owl:Class ; rdfs:label "Pet type"@en ;
+  rdfs:comment "The species of a pet, for example cat or dog. The list of types is fixed."@en .
+
+pc:OwnerShape a sh:NodeShape ; sh:targetClass pc:Owner ;
+  sh:property [ sh:path pc:telephone ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9]{10}$" ; sh:name "Telephone"@en ] , [ sh:path pc:city ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "City"@en ] , [ sh:path pc:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Name"@en ] .
+
+pc:PetTypeShape a sh:NodeShape ; sh:targetClass pc:PetType ;
+  sh:property [ sh:path pc:typeName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Name"@en ] .
+
+pc:PetShape a sh:NodeShape ; sh:targetClass pc:Pet ;
+  sh:property
+    [ sh:path pc:petName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Name"@en ] ,
+    [ sh:path pc:birthDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Birth date"@en ;
+      sh:description "The day of the birth. The clinic registers a pet on this day or later, never before."@en ] ,
+    [ sh:path pc:petType ; sh:class pc:PetType ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Type"@en ] ,
+    [ sh:path pc:owner ; sh:class pc:Owner ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Owner"@en ] .
+
+# --- Rules of the clinic ---
+pc:PetShape sh:sparql pc:NameTellsPetsApart .
+pc:NameTellsPetsApart a sh:SPARQLConstraint ; sh:prefixes <https://example.org/pet-clinic/domain> ;
+  rdfs:comment "Two pets of one owner and one type have different names. Upper and lower case make no difference."@en ;
+  sh:select """
+    SELECT $this ?petName WHERE {
+      $this pc:owner ?owner ; pc:petType ?type ; pc:petName ?petName .
+      ?other pc:owner ?owner ; pc:petType ?type ; pc:petName ?otherName .
+      FILTER (?other != $this && LCASE(?otherName) = LCASE(?petName))
+    }""" .
+
+pc:OwnerShape sh:sparql pc:PetLimit .
+pc:PetLimit a sh:SPARQLConstraint ; sh:prefixes <https://example.org/pet-clinic/domain> ;
+  rdfs:comment "An owner has at most four pets at the clinic."@en ;
+  sh:select """
+    SELECT $this WHERE { ?pet pc:owner $this } GROUP BY $this HAVING (COUNT(?pet) > 4)""" .
+
+# --- Activities ---
+pc:birthDate a act:NotAfterBegin ; rdfs:comment "The birth is not after the day of the registration."@en .
+pc:Registering a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Add pet"@en ;
+  rdfs:comment "An employee registers a new pet of an owner. The owner tells the employee about the pet."@en ;
+  act:performer pc:Employee ; act:object pc:Owner ; act:begins pc:Pet .
+
+pc:Visit a owl:Class ; rdfs:label "Visit"@en ; rdfs:comment "A visit of a pet to the clinic, on a day and for a reason. The day can be in the past or in the future."@en .
+pc:VisitShape a sh:NodeShape ; sh:targetClass pc:Visit ; sh:property
+    [ sh:path pc:visitDate ; sh:datatype xsd:date ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Date"@en ] ,
+    [ sh:path pc:description ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Description"@en ] ,
+    [ sh:path pc:pet ; sh:class pc:Pet ; sh:minCount 1 ; sh:maxCount 1 ; sh:name "Pet"@en ] .
+pc:Joining a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Add owner"@en ; act:performer pc:Employee ; act:begins pc:Owner .
+pc:Booking a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Add visit"@en ; act:performer pc:Employee ; act:object pc:Pet ; act:begins pc:Visit .

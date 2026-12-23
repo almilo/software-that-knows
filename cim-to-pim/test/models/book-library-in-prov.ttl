@@ -1,0 +1,119 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix std: <https://example.org/std#> .
+# The domain of the Book Library with its real rules. No application, screen, message or account.
+@prefix lib:  <https://example.org/book-library#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/book-library/domain> a owl:Ontology ;
+  sh:declare [ sh:prefix "lib" ; sh:namespace "https://example.org/book-library#"^^xsd:anyURI ] .
+
+lib:Member a owl:Class ; rdfs:label "Member"@en .
+lib:Librarian a owl:Class ; rdfs:label "Librarian"@en ; owl:disjointWith lib:Member .
+lib:Book a owl:Class ; rdfs:label "Book"@en .
+lib:Loan a owl:Class ; rdfs:label "Loan"@en .
+
+lib:MemberShape sh:targetClass lib:Member ; sh:sparql lib:LoanLimit .
+lib:BookShape sh:targetClass lib:Book ; sh:rule lib:AvailableCopiesRule ; sh:sparql lib:EnoughCopies , lib:CheckDigit .
+lib:LoanShape sh:targetClass lib:Loan ; sh:sparql lib:ReturnAfterBorrowing , lib:OneLoanPerBook .
+
+# --- What is known of each kind of thing ---
+lib:MemberShape sh:property
+    [ sh:path lib:name ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ;
+      sh:name "Name"@en ;
+      sh:description "The full name of the member."@en ] ,
+    [ sh:path lib:email ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:maxLength 100 ; sh:pattern "^[^@\\s]+@[^@\\s]*\\.[^@\\s]*$" ; sh:order 2 ;
+      sh:name "Email"@en ] .
+
+lib:BookShape sh:property
+    [ sh:path lib:title ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 200 ; sh:order 1 ;
+      sh:name "Title"@en ] ,
+    [ sh:path lib:author ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minLength 1 ; sh:maxLength 200 ; sh:order 2 ;
+      sh:name "Author"@en ;
+      sh:description "Several authors are separated by commas."@en ] ,
+    [ sh:path lib:isbn ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:pattern "^[0-9]{13}$" ; sh:order 3 ;
+      sh:name "ISBN"@en ;
+      sh:description "The ISBN-13: 13 digits without hyphens."@en ] ,
+    [ sh:path lib:copies ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ;
+      sh:minInclusive 1 ; sh:maxInclusive 999 ; sh:order 4 ;
+      sh:name "Copies"@en ] ,
+    [ sh:path lib:availableCopies ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 5 ;
+      sh:name "Available Copies"@en ] .
+
+lib:LoanShape sh:property
+    [ sh:path lib:book ; sh:class lib:Book ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ;
+      sh:name "Book"@en ] ,
+    [ sh:path lib:member ; sh:class lib:Member ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ;
+      sh:name "Member"@en ] ,
+    [ sh:path lib:borrowedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
+      sh:name "Borrowed"@en ] ,
+    [ sh:path lib:returnedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ;
+      sh:name "Returned"@en ] .
+
+# --- Calculated ---
+lib:AvailableCopiesRule a sh:SPARQLRule ; sh:order 1 ; sh:prefixes <https://example.org/book-library/domain> ;
+  sh:construct """
+    CONSTRUCT { $this lib:availableCopies ?available }
+    WHERE {
+      $this lib:copies ?copies .
+      { SELECT (COUNT(?loan) AS ?onLoan) WHERE { ?loan lib:book $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } } }
+      BIND (?copies - ?onLoan AS ?available)
+    }""" .
+
+# --- Rules ---
+lib:EnoughCopies a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A book has at least as many copies as active loans."@en ;
+  sh:select """SELECT $this ?title WHERE { $this lib:availableCopies ?available ; lib:title ?title FILTER (?available < 0) }""" .
+lib:OneLoanPerBook a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most one active loan of a book."@en ;
+  sh:select """
+    SELECT $this ?title WHERE {
+      $this lib:book ?book ; lib:member ?member . ?other lib:book ?book ; lib:member ?member . ?book lib:title ?title .
+      FILTER (?other != $this)
+      FILTER NOT EXISTS { $this lib:returnedAt ?time }
+      FILTER NOT EXISTS { ?other lib:returnedAt ?otherTime }
+    }""" .
+lib:LoanLimit a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most five active loans at the same time."@en ;
+  sh:select """
+    SELECT $this WHERE { ?loan lib:member $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } }
+    GROUP BY $this HAVING (COUNT(?loan) > 5)""" .
+lib:CheckDigit a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "An ISBN ends with a valid check digit."@en ;
+  sh:select """
+    SELECT $this ?isbn WHERE {
+      $this lib:isbn ?isbn FILTER (REGEX(?isbn, "^[0-9]{13}$"))
+      BIND (xsd:integer(SUBSTR(?isbn, 1, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 2, 1))
+          + xsd:integer(SUBSTR(?isbn, 3, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 4, 1))
+          + xsd:integer(SUBSTR(?isbn, 5, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 6, 1))
+          + xsd:integer(SUBSTR(?isbn, 7, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 8, 1))
+          + xsd:integer(SUBSTR(?isbn, 9, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 10, 1))
+          + xsd:integer(SUBSTR(?isbn, 11, 1)) + 3 * xsd:integer(SUBSTR(?isbn, 12, 1))
+          + xsd:integer(SUBSTR(?isbn, 13, 1)) AS ?sum)
+      FILTER (?sum - 10 * FLOOR(?sum / 10) != 0)
+    }""" .
+lib:ReturnAfterBorrowing a sh:SPARQLConstraint ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A book is returned after it was borrowed."@en ;
+  sh:select """
+    SELECT $this WHERE { $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned FILTER (?returned < ?borrowed) }""" .
+
+# --- Activities, in PROV-O ---
+lib:borrowedAt rdfs:subPropertyOf prov:generatedAtTime .
+lib:returnedAt rdfs:subPropertyOf prov:invalidatedAtTime .
+lib:Borrowing a owl:Class ; rdfs:label "Borrow"@en ; rdfs:subClassOf prov:Activity ,
+  [ a owl:Restriction ; owl:onProperty prov:wasAssociatedWith ; owl:someValuesFrom lib:Member ] ,
+  [ a owl:Restriction ; owl:onProperty prov:used ; owl:someValuesFrom lib:Book ] ,
+  [ a owl:Restriction ; owl:onProperty prov:generated ; owl:someValuesFrom lib:Loan ] .
+lib:Returning a owl:Class ; rdfs:label "Return"@en ; act:performerIs lib:member ; rdfs:subClassOf prov:Activity ,
+  [ a owl:Restriction ; owl:onProperty prov:wasAssociatedWith ; owl:someValuesFrom lib:Member ] ,
+  [ a owl:Restriction ; owl:onProperty prov:used ; owl:someValuesFrom lib:Loan ] ,
+  [ a owl:Restriction ; owl:onProperty prov:invalidated ; owl:someValuesFrom lib:Loan ] .

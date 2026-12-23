@@ -1,0 +1,13 @@
+import java.io.*; import java.nio.file.*; import java.util.*; import org.apache.jena.query.*; import org.apache.jena.rdf.model.*; import org.apache.jena.reasoner.*; import org.apache.jena.riot.*; import org.apache.jena.update.*;
+public class Prov { static final String P="PREFIX prov: <http://www.w3.org/ns/prov#> PREFIX owl: <http://www.w3.org/2002/07/owl#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX lib: <https://example.org/book-library#> PREFIX act: <https://example.org/activity#> PREFIX d: <https://example.org/data#>\n";
+ static List<String> q(Model m,String s){ var l=new TreeSet<String>(); try(var e=QueryExecutionFactory.create(P+s,m)){ e.execSelect().forEachRemaining(r->{var b=new StringBuilder(); r.varNames().forEachRemaining(v->b.append(v+"="+(r.get(v).isLiteral()?r.getLiteral(v).getLexicalForm():r.getResource(v).getLocalName())+" ")); l.add(b.toString());}); } return new ArrayList<>(l); }
+ public static void main(String[] a) throws Exception { System.setErr(new PrintStream(OutputStream.nullOutputStream()));
+  var m=ModelFactory.createDefaultModel(); for(var f:List.of("vocabulary/activity.ttl","book-library/cim.ttl")) RDFDataMgr.read(m,f); UpdateAction.readExecute("vocabulary/toProv.ru",m);
+  var R="SELECT ?k ?p ?c WHERE { ?k rdfs:subClassOf [ owl:onProperty ?p ; owl:someValuesFrom ?c ] }"; var mine=q(m,R); var hand=q(RDFDataMgr.loadModel("test/models/book-library-in-prov.ttl"),R);
+  System.out.println("restrictions "+mine.size()+", equal to the ones written by hand: "+mine.equals(hand)); mine.forEach(x->System.out.println("   "+x));
+  // the history of the test data, in PROV words only
+  RDFDataMgr.read(m,a[1]); var data=RDFDataMgr.loadModel(a[0]); var inf=ModelFactory.createRDFSModel(m,data);
+  System.out.println("loans "+q(data,"SELECT ?l WHERE { ?l a lib:Loan }").size()+", with prov:generatedAtTime "+q(inf,"SELECT ?l WHERE { ?l prov:generatedAtTime ?t }").size()+"; returned "+q(data,"SELECT ?l WHERE { ?l lib:returnedAt ?t }").size()+", with prov:invalidatedAtTime "+q(inf,"SELECT ?l WHERE { ?l prov:invalidatedAtTime ?t }").size());
+  // OWL: the model with PROV-O and the data has no contradiction; a loan that is also an activity gives one
+  var all=ModelFactory.createDefaultModel().add(m).add(data); System.out.println("consistent "+ModelFactory.createInfModel(ReasonerRegistry.getOWLReasoner(),all).validate().isValid());
+  UpdateAction.parseExecute(P+"INSERT { ?l a lib:Borrowing } WHERE { { SELECT ?l WHERE { ?l a lib:Loan } LIMIT 1 } }",all); System.out.println("a loan as an activity: consistent "+ModelFactory.createInfModel(ReasonerRegistry.getOWLReasoner(),all).validate().isValid()); } }

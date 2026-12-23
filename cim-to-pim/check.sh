@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Generates every application model again and checks it.
+#
+#   ./check.sh             the generator and the models, on the reference engine
+#   ./check.sh --stacks    also the two applications, with the project's own tests (Docker, Bun, Google Chrome)
+#
+# The engine, the vocabulary, the scenarios and the stacks are those of app-model/, which is on another branch: a
+# checkout of its commit goes to .work/. Needs Java 25 (JAVA_HOME) and Maven.
+set -euo pipefail
+cd "$(dirname "$0")"
+here="$PWD"
+commit=0343dfc191b01702b9c3d70668313138f4a41f2f
+branch=claude/inspiring-cerf-0zqm0k-t0sq1c
+export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$PATH"
+java -version 2>&1 | grep -q 'version "25' || { echo "error: Java 25 is needed (JAVA_HOME)" >&2; exit 1; }
+
+work="$here/.work"; app="$work/checkout/app-model"
+mkdir -p "$work"
+git cat-file -e "$commit^{commit}" 2>/dev/null || git fetch -q origin "$branch"
+[ -d "$app" ] || git worktree add -q --detach "$work/checkout" "$commit"
+git -C "$work/checkout" checkout -q -- .
+(cd "$app" && mvn -B -q -pl stacks/react-bun/generator,stacks/spring-vaadin/generator -am package dependency:build-classpath \
+  -DskipTests -Dmdep.outputFile=target/classpath.txt) > "$work/build.log" 2>&1 || { cat "$work/build.log"; exit 1; }
+cp="$app/core/engine/target/classes:$(cat "$app/stacks/react-bun/generator/target/classpath.txt")"
+run() { java -cp "$cp" "$@" 2>> "$work/java.log"; }
+failed=0
+# expect <text> <number of tests that pass> <file> [<known gap>...]: a gap that is closed is also reported.
+expect() {
+  local text="$1" want="$2" file="$3" passed bad gap; shift 3
+  passed="$(grep -cE $'^pass |\t[bt][0-9_a-z]*\tpass' "$file" || true)"; bad="$(grep -E $'^FAIL |\tfail\t' "$file" || true)"
+  for gap in "$@"; do
+    if grep -qF "FAIL $gap" <<< "$bad"; then echo "gap   $gap"; bad="$(grep -vF "FAIL $gap" <<< "$bad" || true)"; else bad+="not a gap any more: $gap"; fi
+  done
+  if [ "$passed" = "$want" ] && [ -z "$bad" ]; then echo "ok    $text: $passed"; else echo "FAIL  $text: $passed of $want"; echo "$bad"; failed=1; fi
+}
+same() { if diff -r "$2" "$3" > /dev/null; then echo "ok    $1"; else echo "FAIL  $1"; diff -r "$2" "$3" | head -20 || true; failed=1; fi; }
+
+echo "== The models of the tests"
+for d in library clinic library-create clinic-create library-edit clinic-edit; do
+  run Generate.java "$work/$d.pim.ttl" vocabulary/activity.ttl "test/models/$d.cim.ttl" "test/models/$d.profile.ttl" > "$work/$d.log" || { cat "$work/$d.log"; exit 1; }
+done
+m="$here/test/models"; v="$app/core/vocabulary/app.ttl"
+run test/BorrowBook.java "$v" "Borrow=$m/library.cim.ttl,$work/library.pim.ttl" > "$work/borrow.tsv" || true
+run test/ReturnBookAddPet.java "$v" "R:Return=$m/library.cim.ttl,$work/library.pim.ttl" "P:AddPet=$m/clinic.cim.ttl,$work/clinic.pim.ttl" > "$work/return.tsv" || true
+for d in library clinic; do
+  run test/Create.java "$v" $d "$m/$d-create.cim.ttl" "$work/$d-create.pim.ttl" > "$work/create-$d.txt" || true
+  run test/Edit.java "$v" $d "$m/$d-edit.cim.ttl" "$work/$d-edit.pim.ttl" > "$work/edit-$d.txt" || true
+done
+expect "Borrow Book" 22 "$work/borrow.tsv"
+expect "Return Book and Add Pet" 28 "$work/return.tsv"
+expect "Add Book, Create Member" 10 "$work/create-library.txt" "CreateMember: the new member can sign in"
+expect "Register Owner, Book Visit" 11 "$work/create-clinic.txt" "RegisterOwner: name of spaces" "BookVisit: no date is today"
+expect "Edit Book, Edit Member" 11 "$work/edit-library.txt"
+expect "Edit Owner, Edit Pet" 11 "$work/edit-clinic.txt"
+
+echo "== The Book Library with its real rules"
+run Generate.java "$work/pim.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/profile.ttl | cut -c1-60
+same "book-library/pim.ttl is up to date" book-library/pim.ttl "$work/pim.ttl"
+domain="$app/domains/book-library"
+{ cat book-library/cim.ttl; echo; cat "$work/pim.ttl"; echo; cat book-library/rest.ttl; } > "$domain/model/book-library.ttl"
+if (cd "$app" && mvn -B test -pl domains/book-library/engine-tests -am -Dtest=BookLibraryTest -Dsurefire.failIfNoSpecifiedTests=false) > "$work/engine.log" 2>&1
+then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+' "$work/engine.log" | tail -1)"; else echo "FAIL  the project's tests of the model"; grep ERROR "$work/engine.log" | head -8; failed=1; fi
+
+echo "== PROV-O"
+[ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
+run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"
+for line in "restrictions 6, equal to the ones written by hand: true" "loans 13, with prov:generatedAtTime 13; returned 2, with prov:invalidatedAtTime 2" "^consistent true" "a loan as an activity: consistent false"; do
+  grep -q "$line" "$work/prov.txt" || { echo "FAIL  PROV-O: $line"; failed=1; }
+done
+
+if [ "${1:-}" = "--stacks" ]; then
+  echo "== The applications (some minutes)"
+  for stack in react-bun spring-vaadin; do
+    flag=(); [ $stack = spring-vaadin ] || flag=(--browser)
+    if "$domain/targets/$stack/build.sh" ${flag[@]+"${flag[@]}"} "$work/$stack" UC-001 UC-002 UC-003 > "$work/$stack.log" 2>&1
+    then echo "ok    $stack"; else echo "FAIL  $stack: .work/$stack.log"; failed=1; fi
+    grep -E '^ *[0-9]+ (pass|fail|passed.*)$|Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$' "$work/$stack.log" || true
+  done
+fi
+echo "The checkout stays in .work/ for the next run. To remove it: git worktree remove --force cim-to-pim/.work/checkout"
+exit $failed

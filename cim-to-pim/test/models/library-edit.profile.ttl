@@ -1,0 +1,16 @@
+@prefix prf: <https://example.org/profile#> .
+@prefix lib: <https://example.org/book-library#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+<https://example.org/book-library/application> a prf:Application ;
+  prf:account lib:Account ; prf:roleProperty lib:role ; prf:accountLink lib:account .
+lib:Member prf:role lib:memberRole .
+lib:Librarian prf:role lib:librarianRole .
+lib:Borrowing prf:action lib:BorrowBook ; prf:confirmation "You borrowed {title}."@en .
+lib:Returning prf:action lib:ReturnBook ; prf:confirmation "You returned {book.title}."@en .
+lib:LastCopyStays sh:message "The last copy of {?title} stays in the library."@en .
+lib:OneLoanPerTitle sh:message "You already have {?title} at home."@en .
+lib:LoanLimit sh:message "You have three books at home. Return one before you borrow another."@en .
+lib:Cataloguing prf:action lib:AddBook ; prf:confirmation "You added {new.title}."@en .
+lib:Enrolling prf:action lib:CreateMember ; prf:confirmation "You created {new.name}."@en .
+lib:Recataloguing prf:action lib:EditBook ; prf:confirmation "Saved: {title}."@en .
+lib:Updating prf:action lib:EditMember ; prf:confirmation "Saved: {name}."@en .

@@ -1,0 +1,37 @@
+# Generated. Do not edit.
+@prefix app: <https://example.org/app#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+<https://example.org/book-library#> a owl:Ontology ; app:accountClass <https://example.org/book-library#Account> ; app:roleProperty <https://example.org/book-library#role> .
+<https://example.org/book-library#Account> a app:External .
+<https://example.org/book-library#librarianRole> a app:Role ; rdfs:label "Librarian"@en .
+<https://example.org/book-library#memberRole> a app:Role ; rdfs:label "Member"@en .
+<https://example.org/book-library#Book> a app:Entity .
+<https://example.org/book-library#Loan> a app:Entity .
+<https://example.org/book-library#Member> a app:Entity .
+<https://example.org/book-library#availableCopies> a app:Derived .
+<https://example.org/book-library#CheckDigit> sh:message "The ISBN {?isbn} does not end with a valid ISBN-13 check digit."@en .
+<https://example.org/book-library#EnoughCopies> sh:message "All copies of {?title} are on loan."@en .
+<https://example.org/book-library#LoanLimit> sh:message "You have five books at home. Return one before you borrow another."@en .
+<https://example.org/book-library#OneLoanPerBook> sh:message "You already have {?title} at home."@en .
+<https://example.org/book-library#ReturnAfterBorrowing> sh:message "A book is returned after it was borrowed."@en .
+<https://example.org/book-library#BorrowBook> a app:Action ; rdfs:label "Borrow"@en ; app:actor <https://example.org/book-library#memberRole> ;
+  app:target <https://example.org/book-library#Book> ;
+  app:precondition [ sh:ask "ASK { ?performer <https://example.org/book-library#account> $account }" ] ;
+  app:creates [ app:variable "new" ; app:class <https://example.org/book-library#Loan> ] ;
+  app:effect "INSERT { $new a <https://example.org/book-library#Loan> ; <https://example.org/book-library#book> $this ; <https://example.org/book-library#borrowedAt> $now ; <https://example.org/book-library#member> ?performer } WHERE { ?performer <https://example.org/book-library#account> $account . }" ;
+  app:confirmation [ rdfs:label "You borrowed {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/book-library#title> ?v0 . }" ] ;
+  <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#FR-003> , <https://example.org/book-library#NFR-005> , <https://example.org/book-library#OQ-017> , <https://example.org/book-library#S-UC002-Main> .
+<https://example.org/book-library#ReturnBook> a app:Action ; rdfs:label "Return"@en ; app:actor <https://example.org/book-library#memberRole> ;
+  app:target <https://example.org/book-library#Loan> ;
+  app:precondition [ sh:ask "ASK { ?performer <https://example.org/book-library#account> $account }" ] ;
+  app:inState <https://example.org/book-library#Loan.notEnded> ;
+  app:effect "INSERT { $this <https://example.org/book-library#returnedAt> $now } WHERE {  }" ;
+  app:confirmation [ rdfs:label "You returned {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?v0 . }" ] ;
+  <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#FR-004> , <https://example.org/book-library#NFR-005> , <https://example.org/book-library#OQ-015> , <https://example.org/book-library#S-UC003-BR002> , <https://example.org/book-library#S-UC003-Main> .
+<https://example.org/book-library#BookShape> app:readableBy [ app:role <https://example.org/book-library#memberRole> ] .
+<https://example.org/book-library#LoanShape> app:readableBy [ app:role <https://example.org/book-library#memberRole> ; app:when [ sh:ask "ASK { $this <https://example.org/book-library#member>/<https://example.org/book-library#account> $account }" ] ] .
+<https://example.org/book-library#Loan.notEnded> a app:State ; rdfs:label "Not returned"@en ; app:stateOf <https://example.org/book-library#Loan> ;
+  <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#NFR-007> , <https://example.org/book-library#S-EM-Loan> ; app:condition [ sh:ask "ASK { FILTER NOT EXISTS { $this <https://example.org/book-library#returnedAt> ?time } }" ] .

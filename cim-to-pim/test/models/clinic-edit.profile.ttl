@@ -1,0 +1,9 @@
+@prefix prf: <https://example.org/profile#> .
+@prefix pc:  <https://example.org/pet-clinic#> .
+<https://example.org/pet-clinic/application> a prf:Application .
+pc:Employee prf:role pc:employeeRole .
+pc:Registering prf:action pc:AddPet ; prf:confirmation "You added {new.petName}."@en .
+pc:Joining prf:action pc:RegisterOwner ; prf:confirmation "New owner: {new.name}."@en .
+pc:Booking prf:action pc:BookVisit ; prf:confirmation "Visit booked for {petName}."@en .
+pc:Correcting prf:action pc:EditOwner ; prf:confirmation "Saved."@en .
+pc:CorrectingPet prf:action pc:EditPet ; prf:confirmation "Saved: {petName}, {petType.typeName}."@en .

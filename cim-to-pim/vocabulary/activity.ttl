@@ -13,6 +13,9 @@ act:object a owl:ObjectProperty ; act:inProv prov:used ; rdfs:comment "The kind 
 act:begins a owl:ObjectProperty ; act:inProv prov:generated ; rdfs:comment "The kind of thing that starts to exist with the activity." .
 act:ends a owl:ObjectProperty ; act:inProv prov:invalidated ; rdfs:comment "The object comes to its end with the activity. It stays as history. A thing ends once." .
 # An activity without act:begins, act:ends and act:changes changes nothing: a person looks something up.
+act:objectIs a owl:ObjectProperty ; rdfs:comment "The look-up is only about the things in this state: act:Ongoing (begun and not ended) or act:Ended. Without it, about all of them." .
+act:Ongoing rdfs:comment "The thing has no time of its end." .
+act:Ended rdfs:comment "The thing has a time of its end." .
 act:knownBy a owl:ObjectProperty ; rdfs:comment "The values by which a person recognizes a thing of this kind, the most important one first. They can be the same for two things: a value that is not is its owl:hasKey." .
 # Without an equal in PROV-O.
 act:changes a owl:ObjectProperty ; rdfs:comment "A property of the object that can get another value with the activity. The other properties stay as they are." .

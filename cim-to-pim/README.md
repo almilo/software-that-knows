@@ -45,9 +45,16 @@ The rest follows from the domain:
 - **Order:** by the begin; without one, by what a person knows it by, and then by its key (`owl:hasKey`).
 - **Search:** in every text of the thing.
 
+A look-up can be about the ongoing things only, or about those that ended (`act:objectIs`): the active loans, and the history.
+
 The profile has the name of a page and its texts. The two views have the same columns, order, search, roles and actions as those written by hand.
 
-With the same rules, other views are only partly right ([`test/more-views.tsv`](test/more-views.tsv)): see below.
+Some choices are design and do not follow from the domain. For them the profile has a few terms, for the exceptions only: where
+a search looks, if it starts at the first letter, if upper and lower case count, if the newest comes first, and what to leave out.
+
+Four more pages of the Book Library are generated and run in both stacks, with nothing written by hand for them but their
+activity, name and texts, their use case and, for Vaadin, two names of types ([`test/models/`](test/models/)): my active
+loans, my history, all active loans, the members.
 
 ## The vocabulary, and PROV-O
 
@@ -77,9 +84,10 @@ so it does not tell the performer from the object.
 | Edit Book, Edit Member, Edit Owner, Edit Pet | 22 of 22 |
 | Add Book, Create Member, Register Owner, Book Visit | 21 of 24: the three gaps below |
 | The Book Library with its real rules: the project's tests of the model | 36 of 36 |
+| Four more pages: a stack gives the rows of the reference engine | 4 scenarios in each stack |
 | The two views, compared with those of the project | the same |
-| React + Bun, with browser tests | 43 of 43 |
-| Spring Boot + Vaadin, without browser tests | 56 of 56 |
+| React + Bun, with browser tests | 47 of 47 |
+| Spring Boot + Vaadin, without browser tests | 60 of 60 |
 
 ## What is missing
 
@@ -90,9 +98,7 @@ so it does not tell the performer from the object.
 - The rules and the calculated values are still SPARQL. Nothing checks that the comment of a rule says the same as its query.
 - The sources are those of the whole action, not of each statement. The generated access rules have none.
 - The author of the generator also wrote the domain models and most of the tests, and the actions are simple.
-- **A look-up has no state.** The active loans of the librarian (FR-008) also show the returned ones, and "my loans" cannot tell the active loans from the history.
-- The search is too wide for the Pet Clinic: it looks in the address and the telephone too, and the project only in the last name, from its start.
-- The project sorts the owners with regard to upper and lower case, the generator without.
+- With three of the exceptions, the list of owners of the Pet Clinic has the columns, order and search of the project, but not the pets of each owner.
 - There is no rule for a page about one thing with its parts (an owner, their pets, their visits), for a joined column (all the pets of an owner) or for an action that is not on a row (a new owner).
 - The rule for a calculated value was added after a look at the Pet Clinic, so the Pet Clinic does not test it.
 - The user name of a member (FR-013) is missing in a list of members: the account is not in the domain.

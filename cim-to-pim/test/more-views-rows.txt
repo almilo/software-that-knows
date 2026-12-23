@@ -1,0 +1,49 @@
+my_loans
+  user-921 opens MyLoansView
+    Title | Author | Borrowed
+    Specification by Example | Gojko Adzic | 2026-09-10T11:00:00
+    User Story Mapping | Jeff Patton | 2026-09-12T17:45:00
+
+my_history
+  user-921 opens LoanHistoryView
+    Title | Author | Borrowed | Returned
+    User Story Mapping | Jeff Patton | 2026-07-01T09:00:00 | 2026-07-15T10:30:00
+  user-921 does ReturnBook on loan-921
+    DONE: You returned Specification by Example.
+  user-921 opens LoanHistoryView
+    Title | Author | Borrowed | Returned
+    Specification by Example | Gojko Adzic | 2026-09-10T11:00:00 | 2026-12-20T09:00:00
+    User Story Mapping | Jeff Patton | 2026-07-01T09:00:00 | 2026-07-15T10:30:00
+  user-921 opens MyLoansView
+    Title | Author | Borrowed
+    User Story Mapping | Jeff Patton | 2026-09-12T17:45:00
+
+active_loans
+  user-librarian opens ActiveLoansView
+    Title | Author | Member | Borrowed
+    Clean Code | Robert C. Martin | Uma Reader | 2026-09-07T10:00:00
+    Effective Java | Joshua Bloch | Bob Meier | 2026-09-07T10:00:00
+    Growing Object-Oriented Software, Guided by Tests | Steve Freeman | Bob Meier | 2026-09-07T10:05:00
+    Java Concurrency in Practice | Brian Goetz | Bob Meier | 2026-09-08T15:20:00
+    Release It! | Michael T. Nygard | Bob Meier | 2026-09-08T15:25:00
+    Test-Driven Development | Kent Beck | Bob Meier | 2026-09-08T15:30:00
+    The Mythical Man-Month | Frederick P. Brooks | Carla Rossi | 2026-09-09T09:30:00
+    Specification by Example | Gojko Adzic | Dora Weber | 2026-09-10T11:00:00
+    User Story Mapping | Jeff Patton | Dora Weber | 2026-09-12T17:45:00
+    Domain-Driven Design | Eric Evans | Uma Reader | 2026-09-15T14:00:00
+    Domain-Driven Design | Eric Evans | Ben Reader | 2026-09-17T11:15:00
+
+members
+  user-librarian opens MembersView
+    Name | Email
+    Alice Keller | alice.keller@example.com
+    Ben Reader | ben.reader@example.com
+    Bob Meier | bob.meier@example.com
+    Carla Rossi | carla.rossi@example.com
+    Dora Weber | dora.weber@example.com
+    Uma Reader | uma.reader@example.com
+  user-librarian opens MembersView and searches "READER@"
+    Name | Email
+    Ben Reader | ben.reader@example.com
+    Uma Reader | uma.reader@example.com
+

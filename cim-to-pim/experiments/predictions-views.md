@@ -17,3 +17,6 @@ Clinic: the first and the last name stood next to the full name, the search was 
 upper and lower case. And the list of my loans also shows the time of return, because it holds the returned loans too.
 
 The first of these led to a new rule: a calculated value takes the place of its parts.
+
+After this test, the generator got `act:objectIs` and the exceptions of the profile. They close the gaps of the loans and of
+the search. They were written after a look at these views, so these views do not test them.

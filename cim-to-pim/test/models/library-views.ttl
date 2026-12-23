@@ -3,9 +3,11 @@
 @prefix lib:  <https://example.org/book-library#> .
 @prefix prf:  <https://example.org/profile#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-lib:MyLoans rdfs:subClassOf act:Activity ; act:performer lib:Member ; act:object lib:Loan ; act:performerIs lib:member .
-lib:AllLoans rdfs:subClassOf act:Activity ; act:performer lib:Librarian ; act:object lib:Loan .
+lib:MyLoans rdfs:subClassOf act:Activity ; act:performer lib:Member ; act:object lib:Loan ; act:performerIs lib:member ; act:objectIs act:Ongoing .
+lib:MyHistory rdfs:subClassOf act:Activity ; act:performer lib:Member ; act:object lib:Loan ; act:performerIs lib:member ; act:objectIs act:Ended .
+lib:AllLoans rdfs:subClassOf act:Activity ; act:performer lib:Librarian ; act:object lib:Loan ; act:objectIs act:Ongoing .
 lib:AllMembers rdfs:subClassOf act:Activity ; act:performer lib:Librarian ; act:object lib:Member .
-lib:LoanHistoryView prf:viewOf lib:MyLoans ; rdfs:label "My loans"@en ; prf:emptyText "No loans."@en .
+lib:MyLoansView prf:viewOf lib:MyLoans ; rdfs:label "My loans"@en ; prf:emptyText "No loans."@en .
+lib:LoanHistoryView prf:viewOf lib:MyHistory ; rdfs:label "My history"@en ; prf:emptyText "No loans."@en ; prf:newestFirst true .
 lib:ActiveLoansView prf:viewOf lib:AllLoans ; rdfs:label "Active loans"@en ; prf:emptyText "No loans."@en .
 lib:MembersView prf:viewOf lib:AllMembers ; rdfs:label "Members"@en ; prf:emptyText "No members."@en ; prf:noMatchText "No members."@en .

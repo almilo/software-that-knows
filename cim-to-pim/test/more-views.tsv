@@ -1,30 +1,42 @@
-ActiveLoansView	columns	book/title, book/author, member/name, borrowedAt, returnedAt
+ActiveLoansView	state	not ended
+ActiveLoansView	columns	book/title, book/author, member/name, borrowedAt
 ActiveLoansView	order	borrowedAt
 ActiveLoansView	search	-
-ActiveLoansView	actions	
+ActiveLoansView	actions	-
 ActiveLoansView	roles	librarianRole
+LoanHistoryView	state	ended
 LoanHistoryView	columns	book/title, book/author, borrowedAt, returnedAt
-LoanHistoryView	order	borrowedAt
+LoanHistoryView	order	borrowedAt (last first)
 LoanHistoryView	search	-
-LoanHistoryView	actions	
+LoanHistoryView	actions	-
 LoanHistoryView	roles	memberRole
+MembersView	state	all
 MembersView	columns	name, email
 MembersView	order	name (any case), email
 MembersView	search	name, email
-MembersView	actions	
+MembersView	actions	-
 MembersView	roles	librarianRole
+MyLoansView	state	not ended
+MyLoansView	columns	book/title, book/author, borrowedAt
+MyLoansView	order	borrowedAt
+MyLoansView	search	-
+MyLoansView	actions	-
+MyLoansView	roles	memberRole
+FindOwners	state	all
 FindOwners	columns	fullName, address, city, telephone
-FindOwners	order	lastName (any case), firstName (any case)
-FindOwners	search	firstName, lastName, address, city, telephone, fullName
-FindOwners	actions	
+FindOwners	order	lastName, firstName
+FindOwners	search	lastName (from the start)
+FindOwners	actions	-
 FindOwners	roles	clinicUser
+Pets	state	all
 Pets	columns	petName, birthDate, petType/typeName, owner/lastName, owner/firstName
 Pets	order	petName (any case)
 Pets	search	petName
-Pets	actions	
+Pets	actions	-
 Pets	roles	clinicUser
+Visits	state	all
 Visits	columns	visitDate, description, pet/petName
 Visits	order	visitDate
 Visits	search	description
-Visits	actions	
+Visits	actions	-
 Visits	roles	clinicUser

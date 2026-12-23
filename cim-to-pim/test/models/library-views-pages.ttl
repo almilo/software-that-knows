@@ -1,0 +1,8 @@
+# What the generated pages of library-views.ttl need to be a part of the applications: the package and the use case.
+@prefix app:  <https://example.org/app#> .
+@prefix lib:  <https://example.org/book-library#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+lib:MyLoansView app:feature lib:loan . lib:LoanHistoryView app:feature lib:loan . lib:ActiveLoansView app:feature lib:loan . lib:MembersView app:feature lib:member .
+lib:UC004 a app:UseCase ; app:id "UC-004" ; rdfs:label "View My Loans"@en ; app:view lib:MyLoansView , lib:LoanHistoryView .
+lib:UC005 a app:UseCase ; app:id "UC-005" ; rdfs:label "View Active Loans"@en ; app:view lib:ActiveLoansView .
+lib:UC007 a app:UseCase ; app:id "UC-007" ; rdfs:label "List Members"@en ; app:view lib:MembersView .

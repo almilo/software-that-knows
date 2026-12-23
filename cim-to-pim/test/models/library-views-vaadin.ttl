@@ -1,0 +1,5 @@
+# For Spring Boot + Vaadin (added to its mapping.ttl): lists of loans with different columns need rows of different types.
+@prefix lib: <https://example.org/book-library#> .
+@prefix map: <https://example.org/map#> .
+lib:LoanHistoryView map:rowType "LoanHistoryItem" .
+lib:ActiveLoansView map:rowType "ActiveLoanItem" .

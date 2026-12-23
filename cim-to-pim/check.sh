@@ -69,6 +69,12 @@ same "more views: as recorded (test/more-views.tsv), right or not" test/more-vie
 if (cd "$app" && mvn -B test -pl domains/book-library/engine-tests -am -Dtest=BookLibraryTest -Dsurefire.failIfNoSpecifiedTests=false) > "$work/engine.log" 2>&1
 then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+' "$work/engine.log" | tail -1)"; else echo "FAIL  the project's tests of the model"; grep ERROR "$work/engine.log" | head -8; failed=1; fi
 
+extended="$work/model-views"; rm -rf "$extended"; mkdir "$extended"
+{ cat book-library/cim.ttl; echo; cat "$work/more-library.ttl"; echo; cat book-library/rest.ttl test/models/library-views-pages.ttl; } > "$extended/book-library.ttl"
+cat "$domain/model/scenarios.ttl" test/models/library-views-scenarios.ttl > "$extended/scenarios.ttl"
+run test/Expected.java "$v" "$extended/book-library.ttl" "$domain/data/tutorial-data.ttl" test/models/library-views-scenarios.ttl > "$work/more-rows.txt" || true
+same "the rows of more views: as recorded (test/more-views-rows.txt)" test/more-views-rows.txt "$work/more-rows.txt"
+
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
 run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"
@@ -77,10 +83,11 @@ for line in "restrictions 9, equal to the ones written by hand: true" "loans 13,
 done
 
 if [ "${1:-}" = "--stacks" ]; then
-  echo "== The applications (some minutes)"
+  echo "== The applications, with the pages of test/models/library-views.ttl too (some minutes)"
+  cat test/models/library-views-vaadin.ttl >> "$domain/targets/spring-vaadin/mapping.ttl"
   for stack in react-bun spring-vaadin; do
     flag=(); [ $stack = spring-vaadin ] || flag=(--browser)
-    if "$domain/targets/$stack/build.sh" ${flag[@]+"${flag[@]}"} "$work/$stack" UC-001 UC-002 UC-003 > "$work/$stack.log" 2>&1
+    if MODEL_DIR="$extended" "$domain/targets/$stack/build.sh" ${flag[@]+"${flag[@]}"} "$work/$stack" UC-001 UC-002 UC-003 UC-004 UC-005 UC-007 > "$work/$stack.log" 2>&1
     then echo "ok    $stack"; else echo "FAIL  $stack: .work/$stack.log"; failed=1; fi
     grep -E '^ *[0-9]+ (pass|fail|passed.*)$|Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$' "$work/$stack.log" || true
   done

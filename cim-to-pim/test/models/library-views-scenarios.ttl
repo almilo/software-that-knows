@@ -1,0 +1,11 @@
+# The pages of library-views.ttl on the test data of the project. A stack must give what the reference engine gives.
+@prefix sc:   <https://example.org/scenario#> .
+@prefix s:    <https://example.org/book-library-scenarios#> .
+@prefix lib:  <https://example.org/book-library#> .
+@prefix d:    <https://example.org/data#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+s:my_loans a sc:Scenario ; rdfs:label "a member sees only the own active loans" ; sc:useCase lib:UC004 ; sc:steps ( [ sc:as d:user-921 ; sc:open lib:MyLoansView ] ) .
+s:my_history a sc:Scenario ; rdfs:label "a returned book moves to the history" ; sc:useCase lib:UC004 ;
+  sc:steps ( [ sc:as d:user-921 ; sc:open lib:LoanHistoryView ] [ sc:as d:user-921 ; sc:do lib:ReturnBook ; sc:on d:loan-921 ] [ sc:as d:user-921 ; sc:open lib:LoanHistoryView ] [ sc:as d:user-921 ; sc:open lib:MyLoansView ] ) .
+s:active_loans a sc:Scenario ; rdfs:label "the librarian sees every active loan and no returned one" ; sc:useCase lib:UC005 ; sc:steps ( [ sc:as d:user-librarian ; sc:open lib:ActiveLoansView ] ) .
+s:members a sc:Scenario ; rdfs:label "the librarian finds a member by name or email" ; sc:useCase lib:UC007 ; sc:steps ( [ sc:as d:user-librarian ; sc:open lib:MembersView ] [ sc:as d:user-librarian ; sc:open lib:MembersView ; sc:search "READER@" ] ) .

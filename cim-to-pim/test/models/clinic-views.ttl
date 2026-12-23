@@ -34,6 +34,6 @@ pc:Employee rdfs:label "Employee"@en ; prf:role pc:clinicUser .
 pc:Finding rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Owner .
 pc:SeeingPets rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Pet .
 pc:SeeingVisits rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Visit .
-pc:FindOwners prf:viewOf pc:Finding ; rdfs:label "Find Owners"@en ; prf:emptyText "not found"@en ; prf:noMatchText "not found"@en .
+pc:FindOwners prf:viewOf pc:Finding ; rdfs:label "Find Owners"@en ; prf:searchOn ( pc:lastName ) ; prf:searchFromStart true ; prf:caseCounts true ; prf:emptyText "not found"@en ; prf:noMatchText "not found"@en .
 pc:Pets prf:viewOf pc:SeeingPets ; rdfs:label "Pets"@en ; prf:emptyText "none"@en ; prf:noMatchText "none"@en .
 pc:Visits prf:viewOf pc:SeeingVisits ; rdfs:label "Visits"@en ; prf:emptyText "(no visits yet)"@en ; prf:noMatchText "none"@en .

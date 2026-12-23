@@ -1,0 +1,157 @@
+[
+  {
+    "id": "P1",
+    "type": "CONTRADICTION",
+    "difficulty": "easy",
+    "files": [
+      "use_cases/UC-002-borrow-book.md"
+    ],
+    "before": "BR-003: A member has at most five active loans at the same time.",
+    "after": "BR-003: \"A member has at most three active loans at the same time.\" versus step 4 \"fewer than five active loans (BR-003)\" and flow Loan Limit Reached \"The member has five active loans ... You have five books at home.\"",
+    "problem": "The loan limit is three in the business rule, but five in the main scenario and in the alternative flow.",
+    "consequence": "A member with three active loans borrows a fourth book: one application refuses, the other records the loan."
+  },
+  {
+    "id": "P2",
+    "type": "CONTRADICTION",
+    "difficulty": "medium",
+    "files": [
+      "entity_model.md",
+      "use_cases/UC-003-return-book.md",
+      "requirements.md",
+      "glossary.md"
+    ],
+    "before": "| returned_at | Date and time the copy was returned; empty while the loan is active | DateTime  |",
+    "after": "| returned_at | Date the copy was returned; empty while the loan is active          | Date      | versus UC-003 step 4 \"System records the current date and time as the return of the loan\" (also NFR-007, UC-003 postcondition, glossary Loan, introduction of LOAN)",
+    "problem": "The entity model stores only the date of the return, while UC-003 and NFR-007 require date and time.",
+    "consequence": "A book is returned at 15:40: one application stores only the day, the other the day and 15:40. With only a date, NFR-007 cannot be satisfied."
+  },
+  {
+    "id": "P3",
+    "type": "MISSING",
+    "difficulty": "easy",
+    "files": [
+      "use_cases/UC-002-borrow-book.md"
+    ],
+    "before": "### A1: No Copy Available\n\n**Trigger:** The book has no available copy (step 2)  \n**Flow:**\n\n1. System shows the message \"All copies of <title> are on loan.\"\n2. Use case ends.",
+    "after": "(flow removed; the following flows are renumbered A1 and A2)",
+    "problem": "Step 2 checks for an available copy, but nothing says what the system does or shows when there is none.",
+    "consequence": "A member asks to borrow a book with 0 available copies: one builder shows a message of their own, another disables the borrow action without any message."
+  },
+  {
+    "id": "P4",
+    "type": "MISSING",
+    "difficulty": "hard",
+    "files": [
+      "entity_model.md"
+    ],
+    "before": "The isbn consists of exactly 13 digits and ends with a valid ISBN-13 check digit.",
+    "after": "The isbn consists of exactly 13 digits.",
+    "problem": "The spec no longer says whether the check digit of the ISBN must be valid.",
+    "consequence": "A book with the isbn 9783161484101 (wrong check digit): one application accepts it because it has 13 digits, the other rejects it."
+  },
+  {
+    "id": "P5",
+    "type": "UNCLEAR",
+    "difficulty": "medium",
+    "files": [
+      "use_cases/UC-001-search-catalog.md"
+    ],
+    "before": "A3 step 1: The system displays all books of the catalog again, as in step 2 (BR-002). / BR-002: A search term that is empty or contains only spaces lists all books of the catalog.",
+    "after": "A3 step 1: The system ignores the search term (BR-002). / BR-002: A search term that is empty or contains only spaces is ignored.",
+    "problem": "\"Ignored\" can mean that no filter applies (all books are listed) or that the input has no effect (the previous result stays).",
+    "consequence": "The actor searches \"tolkien\" and then clears the field: one application lists the whole catalog, the other still shows only the Tolkien books."
+  },
+  {
+    "id": "P6",
+    "type": "UNCLEAR",
+    "difficulty": "hard",
+    "files": [
+      "use_cases/UC-001-search-catalog.md",
+      "open_questions.md"
+    ],
+    "before": "BR-004: ... Books with the same title are ordered by author, then by ISBN. Titles that differ only in upper and lower case count as the same title, and the author order ignores upper and lower case too. / open_questions.md: ## OQ-013: Do the tie-breakers of the catalog sort order also ignore case?\n\n**Element:** UC-001 BR-004  \n**Raised by:** /use-case-implement, 2026-10-11  \n**Blocking:** No  \n**Status:** Resolved  \n\nBR-004 sorts by title ignoring upper and lower case, then \"books with the same title\" by author, then by ISBN. It\ndoes not say whether titles that differ only in case count as the same title, or whether the author order ignores\ncase too. Readings: (a) titles that differ only in case are the same title, and the author order ignores case as\nwell; ISBN orders the rest; (b) only the title ignores case, the author order is case-sensitive.\n\n**Answer:** (a) Titles that differ only in upper and lower case count as the same title; the author order ignores upper and lower case too; the ISBN orders the rest.  \n**Answered by:** Simon Martinelli, 2026-10-11  \n**Resolved in:** UC-001 BR-004",
+    "after": "BR-004: The books are listed in alphabetical order of their title, ascending, ignoring upper and lower case. Books with the same title are ordered by author, then by ISBN. (The open question that settled this, originally OQ-013, is removed and the later ones are renumbered.)",
+    "problem": "\"The same title\" can mean the same ignoring case or exactly the same text, and the author order can ignore case or not.",
+    "consequence": "Two books \"Emma\" by \"de Vries\" and \"Emma\" by \"Zeller\": ignoring case, de Vries comes first; with a case-sensitive author order, Zeller comes first. Likewise \"EMMA\" and \"Emma\" may or may not be ordered by author."
+  },
+  {
+    "id": "Q1",
+    "type": "CONTRADICTION",
+    "difficulty": "easy",
+    "files": [
+      "use_cases/UC-003-return-book.md",
+      "open_questions.md",
+      "requirements.md"
+    ],
+    "before": "UC-003 BR-002: A member returns only their own active loans. Nobody else records the return of a loan.",
+    "after": "UC-003 BR-002: \"A member returns only their own active loans. The librarian can record the return of any active loan.\" versus OQ-015 answer \"Only the member. ... I do not want to record returns for others.\" and NFR-005 (Return Book is reachable only by the role Member)",
+    "problem": "The business rule lets the librarian record returns; the answer to OQ-015 and NFR-005 exclude it.",
+    "consequence": "A book lies in the return box and the librarian wants to record its return: one application allows it, the other denies access."
+  },
+  {
+    "id": "Q2",
+    "type": "CONTRADICTION",
+    "difficulty": "hard",
+    "files": [
+      "entity_model.md",
+      "open_questions.md"
+    ],
+    "before": "BOOK.copies: Not Null, Min: 1, Max: 999",
+    "after": "BOOK.copies: \"Not Null, Min: 0, Max: 999\" versus OQ-007 \"BOOK.copies is at least 1\"",
+    "problem": "The entity model accepts a book with 0 copies; open question OQ-007 states that the number of copies is at least 1.",
+    "consequence": "The last copy of a book is lost and copies is to be set to 0: one application stores it, the other rejects the value."
+  },
+  {
+    "id": "Q3",
+    "type": "MISSING",
+    "difficulty": "easy",
+    "files": [
+      "use_cases/UC-001-search-catalog.md",
+      "open_questions.md"
+    ],
+    "before": "### A2: No Book Matches\n\n**Trigger:** No book matches the search term (step 4)  \n**Flow:**\n\n1. The system displays the message \"No books match your search.\" instead of the list.\n2. Use case continues at step 3. / OQ-012 Assumed: ... A2 shows \"No books match your search.\"",
+    "after": "(flow removed, the following flow is renumbered A2; OQ-012 speaks only of the empty-catalog message)",
+    "problem": "The spec no longer says what the system shows when no book matches the search term.",
+    "consequence": "The actor searches \"xyz\" without a match: one application shows an empty table, another a message of its own."
+  },
+  {
+    "id": "Q4",
+    "type": "MISSING",
+    "difficulty": "hard",
+    "files": [
+      "use_cases/UC-002-borrow-book.md",
+      "entity_model.md",
+      "use_cases/UC-003-return-book.md"
+    ],
+    "before": "UC-002 step 3: System verifies that the member has no active loan of the same book (BR-002). / A2: Book Already Borrowed ... \"You already have <title> at home.\" / BR-002: A member has at most one active loan of the same book. / LOAN constraint: A member has at most one active loan of the same book (member_id, book_id are unique together among the loans whose returned_at is empty). / UC-003 BR-001: After the return, the member can borrow the book again, within the loan limit of UC-002 BR-003.",
+    "after": "(step, flow, rule and constraint removed, the rest renumbered) UC-003 BR-001: After the return, any member can borrow the copy, including the member who returned it, within the loan limit of UC-002 BR-002.",
+    "problem": "The spec no longer says whether a member may have two active loans of the same book.",
+    "consequence": "A member who has one copy of a book at home asks to borrow a second copy that is available: one application records the loan, the other refuses."
+  },
+  {
+    "id": "Q5",
+    "type": "UNCLEAR",
+    "difficulty": "medium",
+    "files": [
+      "use_cases/UC-002-borrow-book.md"
+    ],
+    "before": "UC-002 step 4: System verifies that the member has fewer than five active loans (BR-003). / A3: The member has five active loans (step 4); \"You have five books at home. Return one before you borrow another.\" / BR-003: A member has at most five active loans at the same time.",
+    "after": "UC-002 step 3: System verifies that the member has at most five active loans (BR-002). / A2: The member has too many active loans (step 3); \"You have too many books at home. Return one before you borrow another.\" / BR-002: A member has at most five active loans when they borrow a book.",
+    "problem": "It is open whether the five loans include the new one (limit five) or are counted before the borrowing (limit six).",
+    "consequence": "A member with exactly five active loans asks for another book: one application refuses, the other records a sixth loan."
+  },
+  {
+    "id": "Q6",
+    "type": "UNCLEAR",
+    "difficulty": "medium",
+    "files": [
+      "use_cases/UC-001-search-catalog.md",
+      "open_questions.md"
+    ],
+    "before": "UC-001 BR-001: A book matches the search term when its title, author, or ISBN contains the search term, ignoring upper and lower case. / OQ-011: contains the search term anywhere; (a) the term is contained anywhere in title, author, or ISBN",
+    "after": "UC-001 BR-001: A book matches the search term when its title, author, or ISBN contains the words of the search term, ignoring upper and lower case. / OQ-011: contains the words of the search term; (a) the words of the term are contained in title, author, or ISBN",
+    "problem": "With several words it is open whether they must stand together as typed or can be anywhere, whether all words are needed, and whether they may be spread over title and author.",
+    "consequence": "Search \"tolkien hobbit\": one application finds \"The Hobbit\" by J. R. R. Tolkien (words spread over two fields), the other finds nothing."
+  }
+]

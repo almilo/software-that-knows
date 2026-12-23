@@ -1,0 +1,405 @@
+PARTS model1 Action: [BorrowBook, ReturnBook]
+PARTS model1 Details: []
+PARTS model1 Entity: [Book, Loan, Member]
+PARTS model1 State: [Active, Returned]
+PARTS model1 View: [ReturnBooks, SearchCatalog]
+PARTS model2 Action: [BorrowBook, ReturnBook]
+PARTS model2 Details: []
+PARTS model2 Entity: [Book, Loan, Member]
+PARTS model2 State: [Active, Returned]
+PARTS model2 View: [ReturnBooks, SearchCatalog]
+PARTS model3 Action: [BorrowBook, ReturnBook]
+PARTS model3 Details: []
+PARTS model3 Entity: [Book, Loan, Member]
+PARTS model3 State: [Active, Returned]
+PARTS model3 View: [ReturnBooks, SearchCatalog]
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=36597 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+SITUATIONS 376, allowed in all models 197
+
+== SEEN: each result of an action or a view
+  BorrowBook as librarianRole: NOT ALLOWED for this role  (all, 72)
+  BorrowBook as memberRole without a member record: TECHNICAL ERROR (a precondition is false)  (all, 6)
+  BorrowBook as memberRole: DONE [You borrowed  .]  (all, 1)
+  BorrowBook as memberRole: DONE [You borrowed T.]  (all, 73)
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home.]  {model2=11}
+  BorrowBook as memberRole: REFUSED [No copy of T is available.]  {model1=12, model2=1, model3=12}
+  BorrowBook as memberRole: REFUSED [You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=3}
+  BorrowBook as memberRole: REFUSED [You already have T at home.]  {model1=14, model2=11, model3=14}
+  BorrowBook as memberRole: REFUSED [You have five books at home. Return one before you borrow another.]  (all, 2)
+  ReturnBook loan of another member as librarianRole: NOT ALLOWED for this role  (all, 43)
+  ReturnBook loan of another member as memberRole without a member record: NOT FOUND  (all, 4)
+  ReturnBook loan of another member as memberRole: NOT FOUND  (all, 14)
+  ReturnBook loan of another member, already returned as librarianRole: NOT ALLOWED for this role  (all, 19)
+  ReturnBook loan of another member, already returned as memberRole without a member record: NOT FOUND  (all, 1)
+  ReturnBook loan of another member, already returned as memberRole: NOT FOUND  (all, 12)
+  ReturnBook own loan as memberRole: DONE [You returned T.]  (all, 34)
+  ReturnBook own loan, already returned as memberRole: NOT FOUND  (all, 26)
+  view ReturnBooks as librarianRole: NOT ALLOWED for this role  (all, 83)
+  view ReturnBooks as memberRole without a member record: no rows, message "You have no books at home."  (all, 6)
+  view ReturnBooks as memberRole: no rows, message "You have no books at home."  (all, 77)
+  view ReturnBooks as memberRole: rows  (all, 31)
+  view SearchCatalog as librarianRole: no rows, message "No books match your search."  (all, 16)
+  view SearchCatalog as librarianRole: no rows, message "The catalog contains no books yet."  (all, 11)
+  view SearchCatalog as librarianRole: rows  (all, 56)
+  view SearchCatalog as memberRole without a member record: no rows, message "No books match your search."  (all, 1)
+  view SearchCatalog as memberRole without a member record: rows  (all, 5)
+  view SearchCatalog as memberRole: no rows, message "No books match your search."  (all, 21)
+  view SearchCatalog as memberRole: no rows, message "The catalog contains no books yet."  (all, 6)
+  view SearchCatalog as memberRole: rows  (all, 81)
+
+== TEXTS OF THE MODELS THAT NEVER APPEARED
+  model1 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model1 "The value {?value} is already used.": never
+  model1 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model2 "The value {?value} is already used.": never
+  model3 "The value {?value} is already used.": never
+  model3 "The value {?value} is already used.": never
+  model3 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+
+
+SITUATIONS 512, allowed in all models 272
+
+== SEEN: each result of an action or a view
+  BorrowBook as librarianRole: NOT ALLOWED for this role  (all, 93)
+  BorrowBook as memberRole without a member record: TECHNICAL ERROR (a precondition is false)  (all, 8)
+  BorrowBook as memberRole: DONE [You borrowed T.]  (all, 99)
+  BorrowBook as memberRole: REFUSED [No copy of   is available., You already have   at home.]  {model2=1}
+  BorrowBook as memberRole: REFUSED [No copy of   is available.]  {model1=1, model3=1}
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=1}
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home.]  {model2=10}
+  BorrowBook as memberRole: REFUSED [No copy of T is available.]  {model1=12, model2=1, model3=12}
+  BorrowBook as memberRole: REFUSED [You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=2}
+  BorrowBook as memberRole: REFUSED [You already have T at home.]  {model1=21, model2=19, model3=21}
+  BorrowBook as memberRole: REFUSED [You have five books at home. Return one before you borrow another.]  (all, 4)
+  ReturnBook loan of another member as librarianRole: NOT ALLOWED for this role  (all, 49)
+  ReturnBook loan of another member as memberRole without a member record: NOT FOUND  (all, 4)
+  ReturnBook loan of another member as memberRole: NOT FOUND  (all, 19)
+  ReturnBook loan of another member, already returned as librarianRole: NOT ALLOWED for this role  (all, 31)
+  ReturnBook loan of another member, already returned as memberRole without a member record: NOT FOUND  (all, 3)
+  ReturnBook loan of another member, already returned as memberRole: NOT FOUND  (all, 6)
+  ReturnBook own loan as memberRole: DONE [You returned  .]  (all, 1)
+  ReturnBook own loan as memberRole: DONE [You returned T.]  (all, 59)
+  ReturnBook own loan, already returned as memberRole: NOT FOUND  (all, 27)
+  view ReturnBooks as librarianRole: NOT ALLOWED for this role  (all, 105)
+  view ReturnBooks as memberRole without a member record: no rows, message "You have no books at home."  (all, 10)
+  view ReturnBooks as memberRole: no rows, message "You have no books at home."  (all, 118)
+  view ReturnBooks as memberRole: rows  (all, 39)
+  view SearchCatalog as librarianRole: no rows, message "No books match your search."  (all, 16)
+  view SearchCatalog as librarianRole: no rows, message "The catalog contains no books yet."  (all, 12)
+  view SearchCatalog as librarianRole: rows  (all, 77)
+  view SearchCatalog as memberRole without a member record: no rows, message "No books match your search."  (all, 1)
+  view SearchCatalog as memberRole without a member record: no rows, message "The catalog contains no books yet."  (all, 2)
+  view SearchCatalog as memberRole without a member record: rows  (all, 7)
+  view SearchCatalog as memberRole: no rows, message "No books match your search."  (all, 39)
+  view SearchCatalog as memberRole: no rows, message "The catalog contains no books yet."  (all, 20)
+  view SearchCatalog as memberRole: rows  (all, 98)
+
+== TEXTS OF THE MODELS THAT NEVER APPEARED
+  model1 "The value {?value} is already used.": never
+  model1 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model1 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model2 "The value {?value} is already used.": never
+  model3 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model3 "The value {?value} is already used.": never
+  model3 "The value {?value} is already used.": never
+
+
+SITUATIONS 464, allowed in all models 262
+
+== SEEN: each result of an action or a view
+  BorrowBook as librarianRole: NOT ALLOWED for this role  (all, 90)
+  BorrowBook as memberRole without a member record: TECHNICAL ERROR (a precondition is false)  (all, 14)
+  BorrowBook as memberRole: DONE [You borrowed T.]  (all, 84)
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home.]  {model2=9}
+  BorrowBook as memberRole: REFUSED [No copy of T is available.]  {model1=16, model2=7, model3=16}
+  BorrowBook as memberRole: REFUSED [You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=5}
+  BorrowBook as memberRole: REFUSED [You already have T at home.]  {model1=28, model2=23, model3=28}
+  BorrowBook as memberRole: REFUSED [You have five books at home. Return one before you borrow another.]  (all, 4)
+  ReturnBook loan of another member as librarianRole: NOT ALLOWED for this role  (all, 49)
+  ReturnBook loan of another member as memberRole without a member record: NOT FOUND  (all, 9)
+  ReturnBook loan of another member as memberRole: NOT FOUND  (all, 23)
+  ReturnBook loan of another member, already returned as librarianRole: NOT ALLOWED for this role  (all, 26)
+  ReturnBook loan of another member, already returned as memberRole without a member record: NOT FOUND  (all, 4)
+  ReturnBook loan of another member, already returned as memberRole: NOT FOUND  (all, 6)
+  ReturnBook own loan as memberRole: DONE [You returned T.]  (all, 59)
+  ReturnBook own loan, already returned as memberRole: NOT FOUND  (all, 32)
+  view ReturnBooks as librarianRole: NOT ALLOWED for this role  (all, 101)
+  view ReturnBooks as memberRole without a member record: no rows, message "You have no books at home."  (all, 17)
+  view ReturnBooks as memberRole: no rows, message "You have no books at home."  (all, 101)
+  view ReturnBooks as memberRole: rows  (all, 43)
+  view SearchCatalog as librarianRole: no rows, message "No books match your search."  (all, 20)
+  view SearchCatalog as librarianRole: no rows, message "The catalog contains no books yet."  (all, 11)
+  view SearchCatalog as librarianRole: rows  (all, 70)
+  view SearchCatalog as memberRole without a member record: no rows, message "No books match your search."  (all, 2)
+  view SearchCatalog as memberRole without a member record: no rows, message "The catalog contains no books yet."  (all, 3)
+  view SearchCatalog as memberRole without a member record: rows  (all, 12)
+  view SearchCatalog as memberRole: no rows, message "No books match your search."  (all, 34)
+  view SearchCatalog as memberRole: no rows, message "The catalog contains no books yet."  (all, 12)
+  view SearchCatalog as memberRole: rows  (all, 98)
+
+== TEXTS OF THE MODELS THAT NEVER APPEARED
+  model1 "The value {?value} is already used.": never
+  model1 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model1 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model3 "The value {?value} is already used.": never
+  model3 "The value {?value} is already used.": never
+  model3 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+
+
+SITUATIONS 488, allowed in all models 267
+
+== SEEN: each result of an action or a view
+  BorrowBook as librarianRole: NOT ALLOWED for this role  (all, 81)
+  BorrowBook as memberRole without a member record: TECHNICAL ERROR (a precondition is false)  (all, 14)
+  BorrowBook as memberRole: DONE [You borrowed T.]  (all, 88)
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=1}
+  BorrowBook as memberRole: REFUSED [No copy of T is available., You already have T at home.]  {model2=9}
+  BorrowBook as memberRole: REFUSED [No copy of T is available.]  {model1=14, model2=4, model3=14}
+  BorrowBook as memberRole: REFUSED [You already have T at home., You have five books at home. Return one before you borrow another.]  {model2=6}
+  BorrowBook as memberRole: REFUSED [You already have T at home.]  {model1=33, model2=27, model3=33}
+  BorrowBook as memberRole: REFUSED [You have five books at home. Return one before you borrow another.]  (all, 4)
+  ReturnBook loan of another member as librarianRole: NOT ALLOWED for this role  (all, 47)
+  ReturnBook loan of another member as memberRole without a member record: NOT FOUND  (all, 9)
+  ReturnBook loan of another member as memberRole: NOT FOUND  (all, 24)
+  ReturnBook loan of another member, already returned as librarianRole: NOT ALLOWED for this role  (all, 21)
+  ReturnBook loan of another member, already returned as memberRole without a member record: NOT FOUND  (all, 4)
+  ReturnBook loan of another member, already returned as memberRole: NOT FOUND  (all, 12)
+  ReturnBook own loan as memberRole: DONE [You returned  .]  (all, 1)
+  ReturnBook own loan as memberRole: DONE [You returned T.]  (all, 54)
+  ReturnBook own loan, already returned as memberRole: NOT FOUND  (all, 32)
+  view ReturnBooks as librarianRole: NOT ALLOWED for this role  (all, 97)
+  view ReturnBooks as memberRole without a member record: no rows, message "You have no books at home."  (all, 15)
+  view ReturnBooks as memberRole: no rows, message "You have no books at home."  (all, 114)
+  view ReturnBooks as memberRole: rows  (all, 41)
+  view SearchCatalog as librarianRole: no rows, message "No books match your search."  (all, 21)
+  view SearchCatalog as librarianRole: no rows, message "The catalog contains no books yet."  (all, 16)
+  view SearchCatalog as librarianRole: rows  (all, 60)
+  view SearchCatalog as memberRole without a member record: no rows, message "No books match your search."  (all, 7)
+  view SearchCatalog as memberRole without a member record: no rows, message "The catalog contains no books yet."  (all, 1)
+  view SearchCatalog as memberRole without a member record: rows  (all, 7)
+  view SearchCatalog as memberRole: no rows, message "No books match your search."  (all, 33)
+  view SearchCatalog as memberRole: no rows, message "The catalog contains no books yet."  (all, 16)
+  view SearchCatalog as memberRole: rows  (all, 106)
+
+== TEXTS OF THE MODELS THAT NEVER APPEARED
+  model1 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model1 "The value {?value} is already used.": never
+  model1 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The value {?value} is already used.": never
+  model2 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model3 "The value {?value} is already used.": never
+  model3 "The return must not be before the borrowing.": only for data that is wrong from the start, never after an action
+  model3 "The value {?value} is already used.": never
+
+
+== DIFFERENCES AND PROBLEMS
+#1 BorrowBook for as memberRole by account1 on book1
+    model1: REFUSED [No copy of A_B is available.]
+    model2: REFUSED [No copy of A_B is available., You already have A_B at home.]
+    model3: REFUSED [No copy of A_B is available.]
+      -- data; now is 2026-10-10T12:00
+      book1: author kent beck, copies 1, isbn 9780132350884, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book1, borrowedAt 2026-10-09T12:00:00, member member1
+
+#2 BorrowBook for as memberRole by account1 on book2
+    model1: REFUSED [No copy of   is available.]
+    model2: REFUSED [No copy of   is available., You already have   at home.]
+    model3: REFUSED [No copy of   is available.]
+      -- data; now is 2026-10-10T12:00
+      book2: author Ann Lee, Bo Kim, copies 1, isbn 9780321125217, title  
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book2, borrowedAt 2026-09-26T11:59:00, member member1
+
+#3 BorrowBook for as memberRole by account1 on book4
+    model1: REFUSED [No copy of A_B is available.]
+    model2: REFUSED [No copy of A_B is available., You already have A_B at home., You have five books at home. Return one before you borrow another.]
+    model3: REFUSED [No copy of A_B is available.]
+      -- data; now is 2026-10-10T12:00
+      book3: author kent beck, copies 3, isbn 9780321278654, title Refactoring
+      book4: author Ann Lee, Bo Kim, copies 1, isbn 9780134757599, title A_B
+      book5: author Ann Lee, Bo Kim, copies 4, isbn 9780201485677, title Zebra
+      book6: author Ann Lee, Bo Kim, copies 1, isbn 9780201616224, title ?mile
+      book7: author Ann Lee, Bo Kim, copies 4, isbn 9780135957059, title Clean Code
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book3, borrowedAt 2026-10-10T11:59:00, member member1
+      loan2: book book4, borrowedAt 2026-09-19T12:00:00, member member1
+      loan3: book book6, borrowedAt 2026-09-20T12:00:00, member member1
+      loan4: book book5, borrowedAt 2026-09-12T11:59:00, member member1
+      loan5: book book7, borrowedAt 2026-09-19T11:59:00, member member1
+
+#4 BorrowBook for as memberRole by account1 on book5
+    model1: REFUSED [You already have Zebra at home.]
+    model2: REFUSED [You already have Zebra at home., You have five books at home. Return one before you borrow another.]
+    model3: REFUSED [You already have Zebra at home.]
+      -- data; now is 2026-10-10T12:00
+      book1: author kent beck, copies 3, isbn 9780132350884, title 100% Java
+      book2: author Kent Beck, copies 2, isbn 9780321125217, title clean code
+      book3: author Ann Lee, Bo Kim, copies 2, isbn 9780321278654, title Refactoring
+      book5: author kent beck, copies 2, isbn 9780201485677, title Zebra
+      book7: author Ann Lee, Bo Kim, copies 2, isbn 9780135957059, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book5, borrowedAt 2026-09-12T12:00:00, member member1
+      loan2: book book3, borrowedAt 2026-10-10T11:00:00, member member1
+      loan4: book book7, borrowedAt 2026-09-12T12:00:00, member member1
+      loan5: book book2, borrowedAt 2026-09-10T12:00:00, member member1
+      loan6: book book1, borrowedAt 2026-10-10T10:59:00, member member1
+
+#5 In model1: nobody can return an active loan: [NOT ALLOWED for this role, REFUSED [The return must not be before the borrowing.]]
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 1, isbn 9780132350884, title A_B
+      book2: author kent beck, copies 3, isbn 9780321125217, title 100% Java
+      book3: author Kent Beck, copies 1, isbn 9780321278654, title Refactoring
+      book4: author Robert Martin, copies 4, isbn 9780134757599, title The Art of Code
+      book5: author Ann Lee, Bo Kim, copies 1, isbn 9780201485677, title 100% Java
+      book6: author Kent Beck, copies 2, isbn 9780201616224, title 100% Java
+      book7: author Ann Lee, Bo Kim, copies 2, isbn 9780135957059, title A_B
+      book8: author Robert Martin, copies 2, isbn 9780131177055, title The Art of Code
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book8, borrowedAt 2026-09-19T11:59:00, member member1
+      loan2: book book4, borrowedAt 2026-09-18T11:59:00, member member1
+      loan3: book book3, borrowedAt 2026-09-26T12:00:00, member member1
+      loan4: book book6, borrowedAt 2026-09-12T12:00:00, member member1
+      loan5: book book1, borrowedAt 2026-10-13T12:00:00, member member1
+
+#6 In model1: the view SearchCatalog offers BorrowBook, but it ends in: TECHNICAL ERROR (a precondition is false)
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 2, isbn 9780132350884, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book1, borrowedAt 2026-09-12T12:00:00, member member1
+
+#7 In model2: nobody can return an active loan: [NOT ALLOWED for this role, REFUSED [The return must not be before the borrowing.]]
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 1, isbn 9780132350884, title A_B
+      book2: author kent beck, copies 3, isbn 9780321125217, title 100% Java
+      book3: author Kent Beck, copies 1, isbn 9780321278654, title Refactoring
+      book4: author Robert Martin, copies 4, isbn 9780134757599, title The Art of Code
+      book5: author Ann Lee, Bo Kim, copies 1, isbn 9780201485677, title 100% Java
+      book6: author Kent Beck, copies 2, isbn 9780201616224, title 100% Java
+      book7: author Ann Lee, Bo Kim, copies 2, isbn 9780135957059, title A_B
+      book8: author Robert Martin, copies 2, isbn 9780131177055, title The Art of Code
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book8, borrowedAt 2026-09-19T11:59:00, member member1
+      loan2: book book4, borrowedAt 2026-09-18T11:59:00, member member1
+      loan3: book book3, borrowedAt 2026-09-26T12:00:00, member member1
+      loan4: book book6, borrowedAt 2026-09-12T12:00:00, member member1
+      loan5: book book1, borrowedAt 2026-10-13T12:00:00, member member1
+
+#8 In model2: the view SearchCatalog offers BorrowBook, but it ends in: TECHNICAL ERROR (a precondition is false)
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 2, isbn 9780132350884, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book1, borrowedAt 2026-09-12T12:00:00, member member1
+
+#9 In model3: nobody can return an active loan: [NOT ALLOWED for this role, REFUSED [The return must not be before the borrowing.]]
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 1, isbn 9780132350884, title A_B
+      book2: author kent beck, copies 3, isbn 9780321125217, title 100% Java
+      book3: author Kent Beck, copies 1, isbn 9780321278654, title Refactoring
+      book4: author Robert Martin, copies 4, isbn 9780134757599, title The Art of Code
+      book5: author Ann Lee, Bo Kim, copies 1, isbn 9780201485677, title 100% Java
+      book6: author Kent Beck, copies 2, isbn 9780201616224, title 100% Java
+      book7: author Ann Lee, Bo Kim, copies 2, isbn 9780135957059, title A_B
+      book8: author Robert Martin, copies 2, isbn 9780131177055, title The Art of Code
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book8, borrowedAt 2026-09-19T11:59:00, member member1
+      loan2: book book4, borrowedAt 2026-09-18T11:59:00, member member1
+      loan3: book book3, borrowedAt 2026-09-26T12:00:00, member member1
+      loan4: book book6, borrowedAt 2026-09-12T12:00:00, member member1
+      loan5: book book1, borrowedAt 2026-10-13T12:00:00, member member1
+
+#10 In model3: the view SearchCatalog offers BorrowBook, but it ends in: TECHNICAL ERROR (a precondition is false)
+      -- data; now is 2026-10-10T12:00
+      book1: author Robert Martin, copies 2, isbn 9780132350884, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book1, borrowedAt 2026-09-12T12:00:00, member member1
+
+#11 Is this data allowed?
+    model1: not allowed [No copy of ?mile is available., You already have The Art of Code at home.]
+    model2: not allowed [No copy of ?mile is available., You already have The Art of Code at home., You already have ?mile at home.]
+    model3: not allowed [No copy of ?mile is available., You already have The Art of Code at home.]
+      -- data; now is 2026-10-10T12:00
+      book1: author Ann Lee, Bo Kim, copies 3, isbn 9780132350884, title The Art of Code
+      book2: author kent beck, copies 1, isbn 9780321125217, title ?mile
+      member1: account account1, email m1@example.org, name Member 1
+      loan2: book book2, borrowedAt 2026-10-09T12:00:00, member member1
+      loan4: book book1, borrowedAt 2026-10-09T11:59:00, member member1
+      loan5: book book1, borrowedAt 2026-03-24T12:00:00, member member1
+      loan6: book book2, borrowedAt 2026-09-25T11:59:00, member member1
+
+#12 Is this data allowed?
+    model1: not allowed [No copy of A_B is available.]
+    model2: not allowed [No copy of A_B is available., You already have A_B at home., You have five books at home. Return one before you borrow another.]
+    model3: not allowed [No copy of A_B is available.]
+      -- data; now is 2026-10-10T12:00
+      book1: author Kent Beck, copies 1, isbn 9780132350884, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book1, borrowedAt 2026-09-18T12:00:00, member member1
+      loan3: book book1, borrowedAt 2026-10-09T12:00:00, member member1
+      loan4: book book1, borrowedAt 2026-09-19T11:59:00, member member1
+      loan7: book book1, borrowedAt 2026-08-10T12:00:00, member member1
+      loan8: book book1, borrowedAt 2026-09-12T11:59:00, member member1
+      loan9: book book1, borrowedAt 2026-09-26T12:00:00, member member1
+
+#13 Is this data allowed?
+    model1: not allowed [No copy of A_B is available.]
+    model2: not allowed [No copy of A_B is available., You already have A_B at home.]
+    model3: not allowed [No copy of A_B is available.]
+      -- data; now is 2026-10-10T12:00
+      book2: author Robert Martin, copies 1, isbn 9780321125217, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan6: book book2, borrowedAt 2026-10-10T10:59:00, member member1
+      loan7: book book2, borrowedAt 2026-09-09T12:00:00, member member1
+
+#14 Is this data allowed?
+    model1: not allowed [No copy of clean code is available., You already have 100% Java at home.]
+    model2: not allowed [No copy of clean code is available., You already have 100% Java at home., You already have clean code at home., You have five books at home. Return one before you borrow another.]
+    model3: not allowed [No copy of clean code is available., You already have 100% Java at home.]
+      -- data; now is 2026-10-10T12:00
+      book1: author Ann Lee, Bo Kim, copies 4, isbn 9780132350884, title 100% Java
+      book2: author kent beck, copies 2, isbn 9780321125217, title clean code
+      member1: account account1, email m1@example.org, name Member 1
+      loan2: book book2, borrowedAt 2026-09-09T11:59:00, member member1
+      loan3: book book2, borrowedAt 2026-09-12T12:00:00, member member1
+      loan5: book book1, borrowedAt 2026-03-24T11:59:00, member member1
+      loan6: book book2, borrowedAt 2026-09-12T11:59:00, member member1
+      loan7: book book1, borrowedAt 2026-09-27T12:00:00, member member1
+      loan8: book book2, borrowedAt 2026-09-18T11:59:00, member member1
+
+#15 Is this data allowed?
+    model1: not allowed [You already have 100% Java at home., You already have ?mile at home.]
+    model2: not allowed [You already have 100% Java at home., You already have ?mile at home., You have five books at home. Return one before you borrow another.]
+    model3: not allowed [You already have 100% Java at home., You already have ?mile at home.]
+      -- data; now is 2026-10-10T12:00
+      book1: author kent beck, copies 1, isbn 9780132350884, title 100% Java
+      book2: author Ann Lee, Bo Kim, copies 2, isbn 9780321125217, title 100% Java
+      book3: author Robert Martin, copies 2, isbn 9780321278654, title Zebra
+      book4: author kent beck, copies 2, isbn 9780134757599, title ?mile
+      member1: account account1, email m1@example.org, name Member 1
+      loan2: book book3, borrowedAt 2026-08-10T12:00:00, member member1
+      loan3: book book2, borrowedAt 2026-08-10T12:00:00, member member1
+      loan5: book book1, borrowedAt 2026-09-19T12:00:00, member member1
+      loan7: book book4, borrowedAt 2026-10-10T11:00:00, member member1
+      loan8: book book2, borrowedAt 2026-09-09T11:59:00, member member1
+      loan9: book book4, borrowedAt 2026-09-25T12:00:00, member member1
+
+#16 view ReturnBooks as memberRole, search "" by account1
+    model1: [Title, Author, Borrowed] [[clean code, Kent Beck, 2026-10-09T12:00:00] with [ReturnBook], [A_B, Ann Lee, Bo Kim, 2026-10-09T12:00:00] with [ReturnBook]]
+    model2: [Title, Author, Borrowed] [[clean code, Kent Beck, 2026-10-09T12:00:00] with [ReturnBook], [A_B, Ann Lee, Bo Kim, 2026-10-09T12:00:00] with [ReturnBook]]
+    model3: [Title, Author, Borrowed] [[A_B, Ann Lee, Bo Kim, 2026-10-09T12:00:00] with [ReturnBook], [clean code, Kent Beck, 2026-10-09T12:00:00] with [ReturnBook]]
+      -- data; now is 2026-10-10T12:00
+      book2: author Kent Beck, copies 2, isbn 9780321125217, title clean code
+      book7: author Ann Lee, Bo Kim, copies 2, isbn 9780135957059, title A_B
+      member1: account account1, email m1@example.org, name Member 1
+      loan1: book book2, borrowedAt 2026-10-09T12:00:00, member member1
+      loan5: book book7, borrowedAt 2026-10-09T12:00:00, member member1

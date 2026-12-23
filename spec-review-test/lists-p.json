@@ -1,0 +1,506 @@
+{
+ "P-list1": [
+  {
+   "id": "P-list1.1",
+   "where": "UC-002 BR-003 against UC-002 step 4 and A2",
+   "problem": "BR-003 says \"A member has at most three active loans at the same time\", but step 4 checks for \"fewer than five active loans\", and A2 is triggered by \"five active loans\" with the message \"You have five books at home.\" The two limits contradict each other.",
+   "effect": "With the limit of five, a member with three or four books at home can borrow another one; with the limit of three, the application refuses and the message must say three. All three models had to choose five against BR-003.",
+   "question": "A member has three books at home and wants to borrow a fourth one. Is this allowed? In other words, is the limit three or five books at the same time?"
+  },
+  {
+   "id": "P-list1.2",
+   "where": "UC-002 step 2 and BR-001 (no alternative flow)",
+   "problem": "Step 2 verifies \"that the book has an available copy\", but no alternative flow says what happens when there is none; A1 and A2 cover only steps 3 and 4. The spec therefore also does not say what a member is told who has the only copy at home, where step 2 fails before A1 can give \"You already have <title> at home.\"",
+   "effect": "The application could show an invented message, show no message, or not offer to borrow the book at all. A member who already has the last copy could read \"No copy is available\", \"You already have it at home\", or both; the models differ here.",
+   "question": "The library owns one copy of \"Clean Code\", and Anna has it at home. What must Ben see when he wants to borrow it: a message (with which text), or no possibility to borrow it? And what must Anna see if she asks to borrow it again: that no copy is available, or that she already has it at home?"
+  },
+  {
+   "id": "P-list1.3",
+   "where": "UC-003 step 2 (and step 5)",
+   "problem": "\"System shows the active loans of the member, each with the title and author of the book and the date and time of the borrowing\" gives no order for the list, unlike UC-001 BR-004 for the catalog.",
+   "effect": "The list can be ordered by the time of borrowing (oldest or newest first) or by title. For two books borrowed at the same time, the models show different orders.",
+   "question": "A member has \"Refactoring\" at home since September, and \"Clean Code\" and \"A_B\" since yesterday at the same time. In which order must the list of books to return show them: the oldest loan first, the newest first, or by title? And what decides between the two that were borrowed at the same time?"
+  },
+  {
+   "id": "P-list1.4",
+   "where": "Entity model BOOK.title (Not Null), used in the messages of UC-002 step 6 and UC-003 step 5",
+   "problem": "The only rule for the title is \"Not Null\" with a length of 200. The spec does not say whether a title that is empty or has only spaces is allowed.",
+   "effect": "If such a title is accepted, the catalog shows a book without a visible title, and the messages read \"You borrowed  .\" and \"You returned  .\"; otherwise the application refuses such a book.",
+   "question": "Can the catalog contain a book whose title is empty or only a space, so that a member reads \"You borrowed  .\"? Or must every book have a title that one can read?"
+  }
+ ],
+ "P-list2": [
+  {
+   "id": "P-list2.1",
+   "where": "UC-002 BR-003, step 4 and A2",
+   "problem": "The loan limit contradicts itself: step 4 says \"fewer than five active loans\" and A2 says \"has five active loans\" and \"You have five books at home\", but BR-003 says \"at most three active loans\". The model uses five.",
+   "effect": "With three, the fourth and fifth loans are refused and the A2 message must say three; with five they are accepted.",
+   "question": "How many books may a member have at home at the same time, three or five?"
+  },
+  {
+   "id": "P-list2.2",
+   "where": "entity_model.md LOAN.returned_at",
+   "problem": "returned_at has the data type Date (\"Date the copy was returned\"), but UC-003 step 4 records \"the current date and time as the return\", and the glossary, the LOAN description and NFR-007 also say date and time. With a Date, the constraint \"returned_at must not be before borrowed_at\" is also unclear for a return on the day of borrowing. The model uses date and time.",
+   "effect": "With a date only, the time of the return is lost, and a same-day return could be refused as before the borrowing.",
+   "question": "Must the library keep the time of the return, or only the day?"
+  },
+  {
+   "id": "P-list2.3",
+   "where": "UC-002 step 2 / BR-001, Alternative Flows",
+   "problem": "Step 2 verifies \"that the book has an available copy\", but no alternative flow says what happens when there is none; A1 and A2 cover only steps 3 and 4. The model refuses with a guessed message, \"No copy of <title> is available.\"",
+   "effect": "The application would show another text, or would not offer to borrow a book with 0 available copies at all.",
+   "question": "What does a member see when they want to borrow a book without an available copy: a message (which text?), or no way to ask?"
+  },
+  {
+   "id": "P-list2.4",
+   "where": "UC-002 steps 2-4, A1",
+   "problem": "The checks run in sequence, availability first. A member who has the last copy at home and asks for the same book thus fails at step 2 and never gets the A1 message \"You already have <title> at home.\" The model follows the written sequence and shows only the first problem.",
+   "effect": "Another sequence, or all messages together, gives the member another answer when several rules are broken.",
+   "question": "If several rules are broken at the same time, which message must the member see? In particular, when they already have the only copy?"
+  },
+  {
+   "id": "P-list2.5",
+   "where": "UC-003 step 2",
+   "problem": "\"System shows the active loans of the member\" gives no sort order. The model shows the oldest loan first.",
+   "effect": "The list could be newest first, by title, or in no fixed order.",
+   "question": "In which order must a member see their active loans on the return screen?"
+  },
+  {
+   "id": "P-list2.6",
+   "where": "UC-003 steps 3-4, Alternative Flows",
+   "problem": "There is no flow for a selected loan that is no longer active, for example because the member returned it in another window. BR-002 permits only active loans, and the failure postcondition says \"No loan is changed\", but no message is given. The model answers as if the loan did not exist.",
+   "effect": "The application could show a message, ignore the request, or (wrongly) overwrite the first return time.",
+   "question": "What must the member see if they return a loan that is already returned?"
+  },
+  {
+   "id": "P-list2.7",
+   "where": "UC-003 Preconditions",
+   "problem": "UC-002 requires \"The member has a member record\", but UC-003 requires only a signed-in account, and OQ-016 is answered only for UC-002. The seeded account `alice` can have no member record. The model shows the empty list with \"You have no books at home.\"",
+   "effect": "A member account without a member record sees either an empty list or an error.",
+   "question": "What must the return screen show for a member account without a member record?"
+  },
+  {
+   "id": "P-list2.8",
+   "where": "UC-001 BR-004 (language)",
+   "problem": "\"Alphabetical order\" does not say how letters with accents or umlauts, or signs, are sorted. The model uses the international Unicode sequence, with an accented letter beside the letter without it.",
+   "effect": "A title such as \"Ägypten\" is beside \"Agypten\", or after \"Z\".",
+   "question": "By the rules of which language must the titles be sorted?"
+  },
+  {
+   "id": "P-list2.9",
+   "where": "UC-001 BR-004 (author)",
+   "problem": "\"ignoring upper and lower case\" is said only for the title. For \"Books with the same title are ordered by author\" it is open whether the case of the author matters. The model ignores it.",
+   "effect": "Books with the same title whose authors differ only in case are in another order.",
+   "question": "Must upper and lower case also be ignored when books with the same title are sorted by author?"
+  },
+  {
+   "id": "P-list2.10",
+   "where": "UC-003 step 2 (date format)",
+   "problem": "The \"date and time of the borrowing\" is shown, but no format is given, neither the sequence of day and month nor whether seconds are shown. The model uses 2026-10-19 14:05.",
+   "effect": "The screen shows dates in another form.",
+   "question": "In which format must date and time be shown?"
+  },
+  {
+   "id": "P-list2.11",
+   "where": "entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "The rule is only \"Not Null\". It does not say whether an empty text, or one with only spaces, is accepted. The model requires at least one character, and accepts a text with only spaces.",
+   "effect": "Books or members with a blank title, author or name are accepted or refused, and appear blank in the catalog and the loan list.",
+   "question": "May a title, an author or a name be empty or have only spaces?"
+  },
+  {
+   "id": "P-list2.12",
+   "where": "entity_model.md MEMBER.email",
+   "problem": "\"Unique\" does not say whether emails that differ only in upper and lower case are the same. The model compares them exactly.",
+   "effect": "Anna@example.org and anna@example.org can belong to two members, or the second is refused.",
+   "question": "Are two email addresses that differ only in upper and lower case the same?"
+  },
+  {
+   "id": "P-list2.13",
+   "where": "entity_model.md BOOK.isbn",
+   "problem": "The attribute is an \"ISBN-13\", but the constraint only asks for \"exactly 13 digits\"; the check digit and the 978/979 prefix of an ISBN-13 are not mentioned. The model accepts any 13 digits.",
+   "effect": "A mistyped ISBN is stored or refused.",
+   "question": "Must the application refuse 13 digits that are not a valid ISBN-13, for example with a wrong check digit?"
+  }
+ ],
+ "P-list3": [
+  {
+   "id": "P-list3.1",
+   "where": "UC-002 BR-003 (line 69) against UC-002 step 4 (line 24), A2 (lines 40-43)",
+   "problem": "The loan limit contradicts itself. BR-003 says a member has \"at most three active loans\"; step 4 checks for \"fewer than five active loans\" and A2 is triggered by \"five active loans\" with the message \"You have five books at home\". UC-003 BR-001 refers to this same limit.",
+   "effect": "An application built from the rule refuses the fourth loan; one built from the steps allows a fourth and a fifth loan. The message is also wrong if the limit is three.",
+   "question": "How many books may a member have at home at the same time: three or five?"
+  },
+  {
+   "id": "P-list3.2",
+   "where": "UC-002 step 2 / BR-001 (lines 22, 59-61), Alternative Flows",
+   "problem": "Step 2 verifies \"that the book has an available copy (BR-001)\", but no alternative flow says what happens when there is none. UC-001 BR-003 keeps such books in the list with 0, so a member can select one. Because this check comes before the check for the same book, it is also open which message a member gets who holds the last copy.",
+   "effect": "Builders invent the reaction: a disabled borrow action, a message of their own, or a technical error. A member who already has the only copy could be told that there is no copy instead of \"You already have <title> at home.\"",
+   "question": "What does the member see when no copy of the book is available, and which message comes first if the member already has the book and no copy is left?"
+  },
+  {
+   "id": "P-list3.3",
+   "where": "entity_model.md LOAN.returned_at (line 57) against UC-003 step 4 and success postcondition, NFR-007",
+   "problem": "The entity model stores returned_at as a \"Date\" (\"Date the copy was returned\"), but UC-003 step 4 records \"the current date and time as the return\", and NFR-007 and the glossary also require the date and time.",
+   "effect": "With the entity model the time of the return is lost. A return on the day of borrowing can also break the constraint \"returned_at must not be before borrowed_at\", because the date alone counts as midnight, so the return is rejected.",
+   "question": "Must the time of the return be kept, or only the day?"
+  },
+  {
+   "id": "P-list3.4",
+   "where": "UC-001 A3 step 1 (line 48) and BR-002 (line 69)",
+   "problem": "An empty or blank search term \"is ignored\", and the flow continues at step 3 (enter a term) without saying which list is displayed. It can mean that all books are shown again or that the previous result stays.",
+   "effect": "After the search term is cleared, one application shows the whole catalog, another leaves the old search result (or the message \"No books match your search.\") on the screen.",
+   "question": "When someone clears the search field, should the full catalog appear again, or should the last result stay?"
+  },
+  {
+   "id": "P-list3.5",
+   "where": "UC-002 steps 1-5 against NFR-009 (requirements.md line 36)",
+   "problem": "NFR-009 describes borrowing as two clicks, \"select, confirm\", but UC-002 has no confirmation: the member \"selects a book in the catalog and asks to borrow it\" and the system records the loan directly after the checks. There is no flow for a member who does not confirm.",
+   "effect": "One application records the loan immediately; another shows a confirmation first, which the member can cancel without a loan.",
+   "question": "Must the member confirm the borrowing before the loan is recorded, and can they cancel at that point?"
+  },
+  {
+   "id": "P-list3.6",
+   "where": "UC-003 Preconditions (line 16) and A1, against UC-002 precondition \"The member has a member record\", OQ-016 and C-012",
+   "problem": "UC-002 requires a member record, UC-003 requires only a signed-in account. According to OQ-016 the seeded member account alice (C-012) can have no member record, and the call is then rejected as an error in UC-002; UC-003 does not say what happens for such an account.",
+   "effect": "For a member account without a member record, Return Book either shows \"You have no books at home.\" or fails with an error.",
+   "question": "Does every member account, also the seeded alice, have a member record, and if not, what should such a person see when they open Return Book?"
+  },
+  {
+   "id": "P-list3.7",
+   "where": "UC-002 step 1 (line 21) with UC-001 Primary Actor, NFR-005 and glossary \"Librarian\"",
+   "problem": "The borrowing starts in the catalog, which UC-001 also opens for the librarian, while the glossary says \"A librarian does not borrow books\" and NFR-005 limits Borrow Book to the role Member. Neither UC-001 nor UC-002 says whether the librarian is offered the borrow action in the catalog, or what happens when they use it; UC-002 does not name NFR-005.",
+   "effect": "One application hides the borrow action for librarians, another shows it and answers with access denied or an error, and one built from UC-002 alone may not check the role at all.",
+   "question": "Should a librarian see the option to borrow in the catalog, and what happens if a librarian tries to borrow?"
+  },
+  {
+   "id": "P-list3.8",
+   "where": "UC-003 step 5 (line 25) and A1 (lines 29-35)",
+   "problem": "After the return, the system shows \"the active loans of the member without the returned book\". It is not said what is shown when this was the last loan; the message \"You have no books at home.\" is defined only for step 2.",
+   "effect": "After the last return, one application shows an empty list, another shows \"You have no books at home.\" in addition to the return message.",
+   "question": "What should a member see after they return their last book?"
+  },
+  {
+   "id": "P-list3.9",
+   "where": "UC-003 step 2 (line 22)",
+   "problem": "The active loans of the member are shown without a sort order, whereas UC-001 BR-004 defines the order of the catalog list exactly.",
+   "effect": "Applications list the loans in different orders: oldest first, newest first, or by title.",
+   "question": "In which order should a member see the books they have at home?"
+  }
+ ],
+ "P-list4": [
+  {
+   "id": "P-list4.1",
+   "where": "docs/use_cases/UC-002-borrow-book.md:69, UC-002 BR-003, against step 4 and A2",
+   "problem": "The loan limit has two values. BR-003 says \"at most three active loans\"; step 4 checks for \"fewer than five active loans\" and A2 triggers at \"five active loans\" with the message \"You have five books at home\". UC-003 BR-001 refers to BR-003 for the limit.",
+   "effect": "An application built from BR-003 refuses the fourth loan; one built from the flow allows a fourth and a fifth loan. The message text also has to match the number.",
+   "question": "How many books may a member have on loan at the same time: three or five?"
+  },
+  {
+   "id": "P-list4.2",
+   "where": "docs/use_cases/UC-002-borrow-book.md:22, UC-002 step 2 and BR-001",
+   "problem": "Step 2 verifies that the book has an available copy, but no alternative flow says what happens when it has none. UC-001 BR-003 keeps such books in the list with 0, so a member can select one.",
+   "effect": "Builders guess: a message with an invented text, a disabled borrow action, or a technical error. No test can check the refusal.",
+   "question": "What should a member see when they try to borrow a book with no available copy: a message (which text?), or no possibility to borrow it at all?"
+  },
+  {
+   "id": "P-list4.3",
+   "where": "docs/use_cases/UC-002-borrow-book.md:22, UC-002 steps 2 and 3, A1",
+   "problem": "The check for an available copy (step 2) comes before the check for an active loan of the same book (step 3). When the member has the only or last copy at home, step 2 already fails and A1 \"You already have <title> at home.\" is never reached. The spec does not say which reason wins.",
+   "effect": "The member is told that no copy is available, or that they already have the book, depending on the order the builder chooses.",
+   "question": "If a member asks for a book whose last copy they have themselves, should they be told that they already have it or that no copy is available?"
+  },
+  {
+   "id": "P-list4.4",
+   "where": "docs/entity_model.md:57, LOAN.returned_at, against UC-003 step 4, UC-003 success postconditions and NFR-007",
+   "problem": "The entity model stores returned_at as a \"Date\" without time, but UC-003 step 4 records \"the current date and time\" and NFR-007 demands \"the date and time of the return\". The constraint \"returned_at must not be before borrowed_at\" also compares a date with a date and time.",
+   "effect": "The time of the return is lost. A return on the day of the borrowing can be rejected, because the date alone counts as midnight, before borrowed_at.",
+   "question": "Must the library know the time of a return, or only the day? Can a book be returned on the day it was borrowed?"
+  },
+  {
+   "id": "P-list4.5",
+   "where": "docs/use_cases/UC-001-search-catalog.md:48, UC-001 A3 and BR-002",
+   "problem": "A cleared or blank search term \"is ignored\" and the use case continues at step 3. The spec does not say what the list then shows: all books again, or the result of the previous search unchanged.",
+   "effect": "One application shows the whole catalog after the term is cleared; another leaves the old result or the message \"No books match your search.\" on the screen.",
+   "question": "When someone clears the search field or enters only spaces, should the whole catalog appear again, or should the last result stay?"
+  },
+  {
+   "id": "P-list4.6",
+   "where": "docs/use_cases/UC-003-return-book.md:21, UC-003 step 2",
+   "problem": "The step shows the active loans of the member but no rule gives their order. UC-001 BR-004 defines an order only for the catalog.",
+   "effect": "The list is sorted by borrowing date (oldest or newest first), by title, or in no stable order, depending on the builder.",
+   "question": "In which order should a member see their borrowed books: oldest loan first, newest first, or by title?"
+  },
+  {
+   "id": "P-list4.7",
+   "where": "docs/use_cases/UC-003-return-book.md:24, UC-003 step 5 and A1",
+   "problem": "Step 5 shows \"the active loans of the member without the returned book\". When the member returns their last book, no loans are left, but A1 (\"You have no books at home.\") is triggered only at step 2.",
+   "effect": "After the last return one application shows an empty list, another also shows \"You have no books at home.\"",
+   "question": "After a member returns their last book, should they also see \"You have no books at home.\"?"
+  },
+  {
+   "id": "P-list4.8",
+   "where": "docs/use_cases/UC-002-borrow-book.md:21, UC-002 step 1, against NFR-009 (docs/requirements.md:36)",
+   "problem": "NFR-009 describes borrowing as two actions \"(select, confirm)\". UC-002 step 1 only says that the member selects a book and asks to borrow it; the system then checks and records the loan. It is unclear whether a separate confirmation is asked, and what happens when the member declines it.",
+   "effect": "The loan is recorded at once, or only after a confirmation that the member can cancel.",
+   "question": "Should the member have to confirm before the loan is recorded, or is asking to borrow the selected book already enough?"
+  },
+  {
+   "id": "P-list4.9",
+   "where": "docs/use_cases/UC-003-return-book.md:16, UC-003 Preconditions, against UC-002 Preconditions",
+   "problem": "UC-002 requires \"The member has a member record\"; UC-003 requires only a signed-in user account. OQ-016 says the seeded account alice (C-012) can have no member record and settles this only for UC-002.",
+   "effect": "For such an account Return Book either fails with an error, as Borrow Book does, or shows \"You have no books at home.\"",
+   "question": "Can someone sign in as a member without being recorded as a member, and if so, what should they see when they open Return Book?"
+  }
+ ],
+ "P-list5": [
+  {
+   "id": "P-list5.1",
+   "where": "UC-002 step 4, A2 and BR-003",
+   "problem": "Step 4 says \"fewer than five active loans\", and A2 says \"has five active loans\" and \"You have five books at home\", but BR-003 says \"at most three active loans\". The model uses five.",
+   "effect": "The fourth and fifth loan are accepted or refused, and with a limit of three the message is wrong.",
+   "question": "How many books can a member have at the same time: five or three?"
+  },
+  {
+   "id": "P-list5.2",
+   "where": "entity_model.md LOAN.returned_at",
+   "problem": "The attribute is a \"Date\" (\"Date the copy was returned\"), but the LOAN description, the glossary, NFR-007 and UC-003 step 4 say \"date and time\" of the return. The model stores date and time.",
+   "effect": "With a date only, the time of the return is lost. The rule \"returned_at must not be before borrowed_at\" can also refuse a return on the day of the borrowing.",
+   "question": "Must the library know the time of a return, or only the day?"
+  },
+  {
+   "id": "P-list5.3",
+   "where": "UC-002 step 2 and BR-001",
+   "problem": "Step 2 verifies that the book has an available copy, but no alternative flow and no message say what happens if it has none. The model refuses with \"No copy of <title> is available.\"",
+   "effect": "The application shows an invented message, a technical error, or does not offer to borrow the book at all.",
+   "question": "What does a member see for a book with 0 available copies: no possibility to borrow, or a message, and with which text?"
+  },
+  {
+   "id": "P-list5.4",
+   "where": "UC-002 steps 2 to 4, A1, A2",
+   "problem": "More than one check can fail, and the spec gives no rule for that beyond the sequence of the steps. In that sequence, a member who has the only copy of a book and asks for it again fails step 2 and never sees \"You already have <title> at home.\" The model shows only the first failure in the sequence of the steps.",
+   "effect": "The person sees one message, a different one, or several messages for the same request.",
+   "question": "If a member already has the last copy of a book, must the message be that they have it at home or that no copy is available? Is only one message shown?"
+  },
+  {
+   "id": "P-list5.5",
+   "where": "UC-001 A3 and BR-002",
+   "problem": "A cleared search term \"is ignored\", and the use case \"continues at step 3\", not at step 2 or 4. The spec does not say which books are in the list then. The model shows all books.",
+   "effect": "After the term is cleared, the list shows all books again, or it keeps the last search result.",
+   "question": "Does the list show all books again when the search term is cleared?"
+  },
+  {
+   "id": "P-list5.6",
+   "where": "UC-001 BR-004",
+   "problem": "\"Alphabetical order\" does not say how letters with accents and umlauts sort. \"Ignoring upper and lower case\" is said only for the title, not for the author. The model uses an international order and ignores case for both.",
+   "effect": "Titles such as \"Ärger\" or \"Élan\" are beside A and E, or after Z. Books with the same title can change places.",
+   "question": "In which language order are the titles sorted, and is case ignored for the author too?"
+  },
+  {
+   "id": "P-list5.7",
+   "where": "UC-003 step 2",
+   "problem": "The spec gives no order for the active loans of the member. The model lists the oldest borrowing first, then by title.",
+   "effect": "The list has another order, or the order changes from one time to the next.",
+   "question": "In which order must a member see their active loans?"
+  },
+  {
+   "id": "P-list5.8",
+   "where": "UC-003 step 2",
+   "problem": "The step names the data of the list (title, author, date and time of the borrowing), but no column headings and no format of the date and time. The model uses Title, Author, Borrowed and yyyy-MM-dd HH:mm.",
+   "effect": "Headings and dates are different on the screen, for example with or without seconds.",
+   "question": "Which headings and which date format must the list have?"
+  },
+  {
+   "id": "P-list5.9",
+   "where": "UC-003 preconditions; C-012; OQ-016",
+   "problem": "UC-003 does not have the precondition of UC-002 that \"the member has a member record\", and says nothing about an account without one. OQ-016 says that every member account has its record, but also that the seeded account alice (C-012) can have none. The model shows \"You have no books at home.\" for UC-003 and gives an error for UC-002.",
+   "effect": "The first member account gets an error for each borrowing. The return page shows an empty list or an error.",
+   "question": "Does the seeded account alice have a member record? What does the return page show to an account without one?"
+  },
+  {
+   "id": "P-list5.10",
+   "where": "UC-003 trigger and step 4; OQ-014",
+   "problem": "The system records \"the current date and time as the return\", but OQ-014 says that members use the return box and record the return the next morning. The stored time is then not the time of the return, as LOAN.returned_at (\"Date the copy was returned\") says. The model stores the time of the recording and asks for no date.",
+   "effect": "The history shows a return one day late, or the member must be able to enter the date of the return.",
+   "question": "Is the time of the recording correct as the return, or must the member enter when they brought the book back?"
+  },
+  {
+   "id": "P-list5.11",
+   "where": "UC-003 step 4 and failure postconditions",
+   "problem": "No flow says what happens if the selected loan is not active any more, for example if it was already returned in a second window. The model refuses, and the application answers as if the loan did not exist.",
+   "effect": "The member sees an error, the confirmation again, or the time of the first return is overwritten.",
+   "question": "What must a member see if they return a loan that is already returned?"
+  },
+  {
+   "id": "P-list5.12",
+   "where": "entity_model.md LOAN constraints",
+   "problem": "\"returned_at must not be before borrowed_at\" has no message and no flow in UC-003. A return can break it, for example when the clock goes back one hour in autumn. The model refuses with an invented text.",
+   "effect": "A return shortly after the borrowing is refused, and the loan stays active, or the rule is only a check of the database that gives a technical error.",
+   "question": "What must happen if the recorded time of the return is before the borrowing?"
+  },
+  {
+   "id": "P-list5.13",
+   "where": "entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "The rule is only \"Not Null\". The spec does not say if an empty text or a text of only spaces is valid. The model needs at least one character, but accepts spaces.",
+   "effect": "Books without a visible title or author can be in the catalog, or are refused.",
+   "question": "Must title, author and name have at least one visible character?"
+  },
+  {
+   "id": "P-list5.14",
+   "where": "entity_model.md BOOK.isbn",
+   "problem": "The attribute is an \"ISBN-13\", but the constraint asks only for \"exactly 13 digits\". The start (978 or 979) and the check digit are not mentioned. The model checks only the 13 digits.",
+   "effect": "A mistyped number is accepted as ISBN, or refused.",
+   "question": "Must the system refuse 13 digits that are not a valid ISBN-13?"
+  },
+  {
+   "id": "P-list5.15",
+   "where": "entity_model.md MEMBER.email",
+   "problem": "The email is \"Unique\", but the spec does not say if upper and lower case make a difference. The model compares the exact text.",
+   "effect": "Anna@x.org and anna@x.org are two members, or the second is refused.",
+   "question": "Are two email addresses that differ only in upper and lower case the same?"
+  }
+ ],
+ "P-list6": [
+  {
+   "id": "P-list6.1",
+   "where": "UC-002 BR-003 (line 69) against UC-002 step 4 (line 24), A2 (lines 40-43)",
+   "problem": "Contradiction about the loan limit: BR-003 says a member has 'at most three active loans', but step 4 checks for 'fewer than five active loans', A2 triggers at 'five active loans' and its message says 'You have five books at home'. UC-003 BR-001 refers to BR-003 as the limit.",
+   "effect": "One application refuses the fourth loan, another allows five loans and refuses the sixth; with limit three the message of A2 would state a wrong number.",
+   "question": "How many books may a member have on loan at the same time: three or five?"
+  },
+  {
+   "id": "P-list6.2",
+   "where": "UC-002 step 2 / BR-001 (lines 22, 61), Alternative Flows",
+   "problem": "Step 2 verifies that the book has an available copy and BR-001 can reject the request, but there is no alternative flow for a book without one. UC-001 BR-003 keeps such books in the list with 0, so a member can select one. No message or end is given, nor what a member sees who holds the only copy themselves (step 2 comes before the check for the same book in step 3).",
+   "effect": "Builders guess: an invented message, a technical error, or a disabled borrow action. A member who has the only copy gets either 'no copy available' or 'You already have <title> at home.'",
+   "question": "What does the system show or do when a member asks to borrow a book with no available copy, and which message applies when that member has the only copy at home?"
+  },
+  {
+   "id": "P-list6.3",
+   "where": "entity_model.md LOAN.returned_at (line 57, constraint line 61) against UC-003 step 4 and success postcondition, NFR-007",
+   "problem": "The entity model stores returned_at as a 'Date' ('Date the copy was returned'), but UC-003 step 4 records 'the current date and time', and the postcondition, NFR-007 and the glossary also require date and time of the return. The constraint 'returned_at must not be before borrowed_at' then compares a date with a date and time.",
+   "effect": "With a Date the time of the return is lost, and a return on the same day as the borrowing (midnight of that day is before borrowed_at) can be rejected; with a DateTime both work.",
+   "question": "Must the return of a loan be stored with date and time, as the borrowing is, or only with the date?"
+  },
+  {
+   "id": "P-list6.4",
+   "where": "UC-001 A3 (lines 43-49), BR-002 (line 69)",
+   "problem": "When the search term is cleared or contains only spaces, the system 'ignores the search term' and continues at step 3. It is not said what list is then displayed: all books again, or the unchanged result of the previous search (or the message of A2).",
+   "effect": "One application shows the whole catalog again after clearing the search, another keeps the old filtered result on the screen.",
+   "question": "What does the actor see after clearing the search term: all books of the catalog, or the previous result?"
+  },
+  {
+   "id": "P-list6.5",
+   "where": "UC-002 steps 1-5 (lines 21-25) against NFR-009",
+   "problem": "NFR-009 describes borrowing as two clicks '(select, confirm)', but UC-002 has no confirmation: after the member selects a book and asks to borrow it, the system checks and records the loan. It is unclear whether 'asks to borrow it' is the confirmation or a separate confirmation is needed, and nothing says what happens if it is declined.",
+   "effect": "One application records the loan immediately, another first shows a confirmation that the member can cancel.",
+   "question": "Must the member confirm the borrowing before the loan is recorded, and if so, what happens when they do not confirm?"
+  },
+  {
+   "id": "P-list6.6",
+   "where": "UC-003 Preconditions (line 16), step 2, A1",
+   "problem": "UC-003 requires only a signed-in user account, while UC-002 also requires that 'The member has a member record'. A member account without a member record exists (the seeded account alice, C-012 and OQ-016), and loans belong to the member record. OQ-016 settles this case only for UC-002.",
+   "effect": "For such an account one application shows 'You have no books at home.', another rejects the request with an error.",
+   "question": "What should happen when a signed-in member account without a member record opens the return of books: an error as in UC-002, or the message that there are no books at home?"
+  },
+  {
+   "id": "P-list6.7",
+   "where": "UC-003 step 5 (line 24) against A1 (lines 28-34)",
+   "problem": "After the return of the member's last book, step 5 shows 'the active loans of the member without the returned book', which is then empty. A1 with 'You have no books at home.' is triggered only at step 2, so what is shown for the empty list after a return is not stated.",
+   "effect": "One application shows an empty list with the return message, another shows 'You have no books at home.' in addition or instead.",
+   "question": "After a member returns their last book, should the system also show 'You have no books at home.'?"
+  },
+  {
+   "id": "P-list6.8",
+   "where": "UC-003 steps 2 and 5 (lines 21, 24)",
+   "problem": "The order of the active loans in the list is not given, while UC-001 BR-004 defines the order of the catalog exactly.",
+   "effect": "Applications list the loans by borrowing date (oldest or newest first), by title, or in no stable order.",
+   "question": "In which order should a member's active loans be listed when they return a book?"
+  }
+ ],
+ "P-list7": [
+  {
+   "id": "P-list7.1",
+   "where": "UC-002 step 4, A2, BR-003",
+   "problem": "The loan limit is contradictory: step 4 says \"fewer than five active loans\", A2 is triggered by \"five active loans\" and its message says \"You have five books at home\", but BR-003 says \"at most three active loans at the same time\". UC-003 BR-001 refers to BR-003 for the limit. The model uses five.",
+   "effect": "With three, the fourth borrowing is refused; with five, only the sixth is.",
+   "question": "How many books may a member have at home at the same time: three or five?"
+  },
+  {
+   "id": "P-list7.2",
+   "where": "entity_model.md LOAN.returned_at; NFR-007; UC-003 step 4",
+   "problem": "LOAN.returned_at has the type Date (\"Date the copy was returned\"), but NFR-007, the glossary, UC-003 step 4 and its postcondition require \"the date and time of the return\". The model stores date and time.",
+   "effect": "With a date only, the time of the return is lost, and a return on the day of the borrowing can break the rule \"returned_at must not be before borrowed_at\" (midnight is before the borrowing time).",
+   "question": "Must the time of the return be recorded, or only the day?"
+  },
+  {
+   "id": "P-list7.3",
+   "where": "UC-002 step 2, BR-001, alternative flows",
+   "problem": "Step 2 verifies that the book has an available copy, but no alternative flow says what happens when it has none; A1 and A2 cover only steps 3 and 4. The model refuses with the invented message \"No copy of <title> is available.\"",
+   "effect": "The member may see a different message, no message, or no offer to borrow a book that shows 0 available copies.",
+   "question": "What does a member see for a book without an available copy: a message (with which text), or no possibility to borrow it?"
+  },
+  {
+   "id": "P-list7.4",
+   "where": "UC-002 steps 2 to 4, A1, A2",
+   "problem": "It is not clear what is shown when more than one check fails. The steps suggest that only the first failure is reported, but the first check (available copy) has no flow: for a member who already has the only copy, neither \"You already have <title> at home.\" nor another message is clearly prescribed. The model reports every broken rule.",
+   "effect": "The member sees one message or several, and in the case of the only copy possibly not the one that explains the refusal.",
+   "question": "If several reasons prevent a borrowing, must the system show all of them or only the first, and which one comes first if the member already has the last copy?"
+  },
+  {
+   "id": "P-list7.5",
+   "where": "UC-003 step 2",
+   "problem": "The order of the member's active loans is not specified, unlike the catalog (UC-001 BR-004). The model shows the oldest borrowing first.",
+   "effect": "The list on the return screen is in another sequence.",
+   "question": "In which order must the active loans be listed: oldest first, newest first, or by title?"
+  },
+  {
+   "id": "P-list7.6",
+   "where": "UC-001 A3, BR-002",
+   "problem": "The search term that is empty or only spaces \"is ignored\" and the use case \"continues at step 3\", but the spec does not say what the list then shows: all books again, or the result of the last search. The model shows all books.",
+   "effect": "After clearing the search, the actor sees the complete catalog or still the old result.",
+   "question": "Does the system show all books again when the search term is cleared?"
+  },
+  {
+   "id": "P-list7.7",
+   "where": "UC-001 BR-004",
+   "problem": "\"Books with the same title are ordered by author\" does not say whether upper and lower case is ignored for the author, or whether titles that differ only in case are \"the same title\". The model ignores case for both.",
+   "effect": "Books with equal titles are listed in another sequence.",
+   "question": "Must upper and lower case also be ignored when books with the same title are ordered by author?"
+  },
+  {
+   "id": "P-list7.8",
+   "where": "UC-001 BR-004",
+   "problem": "\"Alphabetical order\" does not say how letters with accents or umlauts, digits and punctuation are sorted. The model uses the international Unicode order (Ä beside A).",
+   "effect": "A title such as \"Älter werden\" is beside A or after Z.",
+   "question": "Where must titles with letters such as Ä or É be in the list?"
+  },
+  {
+   "id": "P-list7.9",
+   "where": "UC-002 steps 1 and 5; NFR-009; NFR-005",
+   "problem": "NFR-009 says that borrowing takes two clicks, \"select, confirm\", and NFR-005 names a separate screen Borrow Book for members only, but UC-002 has no confirmation step and starts in the catalog, which librarians also open. The model offers a borrow action for members on each row of the catalog, without a question before the loan is recorded.",
+   "effect": "The application records the loan immediately, asks for a confirmation first, or opens a separate screen.",
+   "question": "Must the member confirm before the loan is recorded, and is there a separate Borrow Book screen?"
+  },
+  {
+   "id": "P-list7.10",
+   "where": "UC-003 preconditions; UC-002 preconditions; C-012; OQ-016",
+   "problem": "UC-002 requires that \"the member has a member record\", but UC-003 does not. OQ-016 says that every member account is created with its member record, while it also says that the seeded account alice (C-012) can have none. In the model, borrowing is an error for such an account, and the return screen shows \"You have no books at home.\"",
+   "effect": "The seeded member alice can sign in but gets an error when borrowing; the return screen shows the empty message or an error.",
+   "question": "Does the seeded account alice have a member record, and what must the return screen do for an account without one?"
+  },
+  {
+   "id": "P-list7.11",
+   "where": "UC-003 step 2",
+   "problem": "The loans are shown with \"the date and time of the borrowing\", but no format is given. The model uses 2026-10-14 09:30, without seconds.",
+   "effect": "Dates are shown in another format or precision.",
+   "question": "In which format must dates and times be shown?"
+  },
+  {
+   "id": "P-list7.12",
+   "where": "entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "These texts are only \"Not Null\"; the spec does not say whether an empty text is permitted. The model refuses an empty text.",
+   "effect": "The data can contain a book without a visible title or author in the catalog, or refuses it.",
+   "question": "Must title, author and member name contain at least one character?"
+  }
+ ]
+}

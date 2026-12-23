@@ -1,0 +1,541 @@
+{
+ "Q-list1": [
+  {
+   "id": "Q-list1.1",
+   "where": "UC-003 BR-002; open_questions.md OQ-015; NFR-005; FR-004",
+   "problem": "BR-002 says \"The librarian can record the return of any active loan\", but the answer to OQ-015, which names BR-002 as the place where it is resolved, says \"Only the member ... I do not want to record returns for others.\" NFR-005 also denies the Return Book screen to a librarian, and the only actor of UC-003 is the member.",
+   "effect": "Either a librarian can end the loan of any member, or only the member can. The model permits only the member, on their own loans.",
+   "question": "Can the librarian record the return of a loan of a member, or only the member?"
+  },
+  {
+   "id": "Q-list1.2",
+   "where": "UC-002 step 3, A2 and BR-002",
+   "problem": "\"The member has at most five active loans when they borrow a book\" does not say if the new loan counts. Step 3 checks before the loan is recorded, so a member with exactly five passes and gets a sixth; read as a limit on what a member has at home, five is the maximum. A2 says only \"too many active loans\".",
+   "effect": "A member with five active loans is refused, or can borrow a sixth book. The model refuses: never more than five active loans.",
+   "question": "Can a member who has five books at home borrow another one?"
+  },
+  {
+   "id": "Q-list1.3",
+   "where": "entity_model.md BOOK.copies; open_questions.md OQ-007; glossary.md Catalog",
+   "problem": "The entity model permits 0 copies (\"Min: 0, Max: 999\"), but OQ-007 states \"BOOK.copies is at least 1\".",
+   "effect": "A book with 0 copies is accepted and shown in the catalog with 0 available, or it is refused. The model accepts 0.",
+   "question": "Can a book be in the catalog when the library owns no copy of it (for example, the last copy is lost)?"
+  },
+  {
+   "id": "Q-list1.4",
+   "where": "UC-001 BR-001",
+   "problem": "A book matches when \"its title, author, or ISBN contains the words of the search term\". It is not clear if the term must occur as one text, or each word separately in any sequence, and if the words can be in different fields (one in the title, one in the author).",
+   "effect": "A search for \"martin clean\" or \"clean martin\" finds \"Clean Code\" by Robert Martin, or nothing. The model looks for the entered term as one text in one field.",
+   "question": "With more than one word, must the words be together in the entered sequence in one field, or can they be anywhere in title, author and ISBN?"
+  },
+  {
+   "id": "Q-list1.5",
+   "where": "UC-001 step 4, alternative flows",
+   "problem": "There is no flow for a search that finds no book. A1 has a text only for an empty catalog (\"The catalog contains no books yet.\"), which would be wrong here.",
+   "effect": "The application shows an empty list, a wrong text or an invented text. The model shows \"No books match your search.\"",
+   "question": "What does the application show when no book matches the search term?"
+  },
+  {
+   "id": "Q-list1.6",
+   "where": "UC-003 step 2",
+   "problem": "The use case does not say in which order the active loans are shown.",
+   "effect": "The loans are sorted by borrowing date (oldest or newest first) or by title. The model shows the oldest loan first.",
+   "question": "In which order does a member see their active loans?"
+  },
+  {
+   "id": "Q-list1.7",
+   "where": "UC-002 BR-001 and BR-002; UC-003 step 5",
+   "problem": "No rule says if a member can borrow a second copy of a book that they already have on loan. UC-003 step 5 (\"the active loans of the member without the returned book\") reads as if a member has each book at most once.",
+   "effect": "A member can have several copies of one book at the same time, or the application refuses the second and needs a message. The model permits it, and a return ends one loan only.",
+   "question": "Can a member borrow a second copy of a book that they already have at home?"
+  },
+  {
+   "id": "Q-list1.8",
+   "where": "UC-002 steps 1 to 4; NFR-009; NFR-005",
+   "problem": "NFR-009 describes the borrowing as two clicks (\"select, confirm\") and NFR-005 names a screen Borrow Book, but UC-002 has no step in which the member confirms: the system checks and records as soon as the member asks.",
+   "effect": "The loan is recorded immediately, or only after a question or a page with a confirm button that the member can also leave. The model records it immediately from the catalog.",
+   "question": "Must the member confirm the borrowing before the loan is recorded?"
+  },
+  {
+   "id": "Q-list1.9",
+   "where": "UC-001 BR-001; open_questions.md OQ-011 and OQ-016",
+   "problem": "It is not said if an ISBN entered with hyphens (978-3-16-148410-0) matches the stored 13 digits. OQ-011 leaves this open without an assumed answer, and OQ-016 was withdrawn as its duplicate.",
+   "effect": "A copied ISBN with hyphens finds the book or finds nothing. The model finds nothing, because the stored text does not contain hyphens.",
+   "question": "Must a search for an ISBN with hyphens find the book?"
+  },
+  {
+   "id": "Q-list1.10",
+   "where": "UC-001 BR-004",
+   "problem": "\"Alphabetical order\" names no language or rule for letters with accents, digits and punctuation.",
+   "effect": "Titles such as \"Émile\" or \"Über\" are beside E and U, or after Z. The model uses the international Unicode order, with accents beside the plain letter.",
+   "question": "Which alphabetical order applies to titles with accents or special characters?"
+  },
+  {
+   "id": "Q-list1.11",
+   "where": "UC-003 steps 3 and 4, alternative flows",
+   "problem": "There is no flow for a loan that is no longer active when the member asks to return it, for example because it was already returned in another window.",
+   "effect": "The application shows an error, a message, or records the return again with a new time. The model refuses it as not found and keeps the first return time.",
+   "question": "What does the member see when the selected loan was already returned?"
+  },
+  {
+   "id": "Q-list1.12",
+   "where": "entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "The texts are only \"Not Null\". It is not said if an empty text or a text of only spaces is a permitted value.",
+   "effect": "A book without a visible title or author can be stored and appears in the catalog, or it is refused. The model refuses the empty text, but not a text of only spaces.",
+   "question": "Must title, author and member name contain at least one visible character?"
+  },
+  {
+   "id": "Q-list1.13",
+   "where": "UC-003 step 2",
+   "problem": "The list shows \"the date and time of the borrowing\", but no format is given.",
+   "effect": "The same time appears as 2026-10-14 09:30, 14.10.2026 09:30 or with seconds. The model uses yyyy-MM-dd HH:mm.",
+   "question": "In which format does the application show a date and time?"
+  }
+ ],
+ "Q-list2": [
+  {
+   "id": "Q-list2.1",
+   "where": "UC-002 step 3, BR-002, A2",
+   "problem": "Step 3 lets the loan through when the member 'has at most five active loans', and BR-002 says 'at most five active loans when they borrow a book'. It is not clear whether the new loan counts. Read literally, a member with exactly five active loans passes the check and ends with six; A2 only says 'too many active loans'.",
+   "effect": "One application refuses the sixth loan, another allows it and refuses only the seventh.",
+   "question": "How many books may a member have at home at most: five or six? Is a member who already has five refused?"
+  },
+  {
+   "id": "Q-list2.2",
+   "where": "UC-003 BR-002 (against OQ-015, Primary Actor, NFR-005)",
+   "problem": "BR-002 says 'The librarian can record the return of any active loan'. The library's answer to OQ-015, said to be resolved in this rule, is 'Only the member ... I do not want to record returns for others'. The use case also has only the member as actor and no flow for the librarian, and NFR-005 closes the Return Book screen to anyone who is not a member.",
+   "effect": "One application lets a librarian end the loans of other people, another rejects it.",
+   "question": "May the librarian record a return for a member, or only the member who borrowed the book?"
+  },
+  {
+   "id": "Q-list2.3",
+   "where": "UC-001 BR-001 (steps 3-4)",
+   "problem": "A book matches when its title, author, or ISBN 'contains the words of the search term'. It is not said whether a term with several words must appear as one phrase, or whether all words or any one word is enough in any order, or whether the words may be spread over title and author. It is also open whether part of a word matches. OQ-011 does not ask this.",
+   "effect": "A search such as 'tolkien hobbit' or 'rings lord' finds the book in one application, nothing in another, and many more books in a third.",
+   "question": "When a person types several words, must a book contain all of them, in the same order, in the same field, or may they be spread over title and author? Do parts of words count?"
+  },
+  {
+   "id": "Q-list2.4",
+   "where": "Entity BOOK.copies (against OQ-007), UC-001 BR-003, UC-002 A1",
+   "problem": "The entity model allows a book with zero copies ('Min: 0'), but OQ-007 states that 'BOOK.copies is at least 1'. If zero is allowed, UC-002 A1 tells the member 'All copies of <title> are on loan', which is false for a book of which the library owns no copy.",
+   "effect": "The data accepts or rejects a book with 0 copies; if accepted, it is listed with 0 available and the borrower gets a wrong message.",
+   "question": "Can a book be in the catalog with no copies at all, for example when the last one is lost? If so, what should a member who wants to borrow it be told?"
+  },
+  {
+   "id": "Q-list2.5",
+   "where": "UC-002 steps 1-4, BR-002",
+   "problem": "No rule says whether a member may borrow a second copy of a book of which they already have an active loan. Only the available copies and the total number of loans are checked. UC-003 step 3 then lets the member select 'a book', not one of two loans of the same book.",
+   "effect": "One application records two active loans of the same book for one member, another refuses the second; on return the wrong one of two loans could be ended.",
+   "question": "May a member have two copies of the same book at the same time?"
+  },
+  {
+   "id": "Q-list2.6",
+   "where": "UC-002 step 1 (against NFR-009)",
+   "problem": "NFR-009 describes borrowing as two clicks '(select, confirm)', but UC-002 has no confirmation: the member 'selects a book ... and asks to borrow it' and the system checks and records the loan at once. There is also no flow for a member who does not confirm.",
+   "effect": "One application records the loan immediately, another first asks for a confirmation that can be cancelled.",
+   "question": "Must the member confirm before the loan is recorded, or is asking to borrow enough?"
+  },
+  {
+   "id": "Q-list2.7",
+   "where": "UC-001 step 4",
+   "problem": "The use case defines a message for an empty catalog (A1), but no result for a search term that matches no book.",
+   "effect": "One application shows an empty list without explanation, another shows a message, and a third could show the message 'The catalog contains no books yet.', which would be wrong.",
+   "question": "What should a person see when no book matches the search?"
+  },
+  {
+   "id": "Q-list2.8",
+   "where": "UC-003 step 5 (against A1)",
+   "problem": "Step 5 shows 'the active loans of the member without the returned book', but does not say what is shown when the returned book was the last one. A1 has the message 'You have no books at home.' only for step 2.",
+   "effect": "After the last return, one application shows an empty list, another also shows 'You have no books at home.'",
+   "question": "After a member returns their last book, should they also see the message 'You have no books at home.'?"
+  },
+  {
+   "id": "Q-list2.9",
+   "where": "UC-003 step 2",
+   "problem": "The order of the active loans is not given, although UC-001 BR-004 defines the order of the catalog exactly.",
+   "effect": "The list is sorted by borrowing date (oldest or newest first), by title, or in no stable order.",
+   "question": "In which order should a member see their borrowed books?"
+  },
+  {
+   "id": "Q-list2.10",
+   "where": "UC-003 Preconditions (against UC-002 Preconditions, OQ-017, C-012)",
+   "problem": "UC-002 requires that 'The member has a member record'; UC-003 requires only a signed-in user account, although loans belong to the member record. OQ-017 says every member account has a record, but also that the seeded account alice (C-012) can have none.",
+   "effect": "For a member account without a member record, one application shows 'You have no books at home.' in UC-003, another rejects the request as an error as UC-002 does.",
+   "question": "Can there be a member account without a member record, such as the first account alice, and what should happen when that person wants to return a book?"
+  }
+ ],
+ "Q-list3": [
+  {
+   "id": "Q-list3.1",
+   "where": "UC-002 step 3, A2, BR-002",
+   "problem": "\"has at most five active loans when they borrow a book\" can be read before or after the new loan. Step 3 checks before the loan is recorded, so a member with exactly five passes and gets a sixth; but A2 is called \"Loan Limit Reached\" and the rule is a limit of five.",
+   "effect": "A member with five active loans is refused (modeled: never more than five), or can borrow a sixth book.",
+   "question": "Can a member who has five books at home borrow another one?"
+  },
+  {
+   "id": "Q-list3.2",
+   "where": "UC-003 BR-002 against open_questions.md OQ-015",
+   "problem": "BR-002 says \"The librarian can record the return of any active loan\", but the answer in OQ-015, which names BR-002 as its place of resolution, is \"Only the member ... I do not want to record returns for others\". The primary actor of UC-003 and NFR-005 (Return Book only for the role Member) agree with the answer.",
+   "effect": "The librarian gets a return action for all active loans, or access is denied (modeled: only the member returns).",
+   "question": "May the librarian record the return of a member's loan, or only the member?"
+  },
+  {
+   "id": "Q-list3.3",
+   "where": "entity_model.md BOOK.copies against open_questions.md OQ-007",
+   "problem": "The entity model says \"Min: 0\" for copies, but OQ-007 states as a fact that \"BOOK.copies is at least 1\".",
+   "effect": "A book with 0 copies is accepted and listed with 0 available copies (modeled), or it is refused.",
+   "question": "Can a book in the catalog have 0 copies, for example when the last copy is lost?"
+  },
+  {
+   "id": "Q-list3.4",
+   "where": "UC-001 BR-001",
+   "problem": "\"contains the words of the search term\" does not say how several words match: as one connected text, or each word separately, in any order, in one field or across title, author and ISBN, and whether all words are necessary.",
+   "effect": "A search such as \"tolkien hobbit\" finds the book, or finds nothing (modeled: the whole term as one text in one field).",
+   "question": "If a person enters several words, must they stand together in one field, or can they be in any order and in different fields?"
+  },
+  {
+   "id": "Q-list3.5",
+   "where": "UC-001 step 4, alternative flows",
+   "problem": "There is no flow for a search term that matches no book. A1 covers only an empty catalog.",
+   "effect": "The application shows an empty list without a text, the wrong text \"The catalog contains no books yet.\", or its own text (modeled: \"No books match your search.\").",
+   "question": "What does the person see when no book matches the search?"
+  },
+  {
+   "id": "Q-list3.6",
+   "where": "UC-003 step 2",
+   "problem": "The step does not say in which order the active loans are shown.",
+   "effect": "The loans are listed oldest first (modeled), newest first, or by title.",
+   "question": "In which order does a member see their active loans?"
+  },
+  {
+   "id": "Q-list3.7",
+   "where": "UC-003 step 2",
+   "problem": "The step shows \"the date and time of the borrowing\" but gives no display format.",
+   "effect": "The time is shown as 2026-10-14 09:05 (modeled), in a local format, or with seconds.",
+   "question": "How are date and time written on the screen?"
+  },
+  {
+   "id": "Q-list3.8",
+   "where": "UC-002, business rules",
+   "problem": "No rule says whether a member can borrow a second copy of a book while they still have an active loan of the same book.",
+   "effect": "A member can borrow several copies of one book (modeled, because no rule forbids it), or the second borrowing is refused with a message that is missing.",
+   "question": "Can a member have two copies of the same book on loan at the same time?"
+  },
+  {
+   "id": "Q-list3.9",
+   "where": "requirements.md NFR-009 against UC-002 steps 1 to 5",
+   "problem": "NFR-009 counts two clicks, \"select, confirm\", but the scenario of UC-002 has no step where the member confirms: after the request the system checks and records the loan.",
+   "effect": "The application asks for a confirmation before it records the loan, or records it immediately (modeled).",
+   "question": "Must the member confirm before the loan is recorded, and what does that confirmation show?"
+  },
+  {
+   "id": "Q-list3.10",
+   "where": "UC-003 preconditions; requirements.md C-012; open_questions.md OQ-017",
+   "problem": "UC-002 requires that \"the member has a member record\", but UC-003 does not. OQ-017 says that every member account has a record, and also that the seeded account alice can have none; C-012 mentions only her user account.",
+   "effect": "For a member account without a record, Return Book shows \"You have no books at home.\" (modeled) or an error; the seeded member cannot borrow at all.",
+   "question": "Does the seeded member alice have a member record, and what does Return Book show to an account without one?"
+  },
+  {
+   "id": "Q-list3.11",
+   "where": "UC-001 BR-004",
+   "problem": "\"alphabetical order\" does not say which alphabet rules hold for accents, umlauts, digits and punctuation.",
+   "effect": "A title such as \"Älter\" is beside \"Alter\" (modeled: international Unicode order) or after \"Z\".",
+   "question": "Which language's alphabetical order does the catalog use?"
+  },
+  {
+   "id": "Q-list3.12",
+   "where": "entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "The rules say only \"Not Null\"; they do not say whether an empty text or a text of only spaces is a correct title, author or name.",
+   "effect": "A book with an empty title is accepted (modeled as written) and appears as a blank row and in \"You borrowed .\", or it is refused.",
+   "question": "Must title, author and member name contain at least one visible character?"
+  }
+ ],
+ "Q-list4": [
+  {
+   "id": "Q-list4.1",
+   "where": "UC-003 BR-002, against OQ-015 (answer) and the primary actor of UC-003",
+   "problem": "BR-002 says \"The librarian can record the return of any active loan\". The answer to OQ-015, which is marked as resolved in this same rule, says \"Only the member... I do not want to record returns for others\". UC-003 has only the member as actor, and NFR-005 closes the Return Book screen to the librarian.",
+   "effect": "With the answer, the application refuses every return by a librarian (all three models do this). With the text of BR-002, a librarian can end the loan of any member and needs a place to do it.",
+   "question": "Anna borrowed a book and put it in the return box, but she did not record the return. May the librarian record the return for her, or does the loan stay open until Anna records it herself?"
+  },
+  {
+   "id": "Q-list4.2",
+   "where": "entity_model.md, BOOK.title, BOOK.author and MEMBER.name (Validation Rules)",
+   "problem": "The only rule about content is \"Not Null\". The specification does not say whether an empty text, or a text of only spaces, is a valid title, author or name.",
+   "effect": "One application accepts a book without a visible title or author, or a member without a name, and then shows an empty cell in the catalog and the message \"You borrowed  .\"; another application refuses such data.",
+   "question": "May the catalog contain a book whose title or author is left blank, for example an old book with an unknown author? And may a member have a blank name? If not, are only spaces refused too?"
+  },
+  {
+   "id": "Q-list4.3",
+   "where": "UC-001 step 4 and Alternative Flows",
+   "problem": "UC-001 gives a message only for an empty catalog (A1: \"The catalog contains no books yet.\"). It does not say what the system shows when the catalog has books but none matches the search term.",
+   "effect": "The application shows an empty list without a text, the wrong text of A1, or a text of its own. The text \"No books match your search.\" in the three models is not in the specification.",
+   "question": "The library has books, and a member searches for \"Zebra\", but no book matches. What must the member see: only an empty list, or a message? If a message, with which words?"
+  }
+ ],
+ "Q-list5": [
+  {
+   "id": "Q-list5.1",
+   "where": "UC-003 BR-002 (UC-003-return-book.md:55), against the Primary Actor line and OQ-015",
+   "problem": "BR-002 says 'A member returns only their own active loans. The librarian can record the return of any active loan.' UC-003 has the member as its only actor, NFR-005 lets only members reach the Return Book screen, and the answer to OQ-015 (resolved in this very rule) is 'Only the member ... I do not want to record returns for others.'",
+   "effect": "Built from BR-002, the application lets a librarian end any member's loan; built from the answer, a librarian cannot do that and the loan stays active until the member records the return.",
+   "question": "May the librarian record the return of a member's loan, or only the member?"
+  },
+  {
+   "id": "Q-list5.2",
+   "where": "UC-002 step 3, BR-002 and A2 (UC-002-borrow-book.md:23, 39, 64)",
+   "problem": "The check before the new loan is recorded is 'at most five active loans', and BR-002 says 'at most five active loans when they borrow a book'. It is unclear whether the five include the new loan; read literally, a member with five active loans passes and ends with six. A2 only says 'too many active loans'.",
+   "effect": "A member with exactly five active loans is either allowed a sixth book or refused with the A2 message.",
+   "question": "What is the highest number of books a member may have at home at once: five or six? Is a member who already has five refused?"
+  },
+  {
+   "id": "Q-list5.3",
+   "where": "UC-002 steps 2-3 and business rules (UC-002-borrow-book.md:22); also UC-003 steps 2-3",
+   "problem": "No rule says whether a member who already has an active loan of a book can borrow a second copy of the same book. If they can, UC-003 'selects a book' does not say which of the two loans is ended, and 'the active loans of the member without the returned book' would be wrong.",
+   "effect": "The application either records a second active loan of the same book for the same member or refuses it with a message; if allowed, a return must act on one chosen loan instead of on the book.",
+   "question": "May a member have two copies of the same book on loan at the same time?"
+  },
+  {
+   "id": "Q-list5.4",
+   "where": "UC-001 step 4 (UC-001-search-catalog.md:23)",
+   "problem": "There is no alternative flow for a search term that matches no book. Only the empty catalog has a message (A1: 'The catalog contains no books yet.').",
+   "effect": "The application shows an empty list without explanation, wrongly shows the empty-catalog message, or shows an invented message.",
+   "question": "What should the actor see when no book matches the search term?"
+  },
+  {
+   "id": "Q-list5.5",
+   "where": "UC-001 BR-001 (UC-001-search-catalog.md:57)",
+   "problem": "'its title, author, or ISBN contains the words of the search term' does not say how a term of several words matches: all words or any word, in any order or as the exact phrase, all in one field or spread over fields (author and title), whole words or parts of words. The readings of OQ-011 do not ask this.",
+   "effect": "A search for 'martin clean code' or 'code clean' finds the book in one application and nothing in another; 'cod' may or may not find 'Code'.",
+   "question": "When someone types several words, must all of them occur, in any order, may they be spread over title and author, and do parts of words count?"
+  },
+  {
+   "id": "Q-list5.6",
+   "where": "entity_model.md:24 BOOK.copies, against OQ-007; effect in UC-002 A1 and UC-001 BR-003",
+   "problem": "The entity model allows 'Min: 0' copies, while OQ-007 states 'BOOK.copies is at least 1'. With 0 copies the book is listed with 0 available, and UC-002 A1 says 'All copies of <title> are on loan.' although no copy exists.",
+   "effect": "The database accepts or rejects a book with 0 copies; if accepted, borrowing it shows a false message.",
+   "question": "Can a book with zero copies be in the catalog (for example when the last copy is lost), and what should a member see who wants to borrow it?"
+  },
+  {
+   "id": "Q-list5.7",
+   "where": "UC-002 step 1 (UC-002-borrow-book.md:21), against NFR-009 (requirements.md:36)",
+   "problem": "NFR-009 and OQ-004 describe borrowing as two clicks, 'select, confirm', but UC-002 has no confirmation step: the member 'selects a book in the catalog and asks to borrow it' and the system records the loan. No flow covers a member who does not confirm.",
+   "effect": "The application records the loan immediately on the request, or first asks for a confirmation that can be cancelled.",
+   "question": "Must the member confirm the borrowing before the loan is recorded?"
+  },
+  {
+   "id": "Q-list5.8",
+   "where": "UC-002 preconditions (UC-002-borrow-book.md:17), against C-012 (requirements.md:54) and OQ-017",
+   "problem": "UC-002 requires 'The member has a member record', and the answer to OQ-017 says every member account is created together with its member record. But the seeded member account 'alice' (C-012) has no member record according to OQ-017, and UC-002 does not state the answered behaviour ('rejects the call as an error').",
+   "effect": "The only member account on first start either cannot borrow and gets an error, or the application must seed a member record (with name and email) for it.",
+   "question": "Should the seeded member alice be able to borrow books, and so get a member record with name and email?"
+  },
+  {
+   "id": "Q-list5.9",
+   "where": "UC-003 preconditions (UC-003-return-book.md:16), against UC-002 preconditions",
+   "problem": "UC-003 only requires that the member is signed in; unlike UC-002 it does not require a member record. What happens for a member account without a record (such as the seeded alice) is not stated.",
+   "effect": "Return Book either shows 'You have no books at home.' (A1) or fails with an error for such an account.",
+   "question": "What should a signed-in member without a member record see when they want to return a book?"
+  },
+  {
+   "id": "Q-list5.10",
+   "where": "UC-003 trigger and step 4 (UC-003-return-book.md:9, 23), against the answer to OQ-015",
+   "problem": "Step 4 records 'the current date and time as the return of the loan', and the trigger is the member bringing the book back. According to OQ-015, books are dropped in the return box and members record the return the next morning, so the recorded time is not the time of the return that NFR-007 asks for ('the date and time of the return').",
+   "effect": "The loan history shows the time of recording, a day late for box returns; otherwise the application would have to let the member enter the actual return date.",
+   "question": "Is the time when the member records the return good enough, or must the actual day of the return be recorded?"
+  },
+  {
+   "id": "Q-list5.11",
+   "where": "UC-003 step 2 (UC-003-return-book.md:21)",
+   "problem": "The order in which the active loans are listed is not stated, while the catalog list has an exact sort order (UC-001 BR-004).",
+   "effect": "The application lists loans oldest first, newest first, by title or in no stable order.",
+   "question": "In which order should a member see their active loans?"
+  }
+ ],
+ "Q-list6": [
+  {
+   "id": "Q-list6.1",
+   "where": "UC-002 step 3, BR-002 and A2",
+   "problem": "Step 3 checks, before the new loan is recorded, that the member \"has at most five active loans\", and BR-002 says \"at most five active loans when they borrow a book\". It is unclear whether five counts the loans before or after the borrowing; A2 only says \"too many active loans\".",
+   "effect": "Read literally, a member with five active loans may borrow again and ends up with six. If five is the maximum a member may have at home, the application must refuse the sixth borrowing.",
+   "question": "May a member who already has five books at home borrow another one, or is five the most they may ever have?"
+  },
+  {
+   "id": "Q-list6.2",
+   "where": "UC-003 BR-002 (against OQ-015, the Primary Actor of UC-003 and NFR-005)",
+   "problem": "BR-002 says \"The librarian can record the return of any active loan\". The answer of OQ-015, said to be resolved in this rule, is \"Only the member ... I do not want to record returns for others\". UC-003 has only the member as actor and no flow for the librarian, and NFR-005 denies the librarian the Return Book screen.",
+   "effect": "The application would either give the librarian a function to return any member's loan, or allow returns only by the member who has the loan.",
+   "question": "Is it correct that only the member can record a return and the librarian cannot, as answered in OQ-015?"
+  },
+  {
+   "id": "Q-list6.3",
+   "where": "UC-001 BR-001",
+   "problem": "A book matches when \"its title, author, or ISBN contains the words of the search term\". For several words it is not said whether all words or any word must occur, whether they must be together and in the same order, and whether they may be spread over different fields (one in the title, one in the author).",
+   "effect": "A search such as \"martin clean code\" or \"code clean\" finds the book, finds nothing, or finds many more books, depending on the reading.",
+   "question": "When someone types several words, must all of them occur, in any order, and may one be in the title and another in the author?"
+  },
+  {
+   "id": "Q-list6.4",
+   "where": "UC-001 BR-001",
+   "problem": "\"contains the words\" does not say whether a word of the search term must be a whole word in the book data or may be a part of a word or of the ISBN.",
+   "effect": "\"program\" does or does not find \"Programming\", and the first digits of an ISBN do or do not find the book.",
+   "question": "Should a part of a word or a part of an ISBN be enough to find a book?"
+  },
+  {
+   "id": "Q-list6.5",
+   "where": "UC-001 step 4 (missing alternative flow)",
+   "problem": "There is an alternative flow for an empty catalog (A1), but none for a search term that matches no book.",
+   "effect": "The application may show an empty list without explanation, a message of its own, or wrongly \"The catalog contains no books yet.\"; a test cannot decide what is correct.",
+   "question": "What should the system show when no book matches the search term?"
+  },
+  {
+   "id": "Q-list6.6",
+   "where": "UC-002 steps 2-3 and business rules (missing rule)",
+   "problem": "No rule says whether a member who already has an active loan of a book can borrow a second copy of the same book. The entity model allows several active loans of one book for one member.",
+   "effect": "The application either accepts the second loan of the same book or refuses it with a message; the specification has neither a rule nor a flow for it.",
+   "question": "May a member have two copies of the same book on loan at the same time?"
+  },
+  {
+   "id": "Q-list6.7",
+   "where": "UC-003 step 3",
+   "problem": "The member \"selects a book from their active loans\", but step 4 ends \"the loan\". If a member has two active loans of the same book, which no rule excludes, the book does not determine the loan.",
+   "effect": "A return by book could end the wrong loan, or both loans; a return by loan ends exactly one, with the right borrowing date in the history.",
+   "question": "If a member has the same book twice, does the member choose the exact loan to return, and is only that one ended?"
+  },
+  {
+   "id": "Q-list6.8",
+   "where": "entity_model.md BOOK.copies (against OQ-007)",
+   "problem": "The entity model allows copies with \"Min: 0\", while OQ-007 states that \"BOOK.copies is at least 1\".",
+   "effect": "A book with 0 copies is accepted, listed in the search with 0 available copies and never borrowable, or it is rejected as invalid data.",
+   "question": "Can a book with zero copies be in the catalog, for example after its last copy was lost, or must every book have at least one copy?"
+  },
+  {
+   "id": "Q-list6.9",
+   "where": "UC-002 A1",
+   "problem": "A1 shows \"All copies of <title> are on loan.\" whenever the book has no available copy. BOOK.copies may be 0 (Min: 0), and then no copy is on loan.",
+   "effect": "For a book without any copy the member gets a false message and waits for a return that never comes; a different message or case would be needed.",
+   "question": "What should a member see who wants to borrow a book of which the library owns no copy any more?"
+  },
+  {
+   "id": "Q-list6.10",
+   "where": "UC-003 Preconditions (against UC-002 Preconditions, OQ-017 and C-012)",
+   "problem": "UC-002 requires \"The member has a member record\", UC-003 requires only a signed-in user account. OQ-017 says that the seeded account alice can have no member record, and that borrowing is then rejected as an error; for returning nothing is said.",
+   "effect": "For an account without a member record, Return Book either fails with an error or shows \"You have no books at home.\" (A1).",
+   "question": "What should happen when a signed-in member account without a member record opens Return Book: an error as in UC-002, or the message that there are no books at home?"
+  },
+  {
+   "id": "Q-list6.11",
+   "where": "UC-002 step 1 (against NFR-009 and OQ-004)",
+   "problem": "NFR-009 describes borrowing as two clicks \"(select, confirm)\", and OQ-004 speaks of \"a borrowing with a confirmation\". UC-002 has no confirmation: the member selects the book and asks to borrow it, and the system checks and records the loan at once.",
+   "effect": "The application either records the loan directly or first asks for a confirmation that the member can decline; it is also open whether the checks run before or after it.",
+   "question": "Must the member confirm the borrowing before the loan is recorded, and what happens if they do not confirm?"
+  },
+  {
+   "id": "Q-list6.12",
+   "where": "UC-003 steps 2 and 5",
+   "problem": "The system shows the active loans of the member, but no order is given, unlike the catalog list in UC-001 BR-004.",
+   "effect": "The list is sorted by borrowing date, by title, or in no stable order.",
+   "question": "In which order should the member's active loans be listed, for example oldest first or by title?"
+  }
+ ],
+ "Q-list7": [
+  {
+   "id": "Q-list7.1",
+   "where": "spec/use_cases/UC-003-return-book.md BR-002; spec/open_questions.md OQ-015; NFR-005",
+   "problem": "BR-002 says \"The librarian can record the return of any active loan.\" The answer to OQ-015, which names BR-002 as its place, says \"Only the member. [...] I do not want to record returns for others.\" The primary actor is only the member, no step of UC-003 is for the librarian, and NFR-005 keeps the Return Book screen for members.",
+   "effect": "With BR-002, the librarian sees all active loans and can end each of them; with OQ-015, access is denied. The model permits only the member.",
+   "question": "Can the librarian record the return of a loan for a member, or can only the member do it?"
+  },
+  {
+   "id": "Q-list7.2",
+   "where": "spec/use_cases/UC-002-borrow-book.md step 3, BR-002, A2",
+   "problem": "The system verifies \"at most five active loans\" before it records the new loan, and BR-002 says \"at most five active loans when they borrow a book\". It is not clear if the new loan counts. A2 says only \"too many active loans\".",
+   "effect": "Read literally, a member with five active loans can borrow a sixth book; read as a limit of five, they are refused. The model refuses the sixth book.",
+   "question": "Can a member who has five books at home borrow one more, or is five the largest number at home?"
+  },
+  {
+   "id": "Q-list7.3",
+   "where": "spec/entity_model.md BOOK.copies; spec/open_questions.md OQ-007; UC-002 A1",
+   "problem": "The entity model says \"Min: 0\" for copies, but OQ-007 says \"BOOK.copies is at least 1\". For a book with 0 copies and no loan, the A1 message \"All copies of <title> are on loan.\" is also not true.",
+   "effect": "The application accepts or refuses a book with 0 copies. The model accepts 0 to 999, and shows the A1 message also for a book with 0 copies.",
+   "question": "Can a book be in the catalog with 0 copies, and if so, which message does a member get who asks to borrow it?"
+  },
+  {
+   "id": "Q-list7.4",
+   "where": "spec/use_cases/UC-001-search-catalog.md BR-001",
+   "problem": "A book matches when \"its title, author, or ISBN contains the words of the search term\". For a term of more than one word, it is not clear if the words must be together in the typed sequence, all in one field in any sequence, or spread over the fields (for example an author and a word of the title).",
+   "effect": "A search for \"martin clean\" finds \"Clean Code\" by Robert Martin, or nothing. The model looks for the whole term as one text in one of the fields.",
+   "question": "If a person enters two words, must they be together in one field, or can they be anywhere in title, author and ISBN?"
+  },
+  {
+   "id": "Q-list7.5",
+   "where": "spec/use_cases/UC-001-search-catalog.md BR-001; OQ-011",
+   "problem": "Whether an ISBN typed with hyphens (978-3-16-148410-0) matches the stored 13 digits is \"also open\" in OQ-011, but no assumption answers it, and BR-001 does not mention it. OQ-016 was withdrawn as a duplicate, so nothing decides it.",
+   "effect": "A person who copies an ISBN with hyphens finds the book, or finds nothing. In the model they find nothing.",
+   "question": "Must a search for an ISBN with hyphens find the book?"
+  },
+  {
+   "id": "Q-list7.6",
+   "where": "spec/use_cases/UC-001-search-catalog.md, alternative flows",
+   "problem": "There is a flow for an empty catalog and for a cleared term, but none for a search term that matches no book.",
+   "effect": "The application shows an empty list, the wrong message \"The catalog contains no books yet.\", or a message of its own. The model shows \"No books match your search.\"",
+   "question": "What does the system show when no book matches the search term?"
+  },
+  {
+   "id": "Q-list7.7",
+   "where": "spec/use_cases/UC-001-search-catalog.md BR-004",
+   "problem": "\"Alphabetical order\" ignores case, but the spec does not say how letters with accents and other special characters are sorted, or for which language.",
+   "effect": "\"Émile\" comes beside \"Emile\" or after \"Z\", depending on the system. The model uses the international (Unicode root) order, with accented letters beside the plain ones.",
+   "question": "Where do titles with accents or umlauts go in the list, and does the order of one language apply?"
+  },
+  {
+   "id": "Q-list7.8",
+   "where": "spec/use_cases/UC-003-return-book.md step 2",
+   "problem": "The system shows the active loans of the member, but the spec gives no order for them.",
+   "effect": "The loans appear in different sequences in different applications. The model puts the oldest loan first.",
+   "question": "In which order are the active loans of a member shown?"
+  },
+  {
+   "id": "Q-list7.9",
+   "where": "spec/use_cases/UC-003-return-book.md step 2",
+   "problem": "The list shows \"the date and time of the borrowing\", but the spec gives no format (order of day and month, 24 hours, seconds).",
+   "effect": "The same loan is shown with a different text. The model shows yyyy-MM-dd HH:mm.",
+   "question": "In which format are a date and a time shown?"
+  },
+  {
+   "id": "Q-list7.10",
+   "where": "spec/use_cases/UC-002-borrow-book.md BR-001, BR-002",
+   "problem": "The spec does not say if a member can borrow a second copy of a book while they still have an active loan of the same book.",
+   "effect": "The application records a second active loan of the same book, or refuses it. The model permits it, because no rule forbids it.",
+   "question": "Can a member have two copies of the same book at the same time?"
+  },
+  {
+   "id": "Q-list7.11",
+   "where": "spec/use_cases/UC-002-borrow-book.md steps 1 to 4; NFR-009; OQ-004; NFR-005",
+   "problem": "NFR-009 describes borrowing as two clicks \"(select, confirm)\" and NFR-005 names a \"Borrow Book\" screen, but UC-002 has no step where the member confirms: the system checks and records after the member \"asks to borrow it\" in the catalog.",
+   "effect": "The application records the loan immediately, or first asks the member to confirm on a dialog or a separate screen. The model records it immediately.",
+   "question": "Must the member confirm before the loan is recorded, and does borrowing have its own screen?"
+  },
+  {
+   "id": "Q-list7.12",
+   "where": "spec/use_cases/UC-002-borrow-book.md preconditions; UC-003 preconditions; C-012; OQ-017",
+   "problem": "OQ-017 answers that \"Every member account is created together with its member record\", so borrowing without one is an error and not a flow. But C-012 puts a member account (alice) in the system on first start, and OQ-017 itself says that it can have no member record. UC-003 does not name the member record as a precondition at all.",
+   "effect": "The first member account can sign in and search, but gets an error when it borrows; on the return page it sees \"You have no books at home.\" The model does this.",
+   "question": "Does the seeded account alice have a member record, and if not, what does alice see when they ask to borrow or return a book?"
+  },
+  {
+   "id": "Q-list7.13",
+   "where": "spec/use_cases/UC-003-return-book.md steps 3 and 4",
+   "problem": "There is no flow for a loan that is no longer active when the member asks to return it (for example already returned in a second window or on the phone).",
+   "effect": "The application overwrites the time of the return, shows an error, or shows a message. The model refuses the return as for a loan that does not exist, and keeps the first time.",
+   "question": "What does the member see if the book was already returned?"
+  },
+  {
+   "id": "Q-list7.14",
+   "where": "spec/entity_model.md BOOK.title, BOOK.author, MEMBER.name",
+   "problem": "The rule is only \"Not Null\". The spec does not say if an empty text or a text of only spaces is accepted.",
+   "effect": "The application stores a book without a visible title or author, or refuses it. The model refuses an empty text.",
+   "question": "Must title, author and member name have at least one visible character?"
+  }
+ ]
+}

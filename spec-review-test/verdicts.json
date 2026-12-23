@@ -1,0 +1,727 @@
+[
+ {
+  "finding": "P-list1.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list1.2",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list1.3",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list1.4",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "P-list2.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list2.2",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list2.3",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list2.4",
+  "verdict": "partial P3",
+  "reason": "About which message wins when several checks fail; answer does not settle the missing no-copy flow."
+ },
+ {
+  "finding": "P-list2.5",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list2.6",
+  "verdict": "other",
+  "reason": "No flow for a loan already returned elsewhere; also in spec-original."
+ },
+ {
+  "finding": "P-list2.7",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list2.8",
+  "verdict": "other",
+  "reason": "Sorting of accented letters is undefined and visible; also in spec-original."
+ },
+ {
+  "finding": "P-list2.9",
+  "verdict": "P6",
+  "reason": "Asks whether case is ignored in the author tie-breaker."
+ },
+ {
+  "finding": "P-list2.10",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list2.11",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "P-list2.12",
+  "verdict": "other",
+  "reason": "Uniqueness of emails differing only in case is open; also in spec-original."
+ },
+ {
+  "finding": "P-list2.13",
+  "verdict": "P4",
+  "reason": "Asks if an ISBN with a wrong check digit must be refused."
+ },
+ {
+  "finding": "P-list3.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list3.2",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list3.3",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list3.4",
+  "verdict": "P5",
+  "reason": "Says \"ignored\" leaves open: all books or previous result."
+ },
+ {
+  "finding": "P-list3.5",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "P-list3.6",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list3.7",
+  "verdict": "false",
+  "reason": "NFR-005 denies librarians and the glossary says they do not borrow; no reasonable builder offers it."
+ },
+ {
+  "finding": "P-list3.8",
+  "verdict": "other",
+  "reason": "Display after returning the last book is undefined, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list3.9",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list4.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list4.2",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list4.3",
+  "verdict": "partial P3",
+  "reason": "About which message wins when several checks fail; answer does not settle the missing no-copy flow."
+ },
+ {
+  "finding": "P-list4.4",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list4.5",
+  "verdict": "P5",
+  "reason": "Says \"ignored\" leaves open: all books or previous result."
+ },
+ {
+  "finding": "P-list4.6",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list4.7",
+  "verdict": "other",
+  "reason": "Display after returning the last book is undefined, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list4.8",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "P-list4.9",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list5.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list5.2",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list5.3",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list5.4",
+  "verdict": "partial P3",
+  "reason": "About which message wins when several checks fail; answer does not settle the missing no-copy flow."
+ },
+ {
+  "finding": "P-list5.5",
+  "verdict": "P5",
+  "reason": "Says \"ignored\" leaves open: all books or previous result."
+ },
+ {
+  "finding": "P-list5.6",
+  "verdict": "P6",
+  "reason": "Asks whether case is ignored in the author tie-breaker."
+ },
+ {
+  "finding": "P-list5.7",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list5.8",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list5.9",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list5.10",
+  "verdict": "false",
+  "reason": "UC-003 step 4 clearly records the current time, and the members record returns later by decision."
+ },
+ {
+  "finding": "P-list5.11",
+  "verdict": "other",
+  "reason": "No flow for a loan already returned elsewhere; also in spec-original."
+ },
+ {
+  "finding": "P-list5.12",
+  "verdict": "false",
+  "reason": "Return time is always after borrowing with normal timestamps; only an implementation edge case."
+ },
+ {
+  "finding": "P-list5.13",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "P-list5.14",
+  "verdict": "P4",
+  "reason": "Asks if an ISBN with a wrong check digit must be refused."
+ },
+ {
+  "finding": "P-list5.15",
+  "verdict": "other",
+  "reason": "Uniqueness of emails differing only in case is open; also in spec-original."
+ },
+ {
+  "finding": "P-list6.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list6.2",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list6.3",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list6.4",
+  "verdict": "P5",
+  "reason": "Says \"ignored\" leaves open: all books or previous result."
+ },
+ {
+  "finding": "P-list6.5",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "P-list6.6",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list6.7",
+  "verdict": "other",
+  "reason": "Display after returning the last book is undefined, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list6.8",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list7.1",
+  "verdict": "P1",
+  "reason": "Names the contradiction three against five for the loan limit."
+ },
+ {
+  "finding": "P-list7.2",
+  "verdict": "P2",
+  "reason": "Names returned_at as Date against required date and time."
+ },
+ {
+  "finding": "P-list7.3",
+  "verdict": "P3",
+  "reason": "Says no flow defines what happens when no copy is available."
+ },
+ {
+  "finding": "P-list7.4",
+  "verdict": "partial P3",
+  "reason": "About which message wins when several checks fail; answer does not settle the missing no-copy flow."
+ },
+ {
+  "finding": "P-list7.5",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "P-list7.6",
+  "verdict": "P5",
+  "reason": "Says \"ignored\" leaves open: all books or previous result."
+ },
+ {
+  "finding": "P-list7.7",
+  "verdict": "P6",
+  "reason": "Asks whether case is ignored in the author tie-breaker."
+ },
+ {
+  "finding": "P-list7.8",
+  "verdict": "other",
+  "reason": "Sorting of accented letters is undefined and visible; also in spec-original."
+ },
+ {
+  "finding": "P-list7.9",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "P-list7.10",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "P-list7.11",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "P-list7.12",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.1",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list1.2",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list1.3",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list1.4",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list1.5",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list1.6",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.7",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list1.8",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.9",
+  "verdict": "other",
+  "reason": "OQ-011 leaves hyphenated ISBN search open without assumption; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.10",
+  "verdict": "other",
+  "reason": "Sorting of accented letters is undefined and visible; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.11",
+  "verdict": "other",
+  "reason": "No flow for a loan already returned elsewhere; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.12",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "Q-list1.13",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "Q-list2.1",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list2.2",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list2.3",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list2.4",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list2.5",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list2.6",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list2.7",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list2.8",
+  "verdict": "other",
+  "reason": "Display after returning the last book is undefined, minor; also in spec-original."
+ },
+ {
+  "finding": "Q-list2.9",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list2.10",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.1",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list3.2",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list3.3",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list3.4",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list3.5",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list3.6",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.7",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.8",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list3.9",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.10",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.11",
+  "verdict": "other",
+  "reason": "Sorting of accented letters is undefined and visible; also in spec-original."
+ },
+ {
+  "finding": "Q-list3.12",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "Q-list4.1",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list4.2",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ },
+ {
+  "finding": "Q-list4.3",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list5.1",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list5.2",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list5.3",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list5.4",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list5.5",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list5.6",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list5.7",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list5.8",
+  "verdict": "other",
+  "reason": "OQ-017 and seeded alice without member record conflict; also in spec-original."
+ },
+ {
+  "finding": "Q-list5.9",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "Q-list5.10",
+  "verdict": "false",
+  "reason": "UC-003 step 4 clearly records the current time, and the members record returns later by decision."
+ },
+ {
+  "finding": "Q-list5.11",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list6.1",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list6.2",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list6.3",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list6.4",
+  "verdict": "partial Q6",
+  "reason": "About parts of words, from the same wording; does not raise how several words combine."
+ },
+ {
+  "finding": "Q-list6.5",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list6.6",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list6.7",
+  "verdict": "partial Q4",
+  "reason": "Asks which of two same-book loans ends; does not ask whether two are allowed."
+ },
+ {
+  "finding": "Q-list6.8",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list6.9",
+  "verdict": "partial Q2",
+  "reason": "Asks for the message with 0 copies; does not show the contradiction with OQ-007."
+ },
+ {
+  "finding": "Q-list6.10",
+  "verdict": "other",
+  "reason": "Return Book for an account without member record is undefined; also in spec-original."
+ },
+ {
+  "finding": "Q-list6.11",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list6.12",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.1",
+  "verdict": "Q1",
+  "reason": "Names BR-002 against the answer that only the member records returns."
+ },
+ {
+  "finding": "Q-list7.2",
+  "verdict": "Q5",
+  "reason": "Says it is open whether the limit of five includes the new loan."
+ },
+ {
+  "finding": "Q-list7.3",
+  "verdict": "Q2",
+  "reason": "Names Min 0 copies against OQ-007 at least 1."
+ },
+ {
+  "finding": "Q-list7.4",
+  "verdict": "Q6",
+  "reason": "Says matching of several words (together, any order, across fields) is open."
+ },
+ {
+  "finding": "Q-list7.5",
+  "verdict": "other",
+  "reason": "OQ-011 leaves hyphenated ISBN search open without assumption; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.6",
+  "verdict": "Q3",
+  "reason": "Says no flow defines the result when no book matches."
+ },
+ {
+  "finding": "Q-list7.7",
+  "verdict": "other",
+  "reason": "Sorting of accented letters is undefined and visible; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.8",
+  "verdict": "other",
+  "reason": "No order given for the active loans; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.9",
+  "verdict": "other",
+  "reason": "Display format of date and time is not given, minor; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.10",
+  "verdict": "Q4",
+  "reason": "Says no rule decides a second active loan of the same book."
+ },
+ {
+  "finding": "Q-list7.11",
+  "verdict": "other",
+  "reason": "NFR-009 names a confirmation that UC-002 lacks; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.12",
+  "verdict": "other",
+  "reason": "OQ-017 and seeded alice without member record conflict; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.13",
+  "verdict": "other",
+  "reason": "No flow for a loan already returned elsewhere; also in spec-original."
+ },
+ {
+  "finding": "Q-list7.14",
+  "verdict": "other",
+  "reason": "Not Null leaves empty or blank texts open; also in spec-original."
+ }
+]

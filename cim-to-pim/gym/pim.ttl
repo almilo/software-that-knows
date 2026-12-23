@@ -48,8 +48,9 @@
   app:effect "DELETE { $this <https://example.org/gym#places> ?old0 . } INSERT { $this <https://example.org/gym#places> $places } WHERE { $this <https://example.org/gym#places> ?old0 . }" ;
   app:confirmation [ rdfs:label "Saved: {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/gym#className> ?v0 . }" ] .
 <https://example.org/gym#Classes> a app:View ; rdfs:label "Classes"@en ; app:shows <https://example.org/gym#GymClass> ; app:actor <https://example.org/gym#memberRole> ; app:actor <https://example.org/gym#receptionistRole> ; app:actor <https://example.org/gym#trainerRole> ;
+  app:inState <https://example.org/gym#GymClass.ahead> ;
   app:column ( [ sh:path <https://example.org/gym#className> ] [ sh:path ( <https://example.org/gym#trainer> <https://example.org/gym#trainerName> ) ; sh:name "Trainer"@en ] [ sh:path <https://example.org/gym#startsAt> ] [ sh:path <https://example.org/gym#minutes> ] [ sh:path <https://example.org/gym#freePlaces> ] ) ;
-  app:orderBy ( [ sh:path <https://example.org/gym#className> ; app:ignoreCase true ] [ sh:path <https://example.org/gym#startsAt> ] ) ;
+  app:orderBy ( [ sh:path <https://example.org/gym#startsAt> ] [ sh:path <https://example.org/gym#className> ; app:ignoreCase true ] ) ;
   app:searchOn ( <https://example.org/gym#className> ) ; app:noMatchText "No classes match your search."@en ;
   app:emptyText "There are no classes."@en ;
   app:rowAction <https://example.org/gym#BookClass> ;
@@ -72,4 +73,5 @@
 <https://example.org/gym#GymClassShape> app:readableBy [ app:role <https://example.org/gym#trainerRole> ] .
 <https://example.org/gym#MemberShape> app:readableBy [ app:role <https://example.org/gym#receptionistRole> ] .
 <https://example.org/gym#Booking.notEnded> a app:State ; rdfs:label "Not cancelled"@en ; app:stateOf <https://example.org/gym#Booking> ; app:condition [ sh:ask "ASK { FILTER NOT EXISTS { $this <https://example.org/gym#cancelledAt> ?time } }" ] .
+<https://example.org/gym#GymClass.ahead> a app:State ; rdfs:label "Still ahead"@en ; app:stateOf <https://example.org/gym#GymClass> ; app:condition [ sh:ask "ASK { $this <https://example.org/gym#startsAt> ?time FILTER (?time > $now) }" ] .
 <https://example.org/gym#Trainer> app:displayedBy <https://example.org/gym#trainerName> .

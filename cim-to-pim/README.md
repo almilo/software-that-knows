@@ -78,7 +78,17 @@ the whole domain model as text, for a person who does not read Turtle.
 
 [`gym/`](gym/requirements.md): classes, bookings, trainers. The requirements, the expected results and a prediction came
 first, and the programs were frozen. Of 16 requirements, 10 work with the terms, 4 with a query by hand and 2 not. In React +
-Bun, 9 run. What is missing most: a comparison with a value of another thing, durations, and "what has not started yet".
+Bun, 9 run.
+
+After that test, the vocabularies got what was missing most, and the gym has no query by hand any more:
+
+- a comparison with a value of another thing, and a duration: a booking is cancelled at least 2 hours before the start of its class;
+- things that take place at a planned time (`act:takesPlaceAt`, `act:takesMinutes`): two of them never overlap, and a page can show only those that are still ahead, the soonest first.
+
+21 of 22 scenarios are right now, and the pages and actions without a form run in React + Bun with every rule. The gym is not a
+fair test any more. The engine, the translation to SQL and the runtime of React + Bun did not know durations, or the time now
+for a page: [`app-model.patch`](app-model.patch) adds them to the checkout in `.work/`, not to `app-model/` itself. A page that
+depends on the time now does not run in Spring + Vaadin yet (not tried).
 
 ## The vocabulary, and PROV-O
 
@@ -119,7 +129,7 @@ so it does not tell the performer from the object.
 - Register Owner accepts a name of only spaces, and Book Visit does not offer today as its date.
 - An edit form starts empty: `app:` has no term for the current value. The generators of the stacks do not accept these edit actions yet.
 - A message depends on the rule only. A librarian who changes a title can read a text that is for a member.
-- The terms for the rules were made with these eleven rules in view. The gym needs a query for 4 of its 6 rules.
+- The terms for the rules were made with the rules of these domains in view.
 - The text is correct but stiff ("Returned of a loan is not before Borrowed"), only in English, and makes plurals by simple rules. A pattern stays a regular expression.
 - No person has tested yet if the text is easier to review than a specification.
 - The sources are those of the whole action, not of each statement. The generated access rules have none.

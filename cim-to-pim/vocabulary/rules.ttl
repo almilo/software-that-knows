@@ -2,19 +2,24 @@
 # A rule that does not fit stays a sh:SPARQLConstraint, and the text says that a person wrote its query.
 @prefix rul:  <https://example.org/rules#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-rul:Rule a rdfs:Class ; rdfs:comment "Something that is always true. It is a limit of a number (rul:atMost), or it is about one value (rul:value)." .
+rul:Rule a rdfs:Class ; rdfs:comment "Something that is always true. It is a limit of a number (rul:atMost), it is about one value (rul:value), or about things that take place (rul:neverOverlap)." .
 rul:Calculation a rdfs:Class ; rdfs:comment "A value that nobody writes: it comes from other values." .
 # A limit: at most so many things of a kind for each combination of values.
 rul:atMost rdfs:comment "The largest number of things." .
 rul:of rdfs:comment "The kind of the things that are counted." .
 rul:per rdfs:comment "A list of values of the counted thing. The limit is for the things that have the same ones. A value of another thing is a list: ( lib:book lib:title )." .
 rul:which rdfs:comment "Count only the things in this state: act:Ongoing or act:Ended." .
+rul:stillAhead rdfs:comment "A link of the counted thing. At the moment when a new thing begins, count only the things whose linked thing takes place later." .
 rul:anyCase rdfs:comment "With true, upper and lower case make no difference." .
 # One value.
 rul:value rdfs:comment "The value that the rule is about." .
 rul:atLeast rdfs:comment "The smallest number that it can be." .
 rul:notBefore rdfs:comment "The other time of the same thing. The value is equal or later." .
 rul:laterDayThan rdfs:comment "The other time of the same thing. The value is on a later day." .
+rul:before rdfs:comment "The value is earlier than this time. Here and in the two terms above, the time of another thing is a list: ( ex:event ex:startsAt )." .
+rul:byMinutes rdfs:comment "With rul:before: at least so many minutes earlier. With rul:notBefore: at least so many minutes later." .
+# Two things.
+rul:neverOverlap rdfs:comment "Two things of this kind with the same rul:per values never take place at the same time, also not in part. The kind has act:takesPlaceAt and act:takesMinutes." .
 # A calculation.
 rul:calculates rdfs:comment "The value that is calculated." .
 rul:from rdfs:comment "The number to start with." .

@@ -1,0 +1,30 @@
+# Four rules of the gym as a person wrote them, before there were terms for them, and the first ones in the same way.
+@prefix gym:  <https://example.org/gym#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix rul:  <https://example.org/rules#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/gym/domain> a owl:Ontology ; sh:declare [ sh:prefix "gym" ; sh:namespace "https://example.org/gym#"^^xsd:anyURI ] , [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+gym:ThreeBookings a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
+  rdfs:comment "At the time of a booking, the member has at most 3 bookings of classes that have not started, with this one."@en ;
+  sh:select """SELECT $this WHERE { $this gym:member ?member ; gym:bookedAt ?at . ?one gym:member ?member ; gym:bookedAt ?booked ; gym:gymClass/gym:startsAt ?start .
+    FILTER (?booked <= ?at) FILTER (?start > ?at) FILTER NOT EXISTS { $this gym:cancelledAt ?time } FILTER NOT EXISTS { ?one gym:cancelledAt ?oneTime } } GROUP BY $this HAVING (COUNT(?one) > 3)""" .
+gym:BeforeTheStart a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
+  rdfs:comment "A booking begins before its class starts."@en ;
+  sh:select """SELECT $this ?className WHERE { $this gym:bookedAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at >= ?start) }""" .
+gym:CancelInTime a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
+  rdfs:comment "A booking is cancelled two hours before its class starts, or earlier."@en ;
+  sh:select """SELECT $this ?className WHERE { $this gym:cancelledAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at > ?start - "PT2H"^^xsd:dayTimeDuration) }""" .
+gym:OneClassAtATime a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
+  rdfs:comment "A trainer gives one class at a time."@en ;
+  sh:select """SELECT $this WHERE { $this gym:trainer ?trainer ; gym:startsAt ?start ; gym:minutes ?minutes . ?other gym:trainer ?trainer ; gym:startsAt ?otherStart ; gym:minutes ?otherMinutes .
+    FILTER (?other != $this) FILTER (?start < ?otherStart + STRDT(CONCAT("PT", STR(?otherMinutes), "M"), xsd:dayTimeDuration)) FILTER (?otherStart < ?start + STRDT(CONCAT("PT", STR(?minutes), "M"), xsd:dayTimeDuration)) }""" .
+
+gym:EnoughPlaces a sh:SPARQLConstraint ; sh:select """SELECT $this WHERE { $this gym:freePlaces ?free FILTER (?free < 0) }""" .
+gym:OneBookingPerClass a sh:SPARQLConstraint ; sh:select """SELECT $this WHERE { $this gym:member ?m ; gym:gymClass ?c . ?other gym:member ?m ; gym:gymClass ?c FILTER (?other != $this)
+    FILTER NOT EXISTS { $this gym:cancelledAt ?a } FILTER NOT EXISTS { ?other gym:cancelledAt ?b } }""" .
+gym:FreePlacesRule a sh:SPARQLRule ; sh:construct """CONSTRUCT { $this gym:freePlaces ?free } WHERE { $this gym:places ?places . { SELECT (COUNT(?b) AS ?n) WHERE { ?b gym:gymClass $this FILTER NOT EXISTS { ?b gym:cancelledAt ?t } } } BIND (?places - ?n AS ?free) }""" .

@@ -25,5 +25,5 @@
 <https://example.org/book-library#LoanShape> sh:sparql <https://example.org/book-library#ReturnAfterBorrowing> .
 <https://example.org/book-library#ReturnAfterBorrowing> a sh:SPARQLConstraint ;
   rdfs:comment "Returned of a loan is not before Borrowed."@en ;
-  sh:select "SELECT $this ?author ?name ?title WHERE { $this <https://example.org/book-library#returnedAt> ?value ; <https://example.org/book-library#borrowedAt> ?earlier . $this <https://example.org/book-library#book>/<https://example.org/book-library#author> ?author . $this <https://example.org/book-library#member>/<https://example.org/book-library#name> ?name . $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?title . FILTER (?value < ?earlier) }" .
+  sh:select "SELECT $this ?author ?name ?title WHERE { $this <https://example.org/book-library#returnedAt> ?value ; <https://example.org/book-library#borrowedAt> ?limit . $this <https://example.org/book-library#book>/<https://example.org/book-library#author> ?author . $this <https://example.org/book-library#member>/<https://example.org/book-library#name> ?name . $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?title . FILTER (?value < ?limit) }" .
 

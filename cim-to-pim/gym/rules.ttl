@@ -7,6 +7,16 @@
   rdfs:comment "Free places of a class is Places minus the number of its bookings that are not cancelled."@en ;
   sh:construct "CONSTRUCT { $this <https://example.org/gym#freePlaces> ?result } WHERE { $this <https://example.org/gym#places> ?from . { SELECT (COUNT(?one) AS ?number) WHERE { ?one <https://example.org/gym#gymClass> $this FILTER NOT EXISTS { ?one <https://example.org/gym#cancelledAt> ?time } } } BIND (?from - ?number AS ?result) }" .
 
+<https://example.org/gym#BookingShape> sh:sparql <https://example.org/gym#BeforeTheStart> .
+<https://example.org/gym#BeforeTheStart> a sh:SPARQLConstraint ;
+  rdfs:comment "Booked of a booking is before Start of the class."@en ;
+  sh:select "SELECT $this ?className ?name ?startsAt WHERE { $this <https://example.org/gym#bookedAt> ?value ; <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?limit . $this <https://example.org/gym#gymClass>/<https://example.org/gym#className> ?className . $this <https://example.org/gym#member>/<https://example.org/gym#name> ?name . $this <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?startsAt . FILTER (?value >= ?limit) }" .
+
+<https://example.org/gym#BookingShape> sh:sparql <https://example.org/gym#CancelInTime> .
+<https://example.org/gym#CancelInTime> a sh:SPARQLConstraint ;
+  rdfs:comment "Cancelled of a booking is at least 2 hours before Start of the class."@en ;
+  sh:select "SELECT $this ?className ?name ?startsAt WHERE { $this <https://example.org/gym#cancelledAt> ?value ; <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?limit . $this <https://example.org/gym#gymClass>/<https://example.org/gym#className> ?className . $this <https://example.org/gym#member>/<https://example.org/gym#name> ?name . $this <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?startsAt . FILTER (?value > ?limit - \"PT120M\"^^<http://www.w3.org/2001/XMLSchema#dayTimeDuration>) }" .
+
 <https://example.org/gym#GymClassShape> sh:sparql <https://example.org/gym#EnoughPlaces> .
 <https://example.org/gym#EnoughPlaces> a sh:SPARQLConstraint ;
   rdfs:comment "Free places of a class is 0 or more."@en ;
@@ -16,4 +26,14 @@
 <https://example.org/gym#OneBookingPerClass> a sh:SPARQLConstraint ;
   rdfs:comment "For the same Member and the same Class, there is at most 1 booking that is not cancelled."@en ;
   sh:select "SELECT $this ?className ?name ?startsAt WHERE { $this <https://example.org/gym#member> ?v0 . $this <https://example.org/gym#gymClass> ?v1 . ?other <https://example.org/gym#member> ?v0 . ?other <https://example.org/gym#gymClass> ?v1 . FILTER (?other != $this) FILTER NOT EXISTS { $this <https://example.org/gym#cancelledAt> ?time } FILTER NOT EXISTS { ?other <https://example.org/gym#cancelledAt> ?otherTime } $this <https://example.org/gym#gymClass>/<https://example.org/gym#className> ?className . $this <https://example.org/gym#member>/<https://example.org/gym#name> ?name . $this <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?startsAt . }" .
+
+<https://example.org/gym#GymClassShape> sh:sparql <https://example.org/gym#OneClassAtATime> .
+<https://example.org/gym#OneClassAtATime> a sh:SPARQLConstraint ;
+  rdfs:comment "Two classes with the same Trainer never take place at the same time, also not in part."@en ;
+  sh:select "SELECT $this ?className ?startsAt WHERE { $this <https://example.org/gym#trainer> ?v0 . $this <https://example.org/gym#startsAt> ?start ; <https://example.org/gym#minutes> ?minutes . ?other <https://example.org/gym#trainer> ?v0 . ?other <https://example.org/gym#startsAt> ?otherStart ; <https://example.org/gym#minutes> ?otherMinutes . $this <https://example.org/gym#className> ?className . $this <https://example.org/gym#startsAt> ?startsAt . FILTER (?other != $this) FILTER (?start < ?otherStart + STRDT(CONCAT(\"PT\", STR(?otherMinutes), \"M\"), <http://www.w3.org/2001/XMLSchema#dayTimeDuration>)) FILTER (?otherStart < ?start + STRDT(CONCAT(\"PT\", STR(?minutes), \"M\"), <http://www.w3.org/2001/XMLSchema#dayTimeDuration>)) }" .
+
+<https://example.org/gym#BookingShape> sh:sparql <https://example.org/gym#ThreeBookings> .
+<https://example.org/gym#ThreeBookings> a sh:SPARQLConstraint ;
+  rdfs:comment "When a booking begins, a member has at most 3 bookings that are not cancelled and are for a class that takes place later. The new one counts too."@en ;
+  sh:select "SELECT $this WHERE { $this <https://example.org/gym#member> ?v0 ; <https://example.org/gym#bookedAt> ?at . ?one <https://example.org/gym#member> ?v0 ; <https://example.org/gym#bookedAt> ?begun ; <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?ahead . FILTER (?begun <= ?at) FILTER (?ahead > ?at) FILTER NOT EXISTS { $this <https://example.org/gym#cancelledAt> ?time } FILTER NOT EXISTS { ?one <https://example.org/gym#cancelledAt> ?oneTime } } GROUP BY $this HAVING (COUNT(?one) > 3)" .
 

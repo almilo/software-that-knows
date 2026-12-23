@@ -11,30 +11,17 @@ Generated from the domain model. Do not edit.
 
 **Always true:**
 
+- **Booked** of a booking is before **Start** of the class.
+- **Cancelled** of a booking is at least 2 hours before **Start** of the class.
 - For the same **Member** and the same **Class**, there is at most 1 booking that is not cancelled.
-- ⚠️ A booking begins before its class starts. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this ?className WHERE { $this gym:bookedAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at >= ?start) }
-  ```
-- ⚠️ A booking is cancelled two hours before its class starts, or earlier. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this ?className WHERE { $this gym:cancelledAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at > ?start - "PT2H"^^xsd:dayTimeDuration) }
-  ```
-- ⚠️ At the time of a booking, the member has at most 3 bookings of classes that have not started, with this one. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this gym:member ?member ; gym:bookedAt ?at . ?one gym:member ?member ; gym:bookedAt ?booked ; gym:gymClass/gym:startsAt ?start .
-      FILTER (?booked <= ?at) FILTER (?start > ?at) FILTER NOT EXISTS { $this gym:cancelledAt ?time } FILTER NOT EXISTS { ?one gym:cancelledAt ?oneTime } } GROUP BY $this HAVING (COUNT(?one) > 3)
-  ```
+- When a booking begins, a member has at most 3 bookings that are not cancelled and are for a class that takes place later. The new one counts too.
 
 ## Class
 
 - **Name**: text, always there, at least 1 character(s), at most 60 characters.
 - **Trainer**: a trainer, always there.
-- **Start**: date and time, always there.
-- **Minutes**: whole number, always there, not less than 15, not more than 180.
+- **Start**: date and time, always there, the time when the class takes place.
+- **Minutes**: whole number, always there, not less than 15, not more than 180, how long the class takes.
 - **Places**: whole number, always there, not less than 1, not more than 50.
 - **Free places**: whole number, calculated.
 
@@ -45,12 +32,7 @@ A person knows a class by **Name** and **Start**.
 **Always true:**
 
 - **Free places** of a class is 0 or more.
-- ⚠️ A trainer gives one class at a time. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this gym:trainer ?trainer ; gym:startsAt ?start ; gym:minutes ?minutes . ?other gym:trainer ?trainer ; gym:startsAt ?otherStart ; gym:minutes ?otherMinutes .
-      FILTER (?other != $this) FILTER (?start < ?otherStart + STRDT(CONCAT("PT", STR(?otherMinutes), "M"), xsd:dayTimeDuration)) FILTER (?otherStart < ?start + STRDT(CONCAT("PT", STR(?minutes), "M"), xsd:dayTimeDuration)) }
-  ```
+- Two classes with the same **Trainer** never take place at the same time, also not in part.
 
 ## Member
 
@@ -86,7 +68,7 @@ The model says nothing more about a receptionist.
 
 **Look at the classes**
 
-- A member or a receptionist or a trainer looks at the classes. Nothing changes.
+- A member or a receptionist or a trainer looks at the classes that take place later. Nothing changes.
 
 **Add class**
 

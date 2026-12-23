@@ -16,6 +16,10 @@ act:ends a owl:ObjectProperty ; act:inProv prov:invalidated ; rdfs:comment "The 
 act:objectIs a owl:ObjectProperty ; rdfs:comment "The look-up is only about the things in this state: act:Ongoing (begun and not ended) or act:Ended. Without it, about all of them." .
 act:Ongoing rdfs:comment "The thing has no time of its end." .
 act:Ended rdfs:comment "The thing has a time of its end." .
+act:StillAhead rdfs:comment "The thing takes place later than now." .
+# A thing can also take place at a planned time, such as a class. That is not the time when it is planned (its begin).
+act:takesPlaceAt a owl:DatatypeProperty ; rdfs:comment "The planned time. A property of the domain is a rdfs:subPropertyOf it." .
+act:takesMinutes a owl:DatatypeProperty ; rdfs:comment "How long it takes, in minutes. A property of the domain is a rdfs:subPropertyOf it." .
 act:knownBy a owl:ObjectProperty ; rdfs:comment "The values by which a person recognizes a thing of this kind, the most important one first. They can be the same for two things: a value that is not is its owl:hasKey." .
 # Without an equal in PROV-O.
 act:changes a owl:ObjectProperty ; rdfs:comment "A property of the object that can get another value with the activity. The other properties stay as they are." .

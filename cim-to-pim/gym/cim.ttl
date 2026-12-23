@@ -21,18 +21,20 @@ gym:MemberShape sh:targetClass gym:Member ; sh:property
     [ sh:path gym:email ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 3 ; sh:maxLength 100 ; sh:order 2 ; sh:name "Email"@en ] .
 gym:TrainerShape sh:targetClass gym:Trainer ; sh:property
     [ sh:path gym:trainerName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Trainer"@en ] .
-gym:GymClassShape sh:targetClass gym:GymClass ; sh:sparql gym:OneClassAtATime ; sh:property
+gym:GymClassShape sh:targetClass gym:GymClass ; sh:property
     [ sh:path gym:className ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 60 ; sh:order 1 ; sh:name "Name"@en ] ,
     [ sh:path gym:trainer ; sh:class gym:Trainer ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Trainer"@en ] ,
     [ sh:path gym:startsAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Start"@en ] ,
     [ sh:path gym:minutes ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 15 ; sh:maxInclusive 180 ; sh:order 4 ; sh:name "Minutes"@en ] ,
     [ sh:path gym:places ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ; sh:maxInclusive 50 ; sh:order 5 ; sh:name "Places"@en ] ,
     [ sh:path gym:freePlaces ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 6 ; sh:name "Free places"@en ] .
-gym:BookingShape sh:targetClass gym:Booking ; sh:sparql gym:ThreeBookings , gym:BeforeTheStart , gym:CancelInTime ; sh:property
+gym:BookingShape sh:targetClass gym:Booking ; sh:property
     [ sh:path gym:gymClass ; sh:class gym:GymClass ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Class"@en ] ,
     [ sh:path gym:member ; sh:class gym:Member ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Member"@en ] ,
     [ sh:path gym:bookedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Booked"@en ] ,
     [ sh:path gym:cancelledAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 4 ; sh:name "Cancelled"@en ] .
+gym:startsAt rdfs:subPropertyOf act:takesPlaceAt .
+gym:minutes rdfs:subPropertyOf act:takesMinutes .
 gym:bookedAt rdfs:subPropertyOf prov:generatedAtTime .
 gym:cancelledAt rdfs:subPropertyOf prov:invalidatedAtTime .
 gym:Member act:knownBy ( gym:name ) ; owl:hasKey ( gym:email ) .
@@ -44,24 +46,13 @@ gym:FreePlacesRule a rul:Calculation ; rul:calculates gym:freePlaces ;
   rul:from gym:places ; rul:minusNumberOf gym:Booking ; rul:per ( gym:gymClass ) ; rul:which act:Ongoing .
 gym:EnoughPlaces a rul:Rule ; rul:value gym:freePlaces ; rul:atLeast 0 .
 gym:OneBookingPerClass a rul:Rule ; rul:atMost 1 ; rul:of gym:Booking ; rul:per ( gym:member gym:gymClass ) ; rul:which act:Ongoing .
-# No terms for these four.
-gym:ThreeBookings a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
-  rdfs:comment "At the time of a booking, the member has at most 3 bookings of classes that have not started, with this one."@en ;
-  sh:select """SELECT $this WHERE { $this gym:member ?member ; gym:bookedAt ?at . ?one gym:member ?member ; gym:bookedAt ?booked ; gym:gymClass/gym:startsAt ?start .
-    FILTER (?booked <= ?at) FILTER (?start > ?at) FILTER NOT EXISTS { $this gym:cancelledAt ?time } FILTER NOT EXISTS { ?one gym:cancelledAt ?oneTime } } GROUP BY $this HAVING (COUNT(?one) > 3)""" .
-gym:BeforeTheStart a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
-  rdfs:comment "A booking begins before its class starts."@en ;
-  sh:select """SELECT $this ?className WHERE { $this gym:bookedAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at >= ?start) }""" .
-gym:CancelInTime a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
-  rdfs:comment "A booking is cancelled two hours before its class starts, or earlier."@en ;
-  sh:select """SELECT $this ?className WHERE { $this gym:cancelledAt ?at ; gym:gymClass/gym:startsAt ?start ; gym:gymClass/gym:className ?className FILTER (?at > ?start - "PT2H"^^xsd:dayTimeDuration) }""" .
-gym:OneClassAtATime a sh:SPARQLConstraint ; sh:prefixes <https://example.org/gym/domain> ;
-  rdfs:comment "A trainer gives one class at a time."@en ;
-  sh:select """SELECT $this WHERE { $this gym:trainer ?trainer ; gym:startsAt ?start ; gym:minutes ?minutes . ?other gym:trainer ?trainer ; gym:startsAt ?otherStart ; gym:minutes ?otherMinutes .
-    FILTER (?other != $this) FILTER (?start < ?otherStart + STRDT(CONCAT("PT", STR(?otherMinutes), "M"), xsd:dayTimeDuration)) FILTER (?otherStart < ?start + STRDT(CONCAT("PT", STR(?minutes), "M"), xsd:dayTimeDuration)) }""" .
+gym:ThreeBookings a rul:Rule ; rul:atMost 3 ; rul:of gym:Booking ; rul:per ( gym:member ) ; rul:which act:Ongoing ; rul:stillAhead gym:gymClass .
+gym:BeforeTheStart a rul:Rule ; rul:value gym:bookedAt ; rul:before ( gym:gymClass gym:startsAt ) .
+gym:CancelInTime a rul:Rule ; rul:value gym:cancelledAt ; rul:before ( gym:gymClass gym:startsAt ) ; rul:byMinutes 120 .
+gym:OneClassAtATime a rul:Rule ; rul:neverOverlap gym:GymClass ; rul:per ( gym:trainer ) .
 
 # --- Activities ---
-gym:LookingAtClasses a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Look at the classes"@en ; act:performer gym:Member , gym:Trainer , gym:Receptionist ; act:object gym:GymClass .
+gym:LookingAtClasses a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Look at the classes"@en ; act:performer gym:Member , gym:Trainer , gym:Receptionist ; act:object gym:GymClass ; act:objectIs act:StillAhead .
 gym:BookingAPlace a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Book"@en ; act:performer gym:Member ; act:object gym:GymClass ; act:begins gym:Booking .
 gym:Cancelling a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Cancel"@en ; act:performer gym:Member ; act:object gym:Booking ; act:performerIs gym:member ; act:ends gym:Booking .
 gym:Planning a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Add class"@en ; act:performer gym:Receptionist ; act:begins gym:GymClass .

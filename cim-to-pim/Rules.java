@@ -26,6 +26,7 @@ public class Rules {
   static Resource owner(Resource path){ var k=kinds().stream().filter(c->values(c).stream().anyMatch(v->get(v,sh("path")).equals(path))).toList(); if(k.size()!=1) throw new Gap(path.getLocalName()+" is a value of "+k.size()+" kinds of thing"); return k.get(0); }
   static Optional<Resource> type(Resource kind,Resource path){ var v=value(kind,path); return v.hasProperty(sh("class"))?Optional.of(get(v,sh("class")).asResource()):Optional.empty(); }
   static boolean isText(Resource kind,Resource path){ return value(kind,path).hasProperty(sh("datatype"),XSD.xstring); }
+  static Resource timed(Resource kind,String ns,String what){ var t=values(kind).stream().map(v->get(v,sh("path")).asResource()).filter(x->in.contains(x,RDFS.subPropertyOf,p(ns,what))).toList(); if(t.size()!=1) throw new Gap(kind.getLocalName()+" has "+t.size()+" values for "+what); return t.get(0); }
   static Resource end(Resource kind){ var t=values(kind).stream().map(v->get(v,sh("path")).asResource()).filter(x->in.contains(x,RDFS.subPropertyOf,p(PROV,"invalidatedAtTime"))).toList(); if(t.size()!=1) throw new Gap(kind.getLocalName()+" has "+t.size()+" end times"); return t.get(0); }
 
   // --- Words
@@ -36,7 +37,7 @@ public class Rules {
   static String cap(String s){ return s.substring(0,1).toUpperCase()+s.substring(1); }
   static String name(Resource kind,Resource path){ return "**"+get(value(kind,path),sh("name")).asLiteral().getString()+"**"; }
   static String and(List<String> l){ return l.size()<2?String.join("",l):String.join(", ",l.subList(0,l.size()-1))+" and "+l.get(l.size()-1); }
-  static String state(Resource s,Property which,Resource kind,boolean plural){ if(!s.hasProperty(which)) return ""; var w=get(s,which).asResource().getLocalName(); var word=get(value(kind,end(kind)),sh("name")).asLiteral().getString().toLowerCase();
+  static String state(Resource s,Property which,Resource kind,boolean plural){ if(!s.hasProperty(which)) return ""; var w=get(s,which).asResource().getLocalName(); if(w.equals("StillAhead")){ timed(kind,ACT,"takesPlaceAt"); return " that "+(plural?"take":"takes")+" place later"; } var word=get(value(kind,end(kind)),sh("name")).asLiteral().getString().toLowerCase();
     return " that "+(plural?"are ":"is ")+switch(w){ case "Ongoing"->"not "; case "Ended"->""; default->throw new Gap("no rule for act:"+w); }+word; }
 
   // --- A rule: its thing, its query, its sentence
@@ -50,8 +51,25 @@ public class Rules {
   static String vars(Map<String,String> m){ return m.keySet().stream().map(v->" ?"+v).collect(Collectors.joining()); }
   static String where(Map<String,String> m){ return m.entrySet().stream().map(e->" $this "+e.getValue()+" ?"+e.getKey()+" .").collect(Collectors.joining()); }
 
+  /** A value of a thing, or of a thing that it links to: its query path and its words. */
+  record Way(Resource kind,Resource last,String path,String words) {}
+  static Way way(Resource kind,Resource x){ var steps=path(x); var at=kind; for(var s:steps.subList(0,steps.size()-1)) at=type(at,s).orElseThrow(()->new Gap(s.getLocalName()+" is not a link")); var last=steps.get(steps.size()-1);
+    return new Way(at,last,steps.stream().map(Rules::i).collect(Collectors.joining("/")),name(at,last)+(steps.size()>1?" of the "+noun(at):"")); }
+  static String duration(int minutes){ return minutes%60!=0?minutes+" minutes":minutes==60?"1 hour":minutes/60+" hours"; }
+  static String minutes(String x){ return "STRDT(CONCAT(\"PT\", STR("+x+"), \"M\"), <"+XSD.dayTimeDuration.getURI()+">)"; }
+  /** A term that the form of a rule does not use would be lost without a word. */
+  static void only(Resource r,String... terms){ for(var s:r.listProperties().toList()) if(s.getPredicate().getNameSpace().equals(RUL)&&!Set.of(terms).contains(s.getPredicate().getLocalName())) throw new Gap(r.getLocalName()+": rul:"+s.getPredicate().getLocalName()+" has no meaning in this rule"); }
+
   static Rule rule(Resource r){
-    if(has(r,"atMost")){ var kind=res(r,"of"); var per=list(get(r,rul("per"))); int n=get(r,rul("atMost")).asLiteral().getInt(); boolean any=has(r,"anyCase")&&get(r,rul("anyCase")).asLiteral().getBoolean();
+    if(has(r,"neverOverlap")){ only(r,"neverOverlap","per"); var kind=res(r,"neverOverlap"); var start=timed(kind,ACT,"takesPlaceAt"); var length=timed(kind,ACT,"takesMinutes"); var k=known(kind); k.remove("start"); k.remove("minutes"); var own=new StringBuilder(); var other=new StringBuilder(); var words=new ArrayList<String>(); int j=0;
+      for(var x:list(get(r,rul("per")))){ var w=way(kind,x); own.append(" $this "+w.path+" ?v"+j+" ."); other.append(" ?other "+w.path+" ?v"+j+++" ."); words.add("the same "+w.words); }
+      return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+own+" $this "+i(start)+" ?start ; "+i(length)+" ?minutes ."+other+" ?other "+i(start)+" ?otherStart ; "+i(length)+" ?otherMinutes ."+where(k)+" FILTER (?other != $this) FILTER (?start < ?otherStart + "+minutes("?otherMinutes")+") FILTER (?otherStart < ?start + "+minutes("?minutes")+") }",
+        "Two "+many(kind)+" with "+and(words)+" never take place at the same time, also not in part."); }
+    if(has(r,"atMost")&&has(r,"stillAhead")){ only(r,"atMost","of","per","which","stillAhead"); var kind=res(r,"of"); int n=get(r,rul("atMost")).asLiteral().getInt(); var per=list(get(r,rul("per"))); if(per.size()!=1||per.get(0).isAnon()||type(kind,per.get(0)).isEmpty()) throw new Gap(r.getLocalName()+": rul:stillAhead needs one link in rul:per");
+      var link=res(r,"stillAhead"); var to=type(kind,link).orElseThrow(()->new Gap(link.getLocalName()+" is not a link")); var time=timed(to,ACT,"takesPlaceAt"); var begin=i(timed(kind,PROV,"generatedAtTime")); var by=i(per.get(0));
+      return new Rule(kind,"SELECT $this WHERE { $this "+by+" ?v0 ; "+begin+" ?at . ?one "+by+" ?v0 ; "+begin+" ?begun ; "+i(link)+"/"+i(time)+" ?ahead . FILTER (?begun <= ?at) FILTER (?ahead > ?at)"+inState(r,kind,"$this","?time")+inState(r,kind,"?one","?oneTime")+" } GROUP BY $this HAVING (COUNT(?one) > "+n+")",
+        "When "+a(kind)+" begins, "+a(type(kind,per.get(0)).get())+" has at most "+n+" "+(n==1?noun(kind):many(kind))+state(r,rul("which"),kind,n!=1)+(has(r,"which")?" and":" that")+" are for "+a(to)+" that takes place later. The new one counts too."); }
+    if(has(r,"atMost")){ only(r,"atMost","of","per","which","anyCase"); var kind=res(r,"of"); var per=list(get(r,rul("per"))); int n=get(r,rul("atMost")).asLiteral().getInt(); boolean any=has(r,"anyCase")&&get(r,rul("anyCase")).asLiteral().getBoolean();
       var number="at most "+n+" "+(n==1?noun(kind):many(kind))+state(r,rul("which"),kind,n!=1);
       if(per.size()==1&&!per.get(0).isAnon()&&type(kind,per.get(0)).isPresent()){ if(any) throw new Gap(r.getLocalName()+": anyCase is for texts"); var t=type(kind,per.get(0)).get();
         // No variables for a message: the stacks group by $this only.
@@ -65,18 +83,20 @@ public class Rules {
         words.add("the same "+name(at,last)+(steps.size()>1?" of the "+noun(at):"")); }
       if(any&&texts==0) throw new Gap(r.getLocalName()+": anyCase is for texts");
       return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+own+other+" FILTER (?other != $this)"+inState(r,kind,"$this","?time")+inState(r,kind,"?other","?otherTime")+where(k)+" }","For "+and(words)+", there is "+number+"."+(any?" Upper and lower case make no difference.":"")); }
-    if(has(r,"value")){ var v=res(r,"value"); var kind=owner(v); var k=known(kind); var subject=name(kind,v)+" of "+a(kind);
-      var forms=Stream.of("atLeast","notBefore","laterDayThan").filter(f->has(r,f)).toList(); if(forms.size()!=1) throw new Gap(r.getLocalName()+" has "+forms.size()+" conditions");
-      if(forms.get(0).equals("atLeast")){ int n=get(r,rul("atLeast")).asLiteral().getInt(); return new Rule(kind,"SELECT $this"+vars(k)+" WHERE { $this "+i(v)+" ?value ."+where(k)+" FILTER (?value < "+n+") }",subject+" is "+n+" or more."); }
-      var o=res(r,forms.get(0)); value(kind,o); boolean day=forms.get(0).equals("laterDayThan");
-      return new Rule(kind,"SELECT $this"+vars(k)+" WHERE { $this "+i(v)+" ?value ; "+i(o)+" ?earlier ."+where(k)+" FILTER ("+(day?"SUBSTR(STR(?value), 1, 10) <= SUBSTR(STR(?earlier), 1, 10)":"?value < ?earlier")+") }",
-        subject+(day?" is on a later day than ":" is not before ")+name(kind,o)+"."); }
+    if(has(r,"value")){ only(r,"value","atLeast","notBefore","laterDayThan","before","byMinutes"); var v=res(r,"value"); var kind=owner(v); var k=known(kind); var subject=name(kind,v)+" of "+a(kind);
+      var forms=Stream.of("atLeast","notBefore","laterDayThan","before").filter(f->has(r,f)).toList(); if(forms.size()!=1) throw new Gap(r.getLocalName()+" has "+forms.size()+" conditions");
+      if(forms.get(0).equals("atLeast")){ if(has(r,"byMinutes")) throw new Gap(r.getLocalName()+": rul:byMinutes has no meaning in this rule"); int n=get(r,rul("atLeast")).asLiteral().getInt(); return new Rule(kind,"SELECT $this"+vars(k)+" WHERE { $this "+i(v)+" ?value ."+where(k)+" FILTER (?value < "+n+") }",subject+" is "+n+" or more."); }
+      var o=way(kind,res(r,forms.get(0))); var form=forms.get(0); int by=has(r,"byMinutes")?get(r,rul("byMinutes")).asLiteral().getInt():0; if(by<0||by>0&&form.equals("laterDayThan")) throw new Gap(r.getLocalName()+": rul:byMinutes has no meaning in this rule"); var length="\"PT"+by+"M\"^^<"+XSD.dayTimeDuration.getURI()+">";
+      var wrong=switch(form){ case "laterDayThan"->"SUBSTR(STR(?value), 1, 10) <= SUBSTR(STR(?limit), 1, 10)"; case "notBefore"->by==0?"?value < ?limit":"?value < ?limit + "+length; default->by==0?"?value >= ?limit":"?value > ?limit - "+length; };
+      var words=switch(form){ case "laterDayThan"->" is on a later day than "; case "notBefore"->by==0?" is not before ":" is at least "+duration(by)+" after "; default->by==0?" is before ":" is at least "+duration(by)+" before "; };
+      return new Rule(kind,"SELECT $this"+vars(k)+" WHERE { $this "+i(v)+" ?value ; "+o.path+" ?limit ."+where(k)+" FILTER ("+wrong+") }",
+        subject+words+o.words+"."); }
     throw new Gap(r.getLocalName()+" has no form that Rules.java knows"); }
 
   static Rule calculation(Resource r){ var v=res(r,"calculates"); var kind=owner(v); var head="CONSTRUCT { $this "+i(v)+" ?result } WHERE { "; var subject=name(kind,v)+" of "+a(kind)+" is ";
-    if(has(r,"joins")){ var parts=list(get(r,rul("joins"))); var b=new StringBuilder(head); int j=0; var vs=new ArrayList<String>(); for(var x:parts){ value(kind,x); b.append("$this "+i(x)+" ?v"+j+" . "); vs.add("?v"+j++); }
+    if(has(r,"joins")){ only(r,"calculates","joins"); var parts=list(get(r,rul("joins"))); var b=new StringBuilder(head); int j=0; var vs=new ArrayList<String>(); for(var x:parts){ value(kind,x); b.append("$this "+i(x)+" ?v"+j+" . "); vs.add("?v"+j++); }
       return new Rule(kind,b+"BIND (CONCAT("+String.join(", \" \", ",vs)+") AS ?result) }",subject+and(parts.stream().map(x->name(kind,x)).toList())+", with a space between them."); }
-    var from=res(r,"from"); var what=res(r,"minusNumberOf"); var per=list(get(r,rul("per"))); if(per.size()!=1||!type(what,per.get(0)).equals(Optional.of(kind))) throw new Gap(r.getLocalName()+": per is not a link to "+kind.getLocalName());
+    only(r,"calculates","from","minusNumberOf","per","which"); var from=res(r,"from"); var what=res(r,"minusNumberOf"); var per=list(get(r,rul("per"))); if(per.size()!=1||!type(what,per.get(0)).equals(Optional.of(kind))) throw new Gap(r.getLocalName()+": per is not a link to "+kind.getLocalName());
     return new Rule(kind,head+"$this "+i(from)+" ?from . { SELECT (COUNT(?one) AS ?number) WHERE { ?one "+i(per.get(0))+" $this"+(has(r,"which")&&res(r,"which").getLocalName().equals("Ended")?" .":"")+inState(r,what,"?one","?time")+" } } BIND (?from - ?number AS ?result) }",
       subject+name(kind,from)+" minus the number of its "+many(what)+state(r,rul("which"),what,true)+"."); }
   static List<Resource> of(String ns,String type){ return in.listSubjectsWithProperty(RDF.type,in.createResource(ns+type)).toList().stream().sorted(Comparator.comparing(Resource::toString)).toList(); }
@@ -98,6 +118,7 @@ public class Rules {
     if(v.hasProperty(sh("minInclusive"))) s.add("not less than "+number(v,"minInclusive")); if(v.hasProperty(sh("maxInclusive"))) s.add("not more than "+number(v,"maxInclusive"));
     if(v.hasProperty(sh("pattern"))) s.add("has the form `"+number(v,"pattern").replace("|","\\|")+"`");
     if(in.contains(path,RDFS.subPropertyOf,p(PROV,"generatedAtTime"))) s.add("the time when the "+noun(kind)+" begins"); if(in.contains(path,RDFS.subPropertyOf,p(PROV,"invalidatedAtTime"))) s.add("the time when the "+noun(kind)+" ends");
+    if(in.contains(path,RDFS.subPropertyOf,act("takesPlaceAt"))) s.add("the time when the "+noun(kind)+" takes place"); if(in.contains(path,RDFS.subPropertyOf,act("takesMinutes"))) s.add("how long the "+noun(kind)+" takes");
     if(in.contains(path,RDF.type,in.createResource(ACT+"NotAfterBegin"))) s.add("not after the day when the "+noun(kind)+" begins");
     return "- "+name(kind,path)+": "+String.join(", ",s)+"."+all(v,sh("description")).stream().map(d->" *"+d.asLiteral().getString()+"*").collect(Collectors.joining())+sources(v)+"\n"; }
   static String text(){ var b=new StringBuilder("# The domain in words\n\nGenerated from the domain model. Do not edit.\n"); var by=new TreeMap<String,List<String>>();

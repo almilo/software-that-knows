@@ -1,0 +1,209 @@
+diff --git a/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Engine.java b/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Engine.java
+index a1c48dd..3b30424 100644
+--- a/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Engine.java
++++ b/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Engine.java
+@@ -304,6 +304,11 @@ public final class Engine {
+     }
+ 
+     public Table view(Resource view, Resource account, String search) {
++        return view(view, account, search, LocalDateTime.now());
++    }
++
++    // now: a state can depend on the current time ($now), such as a class that has not started.
++    public Table view(Resource view, Resource account, String search, LocalDateTime now) {
+         var definition = knowledge.view(view);
+         var role = roleOf(account);
+         allow(role, view);
+@@ -313,7 +318,7 @@ public final class Engine {
+         var rows = new ArrayList<Row>();
+         var visible = 0;
+         for (var subject : current.listSubjectsWithProperty(RDF.type, definition.shows()).toList()) {
+-            if (definition.inState().isPresent() && !current.contains(subject, Vocabulary.IN, definition.inState().get()))
++            if (definition.inState().isPresent() && !inState(current, subject, definition.inState().get(), now))
+                 continue;
+             if (!readable(current, definition.shows(), role, subject, account)) continue;
+             visible++;
+@@ -346,7 +351,17 @@ public final class Engine {
+                         .map(details -> page(details.iri(), details.content(), rows.getFirst().subject(), current)) : Optional.empty());
+     }
+ 
+-    // The states first (they depend on the stored data only), then the rules in sh:order, again and
++    private boolean inState(Model model, Resource subject, Resource iri, LocalDateTime now) {
++        var state = knowledge.states().stream().filter(known -> known.iri().equals(iri)).findFirst().orElseThrow();
++        return dependsOnNow(state) ? ask(model, state.ask(), Map.of("this", subject, "now", ResourceFactory.createTypedLiteral(
++                now.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME), XSDDatatype.XSDdateTime))) : model.contains(subject, Vocabulary.IN, iri);
++    }
++
++    private static boolean dependsOnNow(Knowledge.State state) {
++        return state.ask().contains("$now");
++    }
++
++    // The states first (they depend on the stored data only; one that depends on the time is not stored), then the rules in sh:order, again and
+     // again until nothing new is derived.
+     private Model derive(Model stored) {
+         var model = ModelFactory.createDefaultModel().add(stored);
+@@ -354,6 +369,7 @@ public final class Engine {
+         do {
+             size = model.size();
+             for (var state : knowledge.states()) {
++                if (dependsOnNow(state)) continue;
+                 for (var focus : model.listSubjectsWithProperty(RDF.type, state.entity()).toList()) {
+                     if (ask(model, state.ask(), Map.of("this", focus))) model.add(focus, Vocabulary.IN, state.iri());
+                 }
+diff --git a/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Scenarios.java b/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Scenarios.java
+index 76acde7..7a84b74 100644
+--- a/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Scenarios.java
++++ b/app-model/core/engine/src/main/java/org/softwarethatknows/app/core/Scenarios.java
+@@ -102,7 +102,7 @@ public final class Scenarios {
+                 case Open open when knowledge.isAction(open.view()) ->
+                         new Empty(engine.form(open.view(), account, open.on().orElse(null), open.under().orElse(null), now));
+                 case Open open -> {
+-                    var table = engine.view(open.view(), account, open.search().orElse(null));
++                    var table = engine.view(open.view(), account, open.search().orElse(null), now);
+                     yield table.opens().isPresent() ? new Shown(table.opens().get()) : new Rows(table.columns(), table.rows().stream().map(Engine.Row::values).toList(), table.emptyMessage());
+                 }
+             };
+diff --git a/app-model/core/relational/src/main/java/org/softwarethatknows/app/relational/SqlTranslator.java b/app-model/core/relational/src/main/java/org/softwarethatknows/app/relational/SqlTranslator.java
+index d629538..9b8178b 100644
+--- a/app-model/core/relational/src/main/java/org/softwarethatknows/app/relational/SqlTranslator.java
++++ b/app-model/core/relational/src/main/java/org/softwarethatknows/app/relational/SqlTranslator.java
+@@ -52,6 +52,9 @@ import org.apache.jena.sparql.expr.E_NotEquals;
+ import org.apache.jena.sparql.expr.E_NotExists;
+ import org.apache.jena.sparql.expr.E_NumFloor;
+ import org.apache.jena.sparql.expr.E_Regex;
++import org.apache.jena.sparql.expr.E_Str;
++import org.apache.jena.sparql.expr.E_StrConcat;
++import org.apache.jena.sparql.expr.E_StrDatatype;
+ import org.apache.jena.sparql.expr.E_StrSubstring;
+ import org.apache.jena.sparql.expr.E_Subtract;
+ import org.apache.jena.sparql.expr.Expr;
+@@ -571,6 +574,11 @@ public final class SqlTranslator {
+                 yield "(" + expr(e.getArg(1), scope) + " ~ " + expr(e.getArg(2), scope) + ")";
+             }
+             case E_StrSubstring e -> "substr(" + e.getArgs().stream().map(a -> expr(a, scope)).collect(Collectors.joining(", ")) + ")";
++            // A duration: STRDT("PT60M", xsd:dayTimeDuration). PostgreSQL reads the same text as an interval.
++            case E_StrDatatype e when e.getArg2() instanceof NodeValue type && type.asNode().equals(XSD.dayTimeDuration.asNode()) ->
++                    "CAST(" + expr(e.getArg1(), scope) + " AS INTERVAL)";
++            case E_StrConcat e -> "(" + e.getArgs().stream().map(a -> expr(a, scope)).collect(Collectors.joining(" || ")) + ")";
++            case E_Str e -> "CAST(" + expr(e.getArg(), scope) + " AS TEXT)";
+             case E_Function f when f.getFunctionIRI().equals(XSD.integer.getURI()) ->
+                     "CAST(" + expr(f.getArg(1), scope) + " AS INTEGER)";
+             case E_Bound e -> {
+@@ -620,6 +628,8 @@ public final class SqlTranslator {
+         }
+         if (n.isInteger()) return n.getInteger().toString();
+         if (n.isDecimal() || n.isDouble()) return n.asNode().getLiteralLexicalForm();
++        if (n.asNode().isLiteral() && XSD.dayTimeDuration.getURI().equals(n.asNode().getLiteralDatatypeURI()))
++            return "INTERVAL " + quoted(n.asNode().getLiteralLexicalForm());
+         if (n.isBoolean()) return n.getBoolean() ? "TRUE" : "FALSE";
+         if (n.isString()) return quoted(n.getString());
+         throw new Unsupported("A constant outside the subset: " + n);
+diff --git a/app-model/stacks/react-bun/runtime/src/server/actions.ts b/app-model/stacks/react-bun/runtime/src/server/actions.ts
+index 830808e..bccf69a 100644
+--- a/app-model/stacks/react-bun/runtime/src/server/actions.ts
++++ b/app-model/stacks/react-bun/runtime/src/server/actions.ts
+@@ -5,6 +5,7 @@ import type { ActionResult } from "../api";
+ import type { Action, Invariant, Query } from "../application";
+ import { type Database, run, serializable } from "./database";
+ import type { Account } from "./sessions";
++import { localTime } from "./time";
+ 
+ class Refused extends Error {}
+ 
+@@ -16,7 +17,7 @@ export async function act(
+   target: string,
+ ): Promise<ActionResult> {
+   if (!action.roles.includes(account.role)) return { outcome: "DENIED", message: "This action is not for your role." };
+-  const values = { account: account.id, role: account.role, target, now: localTime(new Date()) };
++  const values = { account: account.id, role: account.role, target, now: localTime() };
+   try {
+     return await serializable(sql, async (transaction) => {
+       if (!(await holds(transaction, action.found)))
+@@ -64,8 +65,3 @@ async function checkRules(transaction: Database, invariants: Invariant[]) {
+ function filled(text: string, values: Record<string, unknown> = {}) {
+   return text.replaceAll(/\{\?(\w+)\}/g, (_, name: string) => String(values[name]));
+ }
+-
+-// The date and time of this computer without a time zone, as the database stores it.
+-function localTime(date: Date) {
+-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().replace("Z", "");
+-}
+diff --git a/app-model/stacks/react-bun/runtime/src/server/time.ts b/app-model/stacks/react-bun/runtime/src/server/time.ts
+new file mode 100644
+index 0000000..42c7534
+--- /dev/null
++++ b/app-model/stacks/react-bun/runtime/src/server/time.ts
+@@ -0,0 +1,6 @@
++// The date and time of this computer without a time zone, as the database stores it. FIXED_NOW sets it for a test: the
++// scenarios of the knowledge model have a time of their own.
++export function localTime() {
++  const date = process.env.FIXED_NOW ? new Date(process.env.FIXED_NOW) : new Date();
++  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().replace("Z", "");
++}
+diff --git a/app-model/stacks/react-bun/runtime/src/server/views.ts b/app-model/stacks/react-bun/runtime/src/server/views.ts
+index eb379ec..2bc6e4a 100644
+--- a/app-model/stacks/react-bun/runtime/src/server/views.ts
++++ b/app-model/stacks/react-bun/runtime/src/server/views.ts
+@@ -4,6 +4,7 @@ import type { Row, Rows } from "../api";
+ import type { View } from "../application";
+ import { run } from "./database";
+ import type { Account } from "./sessions";
++import { localTime } from "./time";
+ 
+ export async function rowsOf(sql: SQL, view: View, account: Account, search: string): Promise<Rows> {
+   const rows = await list(search.trim());
+@@ -12,6 +13,6 @@ export async function rowsOf(sql: SQL, view: View, account: Account, search: str
+   return { rows, message: isEmpty ? view.emptyText : view.noMatchText };
+ 
+   function list(term: string) {
+-    return run<Row>(sql, view.query, { account: account.id, role: account.role, search: term });
++    return run<Row>(sql, view.query, { account: account.id, role: account.role, search: term, now: localTime() });
+   }
+ }
+diff --git a/app-model/stacks/react-bun/runtime/test/scenarios.test.ts b/app-model/stacks/react-bun/runtime/test/scenarios.test.ts
+index 0fc5ef3..604a311 100644
+--- a/app-model/stacks/react-bun/runtime/test/scenarios.test.ts
++++ b/app-model/stacks/react-bun/runtime/test/scenarios.test.ts
+@@ -2,7 +2,7 @@
+ // engine for the same steps on the same test data: the stack must decide as the model does. The rows of a view are
+ // compared without their id; "{now}" is a time that the stack wrote during the test. A refused action shows one of the
+ // messages of the engine.
+-import { beforeEach, describe, expect, test } from "bun:test";
++import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+ import { application } from "../src/generated/application";
+ import { scenarios } from "../src/generated/scenarios";
+ import type { ActionResult, Row, Rows } from "../src/api";
+@@ -10,7 +10,15 @@ import { insert, resetToTestData } from "../src/server/database";
+ import type { Act, Open, Step } from "./scenarios";
+ import { send, signIn, sql } from "./server";
+ 
++// The time of the scenarios (ScenarioReader.NOW).
++const NOW = "2026-12-20T09:00:00";
+ beforeEach(() => resetToTestData(sql));
++beforeEach(() => {
++  process.env.FIXED_NOW = NOW;
++});
++afterAll(() => {
++  delete process.env.FIXED_NOW;
++});
+ 
+ describe("the scenarios of the knowledge model", () => {
+   test.each(scenarios.generated.map((scenario) => [scenario.name, scenario] as const))("%s", async (_, scenario) => {
+@@ -34,7 +42,7 @@ async function checkAct(cookie: string, act: Act) {
+ }
+ 
+ async function checkOpen(cookie: string, open: Open) {
+-  const started = Date.now();
++  const started = new Date(NOW).getTime();
+   const search = new URLSearchParams({ search: open.search ?? "" });
+   const { rows, message } = (await (await send(cookie, `/api/views/${open.view}?${search}`)).json()) as Rows;
+   expect(rows.map((row) => texts(open.view, row, started))).toEqual(open.rows);
+@@ -45,7 +53,7 @@ function texts(view: string, row: Row, started: number) {
+   const { columns } = application.views.find(({ name }) => name === view)!;
+   return columns.map(({ field, type }) => {
+     const text = String(row[field] ?? "");
+-    return type === "dateTime" && started - new Date(text).getTime() < 60_000 ? "{now}" : text;
++    return type === "dateTime" && Math.abs(started - new Date(text).getTime()) < 60_000 ? "{now}" : text;
+   });
+ }
+ 

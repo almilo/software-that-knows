@@ -18,7 +18,9 @@ work="$here/.work"; app="$work/checkout/app-model"
 mkdir -p "$work"
 git cat-file -e "$commit^{commit}" 2>/dev/null || git fetch -q origin "$branch"
 [ -d "$app" ] || git worktree add -q --detach "$work/checkout" "$commit"
-git -C "$work/checkout" checkout -q -- .
+git -C "$work/checkout" checkout -q -- . && git -C "$work/checkout" clean -qfd -- app-model
+# Durations and the current time, which the application model did not have (README.md).
+git -C "$work/checkout" apply "$here/app-model.patch"
 (cd "$app" && mvn -B -q -pl stacks/react-bun/generator,stacks/spring-vaadin/generator -am package dependency:build-classpath \
   -DskipTests -Dmdep.outputFile=target/classpath.txt) > "$work/build.log" 2>&1 || { cat "$work/build.log"; exit 1; }
 cp="$app/core/engine/target/classes:$(cat "$app/stacks/react-bun/generator/target/classpath.txt")"
@@ -89,7 +91,9 @@ run Rules.java text "$work/gym-domain.md" gym/cim.ttl; same "gym/domain.md is up
 run Generate.java "$work/gym-pim.ttl" vocabulary/activity.ttl gym/cim.ttl gym/rules.ttl gym/profile.ttl > "$work/gym.log"; same "gym/pim.ttl is up to date" gym/pim.ttl "$work/gym-pim.ttl"
 for f in cim rules pim rest; do cat "gym/$f.ttl"; echo; done > "$work/gym-model.ttl"
 run gym/Compare.java "$v" "$work/gym-model.ttl" gym/data.ttl gym/scenarios.ttl gym/expected.txt > "$work/gym.txt" || true
-expect "Scenarios of the gym" 20 "$work/gym.txt" "G1 classes" "G10 participants"
+expect "Scenarios of the gym" 21 "$work/gym.txt" "G10 participants"
+run test/SameRules.java gym/cim.ttl test/models/gym-rules-by-hand.ttl gym/rules.ttl > "$work/same-gym.tsv" || true
+expect "Generated queries of the gym find what the queries of a person find" 7 "$work/same-gym.tsv"
 
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
@@ -107,6 +111,10 @@ if [ "${1:-}" = "--stacks" ]; then
     then echo "ok    $stack"; else echo "FAIL  $stack: .work/$stack.log"; failed=1; fi
     grep -E '^ *[0-9]+ (pass|fail|passed.*)$|Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$' "$work/$stack.log" || true
   done
+fi
+if [ "${1:-}" = "--stacks" ]; then
+  if "$app/stacks/react-bun/build.sh" "$work/gym-react" "$here/gym/react-bun.ttl" "$here/gym/data.ttl" "$here/gym/scenarios.ttl" /nonexistent UC-001 UC-002 UC-003 UC-007 -- "$v" "$work/gym-model.ttl" > "$work/gym-react.log" 2>&1
+  then echo "ok    the gym on react-bun"; else echo "FAIL  the gym on react-bun: .work/gym-react.log"; failed=1; fi
 fi
 echo "The checkout stays in .work/ for the next run. To remove it: git worktree remove --force cim-to-pim/.work/checkout"
 exit $failed

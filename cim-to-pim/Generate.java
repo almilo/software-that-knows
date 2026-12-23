@@ -21,7 +21,7 @@ public class Generate {
       m.put(path,new Prop(path,type!=null?type:old==null?null:old.type,req||old!=null&&old.required)); }
     return m.values().stream().sorted(Comparator.comparing((Prop p)->p.path.getURI())).toList(); }
   static final String PROV="http://www.w3.org/ns/prov#";
-  static boolean is(Property p,String kind){ return switch(kind){ case "BeginTime"->in.contains(p,RDFS.subPropertyOf,in.createResource(PROV+"generatedAtTime")); case "EndTime"->in.contains(p,RDFS.subPropertyOf,in.createResource(PROV+"invalidatedAtTime")); default->in.contains(p,RDF.type,in.createResource(ACT+kind)); }; }
+  static boolean is(Property p,String kind){ return switch(kind){ case "BeginTime"->in.contains(p,RDFS.subPropertyOf,in.createResource(PROV+"generatedAtTime")); case "EndTime"->in.contains(p,RDFS.subPropertyOf,in.createResource(PROV+"invalidatedAtTime")); case "PlannedTime"->in.contains(p,RDFS.subPropertyOf,act("takesPlaceAt")); default->in.contains(p,RDF.type,in.createResource(ACT+kind)); }; }
   /** The sources of a part of the domain, for the part that comes from it. A part without a source is reported, not hidden. */
   static String sources(String part,List<Resource> from){ var l=from.stream().flatMap(r->r.listProperties(in.createProperty(PROV,"wasDerivedFrom")).toList().stream()).map(s->i(s.getObject())).distinct().sorted().toList();
     if(l.isEmpty()){ System.out.println("NO SOURCE: "+part); return ""; } use("G16 sources from the domain"); return " ;\n  <"+PROV+"wasDerivedFrom> "+String.join(" , ",l); }
@@ -117,11 +117,11 @@ public class Generate {
   /** A person looks things up, or chooses the one that an activity is done to. */
   static void view(Resource view,Resource activity,Resource account,Resource link,Map<String,String> access,Set<String> ended){
     var kind=one(activity,act("object")).orElseThrow(()->new Gap(name(activity)+" has no object to show")); var performers=all(activity,act("performer")); if(performers.isEmpty()) throw new Gap(name(activity)+" has no performer");
-    var own=one(activity,act("performerIs")).orElse(null); var which=one(activity,act("objectIs")).map(Resource::getLocalName).orElse(null); if(which!=null&&!Set.of("Ongoing","Ended").contains(which)) throw new Gap(name(activity)+": no rule for act:"+which);
-    boolean open=activity.hasProperty(act("ends"))||"Ongoing".equals(which), over="Ended".equals(which); if(open&&over) throw new Gap(name(activity)+" ends a thing that has ended"); if(which!=null) use("V10 only the ongoing or the ended ones"); use(lookup(activity)?"V1 a look-up is a view":"V2 a view to choose the object");
+    var own=one(activity,act("performerIs")).orElse(null); var which=one(activity,act("objectIs")).map(Resource::getLocalName).orElse(null); if(which!=null&&!Set.of("Ongoing","Ended","StillAhead").contains(which)) throw new Gap(name(activity)+": no rule for act:"+which);
+    boolean open=activity.hasProperty(act("ends"))||"Ongoing".equals(which), over="Ended".equals(which), ahead="StillAhead".equals(which); if(open&&over) throw new Gap(name(activity)+" ends a thing that has ended"); if(ahead) use("V11 only what takes place later"); else if(which!=null) use("V10 only the ongoing or the ended ones"); use(lookup(activity)?"V1 a look-up is a view":"V2 a view to choose the object");
     var b=new StringBuilder(i(view)+" a app:View ; rdfs:label "+q(text(view,RDFS.label))+"@en ; app:shows "+i(kind)); var ps=ordered(kind); var hidden=all(view,prf("leavesOut"));
     for(var p:performers) b.append(" ; app:actor "+i(one(p,prf("role")).orElseThrow(()->new Gap(name(p)+" has no role in the profile"))));
-    if(open||over) b.append(" ;\n  app:inState "+state(kind,over,ended));
+    if(open||over) b.append(" ;\n  app:inState "+state(kind,over,ended)); if(ahead) b.append(" ;\n  app:inState "+ahead(kind,ended));
     // V9 a calculated value takes the place of the values that it comes from
     var shown=new ArrayList<>(ps); calculated(kind).forEach((value,from)->{ var v=ps.stream().filter(p->p.path.equals(value)).findFirst().get(); shown.remove(v); int at=0; while(at<shown.size()&&!from.contains(shown.get(at).path)) at++;
       if(at<shown.size()) use("V9 a calculated value replaces its parts"); shown.add(at,v); shown.removeIf(p->from.contains(p.path)); });
@@ -133,6 +133,7 @@ public class Generate {
     b.append(" ;\n  app:column ( "+String.join(" ",columns)+" )");
     // V5 the order: by the begin, or else by what a person knows it by, and then by the key
     var order=new ArrayList<String>(); var key=key(kind); ps.stream().filter(p->is(p.path,"BeginTime")).forEach(p->order.add("[ sh:path "+i(p.path)+(yes(view,"newestFirst")?" ; app:descending true":"")+" ]"));
+    if(order.isEmpty()) ps.stream().filter(p->is(p.path,"PlannedTime")).forEach(p->{ use("V12 what takes place is in the order of its time"); order.add("[ sh:path "+i(p.path)+(yes(view,"newestFirst")?" ; app:descending true":"")+" ]"); for(var x:list(kind,act("knownBy"))) if(!x.equals(p.path)) order.add("[ sh:path "+i(x)+" ; app:ignoreCase true ]"); });
     if(order.isEmpty()){ for(var x:list(kind,act("knownBy"))){ var y=ps.stream().filter(z->z.path.equals(x)).findFirst().orElseThrow(()->new Gap(name(kind)+" has no "+name(x))); order.add("[ sh:path "+i(x)+(text(y,kind)&&!yes(view,"caseCounts")?" ; app:ignoreCase true":"")+" ]"); } key.filter(k->!list(kind,act("knownBy")).contains(k)).ifPresent(k->order.add("[ sh:path "+i(k)+" ]")); }
     if(order.isEmpty()) throw new Gap("Nothing says how to sort the "+name(kind)+" rows"); b.append(" ;\n  app:orderBy ( "+String.join(" ",order)+" )");
     // V6 a search looks in every text of the thing
@@ -152,6 +153,9 @@ public class Generate {
   static String state(Resource kind,boolean over,Set<String> states){ var t=props(kind).stream().filter(p->is(p.path,"EndTime")).toList(); if(t.size()!=1) throw new Gap(name(kind)+" has "+t.size()+" end times");
     var end=t.get(0); var word=known(end,kind,sh("name")); var iri="<"+kind.getURI()+(over?".ended>":".notEnded>"); var has="$this "+i(end.path)+" ?time";
     states.add(iri+" a app:State ; rdfs:label "+q(over?word:"Not "+word.toLowerCase())+"@en ; app:stateOf "+i(kind)+sources(name(kind)+(over?" ended":" not ended"),nodes(kind,end.path))+" ; app:condition [ sh:ask "+q(over?"ASK { "+has+" }":"ASK { FILTER NOT EXISTS { "+has+" } }")+" ] .\n"); return iri; }
+  /** The state of a thing that takes place later than now. */
+  static String ahead(Resource kind,Set<String> states){ var t=props(kind).stream().filter(p->is(p.path,"PlannedTime")).toList(); if(t.size()!=1) throw new Gap(name(kind)+" has "+t.size()+" planned times"); var iri="<"+kind.getURI()+".ahead>";
+    states.add(iri+" a app:State ; rdfs:label \"Still ahead\"@en ; app:stateOf "+i(kind)+sources(name(kind)+" still ahead",nodes(kind,t.get(0).path))+" ; app:condition [ sh:ask "+q("ASK { $this "+i(t.get(0).path)+" ?time FILTER (?time > $now) }")+" ] .\n"); return iri; }
   static void notAfterToday(Prop p,Resource thing,Map<String,String> access){ use("G10 not after today"); for(var s:in.listSubjectsWithProperty(sh("targetClass"),thing).toList()) access.put("today"+p.path,i(s)+" sh:property [ sh:path "+i(p.path)+" ; app:notAfter app:today ; sh:message "+q(text(p.path,RDFS.comment))+"@en ] .\n"); }
   static boolean derived(Property p){ return in.listObjectsOfProperty(sh("construct")).toList().stream().anyMatch(r->QueryFactory.create(prefixes()+r.asLiteral().getString()).getConstructTemplate().getTriples().stream().anyMatch(t->t.getPredicate().hasURI(p.getURI()))); }
   static String confirmation(String text,Resource object,Resource begins){ use("G14 text of the confirmation"); var m=java.util.regex.Pattern.compile("\\{([\\w.]+)}").matcher(text); var where=new StringBuilder(); var vars=new StringBuilder(); var t=new StringBuilder(); int n=0;

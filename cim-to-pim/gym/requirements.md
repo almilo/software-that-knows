@@ -56,3 +56,9 @@ Not predicted:
   test, the time of a copy was fixed, and its test helper was corrected: it read every later time as "now".
 
 Limit: the same author wrote the requirements, the model and the generators, and knew what the generators can do.
+
+## After the test
+
+With new terms for durations, planned times and values of other things, G5, G6, G8 and G13 need no query, and G1 is right.
+G10 is still missing. In React + Bun, 12 of the 16 requirements run: all but G10 and the forms (G11, G12, G14). The rule of
+G13 is active there, but no action there can break it, because adding a class needs a form.

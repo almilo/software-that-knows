@@ -56,6 +56,24 @@ Four more pages of the Book Library are generated and run in both stacks, with n
 activity, name and texts, their use case and, for Vaadin, two names of types ([`test/models/`](test/models/)): my active
 loans, my history, all active loans, the members.
 
+## The rules, and the domain in words
+
+The common rules of a domain have terms of their own ([`vocabulary/rules.ttl`](vocabulary/rules.ttl)):
+
+```turtle
+lib:LoanLimit a rul:Rule ; rul:atMost 5 ; rul:of lib:Loan ; rul:per ( lib:member ) ; rul:which act:Ongoing .
+```
+
+[`Rules.java`](Rules.java) reads a rule once and writes two things: its query
+([`book-library/rules.ttl`](book-library/rules.ttl)) and its sentence, "A member has at most 5 loans that are not returned."
+So the two cannot come from different sources. The sentences are part of [`book-library/domain.md`](book-library/domain.md),
+the whole domain model as text, for a person who does not read Turtle.
+
+- 10 of the 11 rules of the test models and the Book Library fit, and both calculated values. The check digit of an ISBN does
+  not: it stays a query, and the text shows the query with a warning.
+- On 250 random data sets for each model, each generated query finds the same things as the query that a person wrote.
+- Without any one statement of the model the text is different, except for those in [`test/hidden.txt`](test/hidden.txt).
+
 ## The vocabulary, and PROV-O
 
 [`vocabulary/activity.ttl`](vocabulary/activity.ttl) has the terms of an activity. Most of them exist in
@@ -95,7 +113,9 @@ so it does not tell the performer from the object.
 - Register Owner accepts a name of only spaces, and Book Visit does not offer today as its date.
 - An edit form starts empty: `app:` has no term for the current value. The generators of the stacks do not accept these edit actions yet.
 - A message depends on the rule only. A librarian who changes a title can read a text that is for a member.
-- The rules and the calculated values are still SPARQL. Nothing checks that the comment of a rule says the same as its query.
+- The terms for the rules were made with these eleven rules in view. Another domain can need more terms, or a query.
+- The text is correct but stiff ("Returned of a loan is not before Borrowed"), only in English, and makes plurals by simple rules. A pattern stays a regular expression.
+- No person has tested yet if the text is easier to review than a specification.
 - The sources are those of the whole action, not of each statement. The generated access rules have none.
 - The author of the generator also wrote the domain models and most of the tests, and the actions are simple.
 - With three of the exceptions, the list of owners of the Pet Clinic has the columns, order and search of the project, but not the pets of each owner.

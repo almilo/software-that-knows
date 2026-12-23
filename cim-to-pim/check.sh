@@ -54,23 +54,31 @@ expect "Edit Book, Edit Member" 11 "$work/edit-library.txt"
 expect "Edit Owner, Edit Pet" 11 "$work/edit-clinic.txt"
 
 echo "== The Book Library with its real rules"
-run Generate.java "$work/pim.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/profile.ttl | cut -c1-60
+run Rules.java rules "$work/rules.ttl" book-library/cim.ttl; same "book-library/rules.ttl is up to date" book-library/rules.ttl "$work/rules.ttl"
+run Rules.java text "$work/domain.md" book-library/cim.ttl; same "book-library/domain.md is up to date" book-library/domain.md "$work/domain.md"
+run Rules.java hidden book-library/cim.ttl > "$work/hidden.txt"; same "the text hides only what is technical (test/hidden.txt)" test/hidden.txt <(sed -E 's/_:[0-9a-f]+/a value/' "$work/hidden.txt" | sort)
+rules() { run Rules.java rules "$work/$1.rules.ttl" "$m/$1.ttl" "$m/$2.ttl"; run test/SameRules.java "$m/$1.ttl" "$m/$1.ttl" "$work/$1.rules.ttl" > "$work/same-$1.txt" || true; }
+rules library.cim rules-library & rules clinic.cim rules-clinic & rules clinic-views rules-clinic-views &
+run test/SameRules.java book-library/cim.ttl test/models/rules-by-hand.ttl book-library/rules.ttl > "$work/same.txt" || true; wait
+cat "$work"/same*.txt > "$work/all-same.tsv"
+expect "Generated queries find what the queries of a person find" 13 "$work/all-same.tsv"
+run Generate.java "$work/pim.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/rules.ttl book-library/profile.ttl | cut -c1-60
 same "book-library/pim.ttl is up to date" book-library/pim.ttl "$work/pim.ttl"
 domain="$app/domains/book-library"
 views() { run test/Views.java "$1" > "$2"; }
 views "$domain/model/book-library.ttl" "$work/views-project.tsv"; views "$work/pim.ttl" "$work/views.tsv"
 same "the two views are those of the project" "$work/views-project.tsv" "$work/views.tsv"
-run Generate.java "$work/more-library.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/profile.ttl test/models/library-views.ttl > "$work/more.log"
+run Generate.java "$work/more-library.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/rules.ttl book-library/profile.ttl test/models/library-views.ttl > "$work/more.log"
 run Generate.java "$work/more-clinic.ttl" vocabulary/activity.ttl test/models/clinic-views.ttl >> "$work/more.log"
 views "$work/more-library.ttl" "$work/more-library.tsv"; views "$work/more-clinic.ttl" "$work/more-clinic.tsv"
 cat "$work/more-library.tsv" "$work/more-clinic.tsv" | grep -vE '^(SearchCatalog|ReturnBooks)' > "$work/more.tsv"
 same "more views: as recorded (test/more-views.tsv), right or not" test/more-views.tsv "$work/more.tsv"
-{ cat book-library/cim.ttl; echo; cat "$work/pim.ttl"; echo; cat book-library/rest.ttl; } > "$domain/model/book-library.ttl"
+{ cat book-library/cim.ttl; echo; cat book-library/rules.ttl; echo; cat "$work/pim.ttl"; echo; cat book-library/rest.ttl; } > "$domain/model/book-library.ttl"
 if (cd "$app" && mvn -B test -pl domains/book-library/engine-tests -am -Dtest=BookLibraryTest -Dsurefire.failIfNoSpecifiedTests=false) > "$work/engine.log" 2>&1
 then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+' "$work/engine.log" | tail -1)"; else echo "FAIL  the project's tests of the model"; grep ERROR "$work/engine.log" | head -8; failed=1; fi
 
 extended="$work/model-views"; rm -rf "$extended"; mkdir "$extended"
-{ cat book-library/cim.ttl; echo; cat "$work/more-library.ttl"; echo; cat book-library/rest.ttl test/models/library-views-pages.ttl; } > "$extended/book-library.ttl"
+{ cat book-library/cim.ttl; echo; cat book-library/rules.ttl; echo; cat "$work/more-library.ttl"; echo; cat book-library/rest.ttl test/models/library-views-pages.ttl; } > "$extended/book-library.ttl"
 cat "$domain/model/scenarios.ttl" test/models/library-views-scenarios.ttl > "$extended/scenarios.ttl"
 run test/Expected.java "$v" "$extended/book-library.ttl" "$domain/data/tutorial-data.ttl" test/models/library-views-scenarios.ttl > "$work/more-rows.txt" || true
 same "the rows of more views: as recorded (test/more-views-rows.txt)" test/more-views-rows.txt "$work/more-rows.txt"

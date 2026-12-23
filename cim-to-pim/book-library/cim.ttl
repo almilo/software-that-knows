@@ -1,5 +1,6 @@
 # The domain of the Book Library with its real rules. No application, screen, message or account.
 @prefix lib:  <https://example.org/book-library#> .
+@prefix rul:  <https://example.org/rules#> .
 @prefix act:  <https://example.org/activity#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -15,9 +16,9 @@ lib:Librarian a owl:Class ; rdfs:label "Librarian"@en ; owl:disjointWith lib:Mem
 lib:Book a owl:Class ; rdfs:label "Book"@en .
 lib:Loan a owl:Class ; rdfs:label "Loan"@en .
 
-lib:MemberShape sh:targetClass lib:Member ; sh:sparql lib:LoanLimit .
-lib:BookShape sh:targetClass lib:Book ; sh:rule lib:AvailableCopiesRule ; sh:sparql lib:EnoughCopies , lib:CheckDigit .
-lib:LoanShape sh:targetClass lib:Loan ; sh:sparql lib:ReturnAfterBorrowing , lib:OneLoanPerBook .
+lib:MemberShape sh:targetClass lib:Member .
+lib:BookShape sh:targetClass lib:Book ; sh:sparql lib:CheckDigit .
+lib:LoanShape sh:targetClass lib:Loan .
 
 # --- What is known of each kind of thing ---
 lib:MemberShape sh:property
@@ -69,33 +70,18 @@ lib:LoanShape sh:property
       prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] .
 
 # --- Calculated ---
-lib:AvailableCopiesRule a sh:SPARQLRule ; sh:order 1 ; sh:prefixes <https://example.org/book-library/domain> ;
-  sh:construct """
-    CONSTRUCT { $this lib:availableCopies ?available }
-    WHERE {
-      $this lib:copies ?copies .
-      { SELECT (COUNT(?loan) AS ?onLoan) WHERE { ?loan lib:book $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } } }
-      BIND (?copies - ?onLoan AS ?available)
-    }""" .
+lib:AvailableCopiesRule a rul:Calculation ; rul:calculates lib:availableCopies ;
+  rul:from lib:copies ; rul:minusNumberOf lib:Loan ; rul:per ( lib:book ) ; rul:which act:Ongoing .
 
 # --- Rules ---
-lib:EnoughCopies a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR001 , lib:S-UC002-A1 ; sh:prefixes <https://example.org/book-library/domain> ;
-  rdfs:comment "A book has at least as many copies as active loans."@en ;
-  sh:select """SELECT $this ?title WHERE { $this lib:availableCopies ?available ; lib:title ?title FILTER (?available < 0) }""" .
-lib:OneLoanPerBook a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR002 , lib:S-UC002-A2 ; sh:prefixes <https://example.org/book-library/domain> ;
-  rdfs:comment "A member has at most one active loan of a book."@en ;
-  sh:select """
-    SELECT $this ?title WHERE {
-      $this lib:book ?book ; lib:member ?member . ?other lib:book ?book ; lib:member ?member . ?book lib:title ?title .
-      FILTER (?other != $this)
-      FILTER NOT EXISTS { $this lib:returnedAt ?time }
-      FILTER NOT EXISTS { ?other lib:returnedAt ?otherTime }
-    }""" .
-lib:LoanLimit a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-UC002-BR003 , lib:S-UC002-A3 ; sh:prefixes <https://example.org/book-library/domain> ;
-  rdfs:comment "A member has at most five active loans at the same time."@en ;
-  sh:select """
-    SELECT $this WHERE { ?loan lib:member $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } }
-    GROUP BY $this HAVING (COUNT(?loan) > 5)""" .
+lib:EnoughCopies a rul:Rule ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR001 , lib:S-UC002-A1 ;
+  rul:value lib:availableCopies ; rul:atLeast 0 .
+lib:OneLoanPerBook a rul:Rule ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR002 , lib:S-UC002-A2 ;
+  rul:atMost 1 ; rul:of lib:Loan ; rul:per ( lib:member lib:book ) ; rul:which act:Ongoing .
+lib:LoanLimit a rul:Rule ; prov:wasDerivedFrom lib:S-UC002-BR003 , lib:S-UC002-A3 ;
+  rul:atMost 5 ; rul:of lib:Loan ; rul:per ( lib:member ) ; rul:which act:Ongoing .
+lib:ReturnAfterBorrowing a rul:Rule ; prov:wasDerivedFrom lib:S-EM-Loan ;
+  rul:value lib:returnedAt ; rul:notBefore lib:borrowedAt .
 lib:CheckDigit a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Book ; sh:prefixes <https://example.org/book-library/domain> ;
   rdfs:comment "An ISBN ends with a valid check digit."@en ;
   sh:select """
@@ -110,10 +96,6 @@ lib:CheckDigit a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Book ; sh:pr
           + xsd:integer(SUBSTR(?isbn, 13, 1)) AS ?sum)
       FILTER (?sum - 10 * FLOOR(?sum / 10) != 0)
     }""" .
-lib:ReturnAfterBorrowing a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan ; sh:prefixes <https://example.org/book-library/domain> ;
-  rdfs:comment "A book is returned after it was borrowed."@en ;
-  sh:select """
-    SELECT $this WHERE { $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned FILTER (?returned < ?borrowed) }""" .
 
 # --- How a person knows a thing ---
 lib:Book act:knownBy ( lib:title lib:author ) ; owl:hasKey ( lib:isbn ) .

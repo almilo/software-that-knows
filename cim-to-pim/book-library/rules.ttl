@@ -1,0 +1,29 @@
+# Generated from the rules of the domain model. Do not edit.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/book-library#BookShape> sh:rule <https://example.org/book-library#AvailableCopiesRule> .
+<https://example.org/book-library#AvailableCopiesRule> a sh:SPARQLRule ; sh:order 1 ;
+  rdfs:comment "Available Copies of a book is Copies minus the number of its loans that are not returned."@en ;
+  sh:construct "CONSTRUCT { $this <https://example.org/book-library#availableCopies> ?result } WHERE { $this <https://example.org/book-library#copies> ?from . { SELECT (COUNT(?one) AS ?number) WHERE { ?one <https://example.org/book-library#book> $this FILTER NOT EXISTS { ?one <https://example.org/book-library#returnedAt> ?time } } } BIND (?from - ?number AS ?result) }" .
+
+<https://example.org/book-library#BookShape> sh:sparql <https://example.org/book-library#EnoughCopies> .
+<https://example.org/book-library#EnoughCopies> a sh:SPARQLConstraint ;
+  rdfs:comment "Available Copies of a book is 0 or more."@en ;
+  sh:select "SELECT $this ?author ?title WHERE { $this <https://example.org/book-library#availableCopies> ?value . $this <https://example.org/book-library#author> ?author . $this <https://example.org/book-library#title> ?title . FILTER (?value < 0) }" .
+
+<https://example.org/book-library#MemberShape> sh:sparql <https://example.org/book-library#LoanLimit> .
+<https://example.org/book-library#LoanLimit> a sh:SPARQLConstraint ;
+  rdfs:comment "A member has at most 5 loans that are not returned."@en ;
+  sh:select "SELECT $this WHERE { ?one <https://example.org/book-library#member> $this . FILTER NOT EXISTS { ?one <https://example.org/book-library#returnedAt> ?time } } GROUP BY $this HAVING (COUNT(?one) > 5)" .
+
+<https://example.org/book-library#LoanShape> sh:sparql <https://example.org/book-library#OneLoanPerBook> .
+<https://example.org/book-library#OneLoanPerBook> a sh:SPARQLConstraint ;
+  rdfs:comment "For the same Member and the same Book, there is at most 1 loan that is not returned."@en ;
+  sh:select "SELECT $this ?author ?name ?title WHERE { $this <https://example.org/book-library#member> ?v0 . $this <https://example.org/book-library#book> ?v1 . ?other <https://example.org/book-library#member> ?v0 . ?other <https://example.org/book-library#book> ?v1 . FILTER (?other != $this) FILTER NOT EXISTS { $this <https://example.org/book-library#returnedAt> ?time } FILTER NOT EXISTS { ?other <https://example.org/book-library#returnedAt> ?otherTime } $this <https://example.org/book-library#book>/<https://example.org/book-library#author> ?author . $this <https://example.org/book-library#member>/<https://example.org/book-library#name> ?name . $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?title . }" .
+
+<https://example.org/book-library#LoanShape> sh:sparql <https://example.org/book-library#ReturnAfterBorrowing> .
+<https://example.org/book-library#ReturnAfterBorrowing> a sh:SPARQLConstraint ;
+  rdfs:comment "Returned of a loan is not before Borrowed."@en ;
+  sh:select "SELECT $this ?author ?name ?title WHERE { $this <https://example.org/book-library#returnedAt> ?value ; <https://example.org/book-library#borrowedAt> ?earlier . $this <https://example.org/book-library#book>/<https://example.org/book-library#author> ?author . $this <https://example.org/book-library#member>/<https://example.org/book-library#name> ?name . $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?title . FILTER (?value < ?earlier) }" .
+

@@ -1,0 +1,22 @@
+# The terms for the common rules of a domain. From each rule, Rules.java writes a query (SHACL) and a sentence.
+# A rule that does not fit stays a sh:SPARQLConstraint, and the text says that a person wrote its query.
+@prefix rul:  <https://example.org/rules#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+rul:Rule a rdfs:Class ; rdfs:comment "Something that is always true. It is a limit of a number (rul:atMost), or it is about one value (rul:value)." .
+rul:Calculation a rdfs:Class ; rdfs:comment "A value that nobody writes: it comes from other values." .
+# A limit: at most so many things of a kind for each combination of values.
+rul:atMost rdfs:comment "The largest number of things." .
+rul:of rdfs:comment "The kind of the things that are counted." .
+rul:per rdfs:comment "A list of values of the counted thing. The limit is for the things that have the same ones. A value of another thing is a list: ( lib:book lib:title )." .
+rul:which rdfs:comment "Count only the things in this state: act:Ongoing or act:Ended." .
+rul:anyCase rdfs:comment "With true, upper and lower case make no difference." .
+# One value.
+rul:value rdfs:comment "The value that the rule is about." .
+rul:atLeast rdfs:comment "The smallest number that it can be." .
+rul:notBefore rdfs:comment "The other time of the same thing. The value is equal or later." .
+rul:laterDayThan rdfs:comment "The other time of the same thing. The value is on a later day." .
+# A calculation.
+rul:calculates rdfs:comment "The value that is calculated." .
+rul:from rdfs:comment "The number to start with." .
+rul:minusNumberOf rdfs:comment "Subtract the number of the things of this kind that have this thing as their rul:per value." .
+rul:joins rdfs:comment "A list of texts. The value is these texts with a space between them." .

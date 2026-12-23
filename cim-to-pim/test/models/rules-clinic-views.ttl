@@ -1,0 +1,4 @@
+# The calculated value of clinic-views.ttl in the terms of vocabulary/rules.ttl.
+@prefix pc:  <https://example.org/pet-clinic#> .
+@prefix rul: <https://example.org/rules#> .
+pc:FullNameRule a rul:Calculation ; rul:calculates pc:fullName ; rul:joins ( pc:firstName pc:lastName ) .

@@ -1,0 +1,15 @@
+Book type Class
+Borrowing type Class
+CheckDigit prefixes domain
+Loan type Class
+Member type Class
+Returning type Class
+Searching type Class
+a value namespace "^^xsd:anyURI
+a value order "2"^^xsd:integer
+a value order "4"^^xsd:integer
+a value order "5"^^xsd:integer
+a value prefix lib
+domain declare a value
+domain type Ontology
+statements 220

@@ -1,0 +1,9 @@
+# The rules of library.cim.ttl in the terms of vocabulary/rules.ttl.
+@prefix lib: <https://example.org/book-library#> .
+@prefix act: <https://example.org/activity#> .
+@prefix rul: <https://example.org/rules#> .
+lib:AvailableCopiesRule a rul:Calculation ; rul:calculates lib:availableCopies ; rul:from lib:copies ; rul:minusNumberOf lib:Loan ; rul:per ( lib:book ) ; rul:which act:Ongoing .
+lib:LastCopyStays a rul:Rule ; rul:value lib:availableCopies ; rul:atLeast 1 .
+lib:OneLoanPerTitle a rul:Rule ; rul:atMost 1 ; rul:of lib:Loan ; rul:per ( lib:member ( lib:book lib:title ) ) ; rul:which act:Ongoing .
+lib:LoanLimit a rul:Rule ; rul:atMost 3 ; rul:of lib:Loan ; rul:per ( lib:member ) ; rul:which act:Ongoing .
+lib:AtLeastOneNight a rul:Rule ; rul:value lib:returnedAt ; rul:laterDayThan lib:borrowedAt .

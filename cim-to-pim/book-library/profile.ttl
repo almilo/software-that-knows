@@ -11,6 +11,7 @@ lib:Returning prf:action lib:ReturnBook ; prf:confirmation "You returned {book.t
 lib:EnoughCopies sh:message "All copies of {?title} are on loan."@en .
 lib:CheckDigit sh:message "The ISBN {?isbn} does not end with a valid ISBN-13 check digit."@en .
 lib:OneLoanPerBook sh:message "You already have {?title} at home."@en .
+lib:ReturnAfterBorrowing sh:message "A book is returned after it was borrowed."@en .
 lib:LoanLimit sh:message "You have five books at home. Return one before you borrow another."@en .
 
 # The pages

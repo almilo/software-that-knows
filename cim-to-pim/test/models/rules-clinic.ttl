@@ -1,0 +1,5 @@
+# The rules of clinic.cim.ttl in the terms of vocabulary/rules.ttl.
+@prefix pc:  <https://example.org/pet-clinic#> .
+@prefix rul: <https://example.org/rules#> .
+pc:NameTellsPetsApart a rul:Rule ; rul:atMost 1 ; rul:of pc:Pet ; rul:per ( pc:owner pc:petType pc:petName ) ; rul:anyCase true .
+pc:PetLimit a rul:Rule ; rul:atMost 4 ; rul:of pc:Pet ; rul:per ( pc:owner ) .

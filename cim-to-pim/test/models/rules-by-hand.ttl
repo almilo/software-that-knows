@@ -1,0 +1,45 @@
+# The rules of the Book Library as a person wrote them. The generated queries must find the same things.
+@prefix lib:  <https://example.org/book-library#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/book-library/domain> a owl:Ontology ;
+  sh:declare [ sh:prefix "lib" ; sh:namespace "https://example.org/book-library#"^^xsd:anyURI ] .
+
+# --- Calculated ---
+lib:AvailableCopiesRule a sh:SPARQLRule ; sh:order 1 ; sh:prefixes <https://example.org/book-library/domain> ;
+  sh:construct """
+    CONSTRUCT { $this lib:availableCopies ?available }
+    WHERE {
+      $this lib:copies ?copies .
+      { SELECT (COUNT(?loan) AS ?onLoan) WHERE { ?loan lib:book $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } } }
+      BIND (?copies - ?onLoan AS ?available)
+    }""" .
+
+# --- Rules ---
+lib:EnoughCopies a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR001 , lib:S-UC002-A1 ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A book has at least as many copies as active loans."@en ;
+  sh:select """SELECT $this ?title WHERE { $this lib:availableCopies ?available ; lib:title ?title FILTER (?available < 0) }""" .
+lib:OneLoanPerBook a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan , lib:S-UC002-BR002 , lib:S-UC002-A2 ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most one active loan of a book."@en ;
+  sh:select """
+    SELECT $this ?title WHERE {
+      $this lib:book ?book ; lib:member ?member . ?other lib:book ?book ; lib:member ?member . ?book lib:title ?title .
+      FILTER (?other != $this)
+      FILTER NOT EXISTS { $this lib:returnedAt ?time }
+      FILTER NOT EXISTS { ?other lib:returnedAt ?otherTime }
+    }""" .
+lib:LoanLimit a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-UC002-BR003 , lib:S-UC002-A3 ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A member has at most five active loans at the same time."@en ;
+  sh:select """
+    SELECT $this WHERE { ?loan lib:member $this FILTER NOT EXISTS { ?loan lib:returnedAt ?time } }
+    GROUP BY $this HAVING (COUNT(?loan) > 5)""" .
+lib:ReturnAfterBorrowing a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Loan ; sh:prefixes <https://example.org/book-library/domain> ;
+  rdfs:comment "A book is returned after it was borrowed."@en ;
+  sh:select """
+    SELECT $this WHERE { $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned FILTER (?returned < ?borrowed) }""" .
+

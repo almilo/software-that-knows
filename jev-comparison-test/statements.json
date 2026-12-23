@@ -1,0 +1,432 @@
+[
+{
+"id": "s1",
+"where": "UC-001 search catalog, Preconditions",
+"text": "The actor is signed in with a user account."
+},
+{
+"id": "s2",
+"where": "UC-001 search catalog, Main Success Scenario",
+"text": "The actor opens the catalog."
+},
+{
+"id": "s3",
+"where": "UC-001 search catalog, Main Success Scenario",
+"text": "The system displays all books of the catalog with the columns Title, Author, ISBN, and Available Copies, sorted by title ascending."
+},
+{
+"id": "s4",
+"where": "UC-001 search catalog, Main Success Scenario",
+"text": "The actor enters a search term."
+},
+{
+"id": "s5",
+"where": "UC-001 search catalog, Main Success Scenario",
+"text": "The system displays the books that match the search term, with the same columns and in the same order."
+},
+{
+"id": "s6",
+"where": "UC-001 search catalog, A1: Catalog Is Empty",
+"text": "Trigger: The catalog contains no books (step 2)"
+},
+{
+"id": "s7",
+"where": "UC-001 search catalog, A1: Catalog Is Empty",
+"text": "The system displays the message \"The catalog contains no books yet.\""
+},
+{
+"id": "s8",
+"where": "UC-001 search catalog, A2: No Book Matches",
+"text": "Trigger: No book matches the search term (step 4)"
+},
+{
+"id": "s9",
+"where": "UC-001 search catalog, A2: No Book Matches",
+"text": "The system displays the message \"No books match your search.\" instead of the list."
+},
+{
+"id": "s10",
+"where": "UC-001 search catalog, A3: Search Term Cleared",
+"text": "Trigger: The actor clears the search term or enters only spaces (step 3)"
+},
+{
+"id": "s11",
+"where": "UC-001 search catalog, A3: Search Term Cleared",
+"text": "The system displays all books of the catalog again, as in step 2 (BR-002)."
+},
+{
+"id": "s12",
+"where": "UC-001 search catalog, Success Postconditions",
+"text": "The actor sees every book that matches the search term, each with its title, author, ISBN, and number of available copies."
+},
+{
+"id": "s13",
+"where": "UC-001 search catalog, BR-001: Search Match",
+"text": "A book matches the search term when its title, author, or ISBN contains the search term, ignoring upper and lower case. Spaces before and after the search term are ignored."
+},
+{
+"id": "s14",
+"where": "UC-001 search catalog, BR-002: Empty Search Term",
+"text": "A search term that is empty or contains only spaces lists all books of the catalog."
+},
+{
+"id": "s15",
+"where": "UC-001 search catalog, BR-003: Available Copies",
+"text": "The number of available copies of a book is its number of copies minus the number of its active loans. A book without an available copy stays in the list and shows 0."
+},
+{
+"id": "s16",
+"where": "UC-001 search catalog, BR-004: Sort Order",
+"text": "The books are listed in alphabetical order of their title, ascending, ignoring upper and lower case. Books with the same title are ordered by author, then by ISBN. Titles that differ only in upper and lower case count as the same title, and the author order ignores upper and lower case too."
+},
+{
+"id": "s17",
+"where": "UC-002 borrow book, Preconditions",
+"text": "The member is signed in with a user account."
+},
+{
+"id": "s18",
+"where": "UC-002 borrow book, Preconditions",
+"text": "The member has a member record."
+},
+{
+"id": "s19",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "Member selects a book in the catalog and asks to borrow it."
+},
+{
+"id": "s20",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "System verifies that the book has an available copy (BR-001)."
+},
+{
+"id": "s21",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "System verifies that the member has no active loan of the same book (BR-002)."
+},
+{
+"id": "s22",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "System verifies that the member has fewer than five active loans (BR-003)."
+},
+{
+"id": "s23",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "System records the loan with the member, the book, and the current date and time."
+},
+{
+"id": "s24",
+"where": "UC-002 borrow book, Main Success Scenario",
+"text": "System shows the message \"You borrowed <title>.\" and the new available copies of the book."
+},
+{
+"id": "s25",
+"where": "UC-002 borrow book, A1: No Copy Available",
+"text": "Trigger: The book has no available copy (step 2)"
+},
+{
+"id": "s26",
+"where": "UC-002 borrow book, A1: No Copy Available",
+"text": "System shows the message \"All copies of <title> are on loan.\""
+},
+{
+"id": "s27",
+"where": "UC-002 borrow book, A2: Book Already Borrowed",
+"text": "Trigger: The member has an active loan of the same book (step 3)"
+},
+{
+"id": "s28",
+"where": "UC-002 borrow book, A2: Book Already Borrowed",
+"text": "System shows the message \"You already have <title> at home.\""
+},
+{
+"id": "s29",
+"where": "UC-002 borrow book, A3: Loan Limit Reached",
+"text": "Trigger: The member has five active loans (step 4)"
+},
+{
+"id": "s30",
+"where": "UC-002 borrow book, A3: Loan Limit Reached",
+"text": "System shows the message \"You have five books at home. Return one before you borrow another.\""
+},
+{
+"id": "s31",
+"where": "UC-002 borrow book, Success Postconditions",
+"text": "An active loan of the book exists for the member, with the date and time of the borrowing."
+},
+{
+"id": "s32",
+"where": "UC-002 borrow book, Success Postconditions",
+"text": "The available copies of the book are one lower than before."
+},
+{
+"id": "s33",
+"where": "UC-002 borrow book, Failure Postconditions",
+"text": "No loan is recorded."
+},
+{
+"id": "s34",
+"where": "UC-002 borrow book, BR-001: Available Copy",
+"text": "A book can be borrowed only while its available copies are above zero."
+},
+{
+"id": "s35",
+"where": "UC-002 borrow book, BR-002: One Loan per Book",
+"text": "A member has at most one active loan of the same book."
+},
+{
+"id": "s36",
+"where": "UC-002 borrow book, BR-003: Loan Limit",
+"text": "A member has at most five active loans at the same time."
+},
+{
+"id": "s37",
+"where": "UC-003 return book, Preconditions",
+"text": "The member is signed in with a user account."
+},
+{
+"id": "s38",
+"where": "UC-003 return book, Main Success Scenario",
+"text": "Member asks to return a book."
+},
+{
+"id": "s39",
+"where": "UC-003 return book, Main Success Scenario",
+"text": "System shows the active loans of the member, each with the title and author of the book and the date and time of the borrowing (BR-002)."
+},
+{
+"id": "s40",
+"where": "UC-003 return book, Main Success Scenario",
+"text": "Member selects a book from their active loans and asks to return it."
+},
+{
+"id": "s41",
+"where": "UC-003 return book, Main Success Scenario",
+"text": "System records the current date and time as the return of the loan."
+},
+{
+"id": "s42",
+"where": "UC-003 return book, Main Success Scenario",
+"text": "System shows the message \"You returned <title>.\" and the active loans of the member without the returned book."
+},
+{
+"id": "s43",
+"where": "UC-003 return book, A1: No active loan",
+"text": "Trigger: The member has no active loan (step 2)"
+},
+{
+"id": "s44",
+"where": "UC-003 return book, A1: No active loan",
+"text": "System shows the message \"You have no books at home.\""
+},
+{
+"id": "s45",
+"where": "UC-003 return book, Success Postconditions",
+"text": "The loan is no longer active. It stays in the system as history, with the date and time of the borrowing and of the return."
+},
+{
+"id": "s46",
+"where": "UC-003 return book, Success Postconditions",
+"text": "The available copies of the book are one higher than before."
+},
+{
+"id": "s47",
+"where": "UC-003 return book, Failure Postconditions",
+"text": "No loan is changed."
+},
+{
+"id": "s48",
+"where": "UC-003 return book, BR-001: Borrowing After a Return",
+"text": "After the return, the member can borrow the book again, within the loan limit of UC-002 BR-003."
+},
+{
+"id": "s49",
+"where": "UC-003 return book, BR-002: Own loans only",
+"text": "A member returns only their own active loans. Nobody else records the return of a loan."
+},
+{
+"id": "s50",
+"where": "Entity model, BOOK",
+"text": "id | Unique identifier | Long | 19 | Primary Key, Sequence"
+},
+{
+"id": "s51",
+"where": "Entity model, BOOK",
+"text": "title | Title of the book | String | 200 | Not Null"
+},
+{
+"id": "s52",
+"where": "Entity model, BOOK",
+"text": "author | Author of the book; several authors separated by commas | String | 200 | Not Null"
+},
+{
+"id": "s53",
+"where": "Entity model, BOOK",
+"text": "isbn | ISBN-13 of the book, 13 digits without hyphens | String | 13 | Not Null, Unique"
+},
+{
+"id": "s54",
+"where": "Entity model, BOOK",
+"text": "copies | Number of copies the library owns | Integer | 10 | Not Null, Min: 1, Max: 999"
+},
+{
+"id": "s55",
+"where": "Entity model, Constraints",
+"text": "The isbn consists of exactly 13 digits and ends with a valid ISBN-13 check digit."
+},
+{
+"id": "s56",
+"where": "Entity model, MEMBER",
+"text": "id | Unique identifier | Long | 19 | Primary Key, Sequence"
+},
+{
+"id": "s57",
+"where": "Entity model, MEMBER",
+"text": "user_id | User account the member signs in with | Long | 19 | Not Null, Unique, Foreign Key (APP_USER.id)"
+},
+{
+"id": "s58",
+"where": "Entity model, MEMBER",
+"text": "name | Full name of the member | String | 100 | Not Null"
+},
+{
+"id": "s59",
+"where": "Entity model, MEMBER",
+"text": "email | Email address of the member | String | 100 | Not Null, Unique, Format: Email"
+},
+{
+"id": "s60",
+"where": "Entity model, Constraints",
+"text": "The email contains exactly one @ and no spaces, has at least one character before the @, and has a dot in the part after the @."
+},
+{
+"id": "s61",
+"where": "Entity model, LOAN",
+"text": "id | Unique identifier | Long | 19 | Primary Key, Sequence"
+},
+{
+"id": "s62",
+"where": "Entity model, LOAN",
+"text": "book_id | Book of which one copy is borrowed | Long | 19 | Not Null, Foreign Key (BOOK.id)"
+},
+{
+"id": "s63",
+"where": "Entity model, LOAN",
+"text": "member_id | Member who borrowed the copy | Long | 19 | Not Null, Foreign Key (MEMBER.id)"
+},
+{
+"id": "s64",
+"where": "Entity model, LOAN",
+"text": "borrowed_at | Date and time the copy was borrowed | DateTime | - | Not Null"
+},
+{
+"id": "s65",
+"where": "Entity model, LOAN",
+"text": "returned_at | Date and time the copy was returned; empty while the loan is active | DateTime | - | Optional"
+},
+{
+"id": "s66",
+"where": "Entity model, Constraints",
+"text": "returned_at must not be before borrowed_at."
+},
+{
+"id": "s67",
+"where": "Entity model, Constraints",
+"text": "The number of active loans (returned_at empty) of a book must not exceed the book's copies."
+},
+{
+"id": "s68",
+"where": "Entity model, Constraints",
+"text": "A member has at most one active loan of the same book (member_id, book_id are unique together among the loans whose returned_at is empty)."
+},
+{
+"id": "s69",
+"where": "Requirements",
+"text": "FR-001 | Search Catalog | As a member, I want to search the catalog by title, author, or ISBN so that I can find a book without asking the librarian. | High | Verified"
+},
+{
+"id": "s70",
+"where": "Requirements",
+"text": "FR-002 | Show Availability | As a member, I want to see the number of available copies of each book in the search result so that I know whether I can borrow it now. | High | Verified"
+},
+{
+"id": "s71",
+"where": "Requirements",
+"text": "FR-003 | Borrow Book | As a member, I want to borrow an available copy of a book so that I can take it home. | High | Verified"
+},
+{
+"id": "s72",
+"where": "Requirements",
+"text": "FR-004 | Return Book | As a member, I want to return a book I borrowed so that the copy is available to other members again. | High | Verified"
+},
+{
+"id": "s73",
+"where": "Requirements",
+"text": "FR-007 | Librarian Search | As a librarian, I want to search the catalog by title, author, or ISBN so that I can help a member find a book. | Medium | Verified"
+},
+{
+"id": "s74",
+"where": "Requirements",
+"text": "NFR-003 | Sign-In Required | Every screen except the sign-in screen requires a signed-in user account; a request without one is redirected to the sign-in screen. | Security | High | Verified"
+},
+{
+"id": "s75",
+"where": "Requirements",
+"text": "NFR-005 | Member-Only Screens | The screens Borrow Book, Return Book, and My Loans are reachable only by a user account with the role Member; any other user account gets an access denied response. | Security | High | Open"
+},
+{
+"id": "s76",
+"where": "Requirements",
+"text": "NFR-007 | Loan Traceability | 100% of loans record the member, the book, the date and time of borrowing, and, once returned, the date and time of the return. | Security | High | Verified"
+},
+{
+"id": "s77",
+"where": "Glossary",
+"text": "Member | A person who borrows books from the library. Each member signs in with a user account the librarian created. | Patron, Borrower, Customer"
+},
+{
+"id": "s78",
+"where": "Glossary",
+"text": "Librarian | The person who manages the catalog and the members and keeps the overview of all loans. A librarian does not borrow books. | Admin, Administrator"
+},
+{
+"id": "s79",
+"where": "Glossary",
+"text": "User Account | The username, password, and role (Member or Librarian) a person signs in with. It holds no name or email; those belong to the member. |"
+},
+{
+"id": "s80",
+"where": "Glossary",
+"text": "Catalog | The list of all books the library owns. | Inventory, Stock"
+},
+{
+"id": "s81",
+"where": "Glossary",
+"text": "Book | A work in the catalog, identified by its ISBN, with a title, an author, and a number of copies. | Publication"
+},
+{
+"id": "s82",
+"where": "Glossary",
+"text": "Copy | One physical specimen of a book on the shelf. The catalog records how many copies of each book the library owns. | Exemplar"
+},
+{
+"id": "s83",
+"where": "Glossary",
+"text": "Available Copy | A copy of a book that is not part of an active loan. A member can borrow a book only while it has at least one available copy. |"
+},
+{
+"id": "s84",
+"where": "Glossary",
+"text": "Loan | The record that a member borrowed one copy of a book, with the date and time of borrowing and, once returned, of the return. | Rental, Checkout, Lending"
+},
+{
+"id": "s85",
+"where": "Glossary",
+"text": "Active Loan | A loan whose copy has not been returned yet. |"
+},
+{
+"id": "s86",
+"where": "Glossary",
+"text": "Loan History | The returned loans of a member. |"
+}
+]

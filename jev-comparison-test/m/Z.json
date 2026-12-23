@@ -1,0 +1,556 @@
+[
+{
+"id": "n-1",
+"text": "Only a signed-in account with the role «Librarian» or «Member» can open the view «Catalog».",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-NFR-003"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; NFR-003 Sign-In Required"
+},
+{
+"id": "n-2",
+"text": "For an account with the role «Librarian», the view shows all the books.",
+"src": [
+"s-FR-007"
+],
+"title": "Sources: FR-007 Librarian Search"
+},
+{
+"id": "n-3",
+"text": "For an account with the role «Member», the view shows all the books.",
+"src": [
+"s-FR-001"
+],
+"title": "Sources: FR-001 Search Catalog"
+},
+{
+"id": "n-4",
+"text": "Each row of the view shows one book. The row shows these values, in this sequence: «Title», «Author», «ISBN» and «Available Copies».",
+"src": [
+"s-FR-002",
+"s-S-UC001-Main"
+],
+"title": "Sources: FR-002 Show Availability; UC-001, Main Success Scenario"
+},
+{
+"id": "n-5",
+"text": "The user can enter a search text. The view ignores the spaces at the start and at the end of the search text.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-6",
+"text": "If the search text is then empty, the view shows all the books that the account can see.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-7",
+"text": "If not, the view shows only the books for which the title, the author or the ISBN contains the search text. For this comparison, an upper-case letter and its lower-case letter are equal.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-8",
+"text": "The view sorts the rows by «Title», in alphabetical sequence.",
+"src": [
+"s-S-UC001-BR004",
+"s-S-UC001-Main"
+],
+"title": "Sources: UC-001, BR-004: Sort Order; UC-001, Main Success Scenario"
+},
+{
+"id": "n-9",
+"text": "If two or more rows have the same «Title», the view sorts them by «Author», in alphabetical sequence.",
+"src": [
+"s-OQ-013",
+"s-S-UC001-BR004"
+],
+"title": "Sources: OQ-013: Do the tie-breakers of the sort order also ignore case? (resolved in the original spec); UC-001, BR-004: Sort Order"
+},
+{
+"id": "n-10",
+"text": "For «Title» and «Author», the view does not compare upper-case and lower-case letters: two texts that are different only in upper-case and lower-case letters are the same.",
+"src": [
+"s-OQ-013",
+"s-S-UC001-BR004",
+"s-S-UC001-Main"
+],
+"title": "Sources: OQ-013: Do the tie-breakers of the sort order also ignore case? (resolved in the original spec); UC-001, BR-004: Sort Order; UC-001, Main Success Scenario"
+},
+{
+"id": "n-11",
+"text": "The view compares texts by the Unicode root collation (CLDR root, ICU locale “und”): first it compares the letters without their accents, then the accents, then upper-case and lower-case letters. Thus “Ö” comes between “O” and “P”. ",
+"src": [
+"s-S-UC001-BR004"
+],
+"title": "Sources: UC-001, BR-004: Sort Order"
+},
+{
+"id": "n-12",
+"text": "If the account can see no book, the view shows the text “The catalog contains no books yet.” instead of the rows. ",
+"src": [
+"s-OQ-012",
+"s-S-UC001-A1"
+],
+"title": "Sources: OQ-012: Which texts do the empty-catalog and no-match messages show? (open in the original spec); UC-001, A1: Catalog Is Empty"
+},
+{
+"id": "n-13",
+"text": "If the account can see one or more books, but no book agrees with the search text, the view shows the text “No books match your search.” instead of the rows. ",
+"src": [
+"s-OQ-012",
+"s-S-UC001-A2"
+],
+"title": "Sources: OQ-012: Which texts do the empty-catalog and no-match messages show? (open in the original spec); UC-001, A2: No Book Matches"
+},
+{
+"id": "n-14",
+"text": "On each row, the view offers the action «Borrow» for the book of the row, but only to an account with the role «Librarian» or «Member».",
+"src": [
+"s-FR-003",
+"s-S-UC002-Main"
+],
+"title": "Sources: FR-003 Borrow Book; UC-002, Main Success Scenario"
+},
+{
+"id": "n-17",
+"text": "Each book has exactly one «Title». «Title» is a text of 1 to 200 characters. ",
+"src": [
+"s-OQ-009",
+"s-S-EM-Book"
+],
+"title": "Sources: OQ-009: Maximum length of a title (open in the original spec); Entity model, BOOK"
+},
+{
+"id": "n-18",
+"text": "Each book has exactly one «Author». «Author» is a text of 1 to 200 characters. ",
+"src": [
+"s-OQ-005",
+"s-S-EM-Book"
+],
+"title": "Sources: OQ-005: Can a book have more than one author? (open in the original spec); Entity model, BOOK"
+},
+{
+"id": "n-19",
+"text": "Each book has exactly one «ISBN». «ISBN» is a text. «ISBN» agrees with the regular expression ^[0-9]{10}$. No two books have the same «ISBN». If a change gives two books the same «ISBN», the change is refused with the message “Another book in the catalog has this ISBN.”",
+"src": [
+"s-S-EM-Book"
+],
+"title": "Sources: Entity model, BOOK"
+},
+{
+"id": "n-20",
+"text": "A book has zero or one «Available Copies». «Available Copies» is a whole number. «Available Copies» is «Copies» minus the number of loans in the state «Active» whose «Book» is this book.",
+"src": [
+"s-FR-002",
+"s-S-Glossary-AvailableCopy",
+"s-S-UC001-BR003",
+"s-S-UC001-Main"
+],
+"title": "Sources: FR-002 Show Availability; Glossary, Available Copy; UC-001, BR-003: Available Copies; UC-001, Main Success Scenario"
+},
+{
+"id": "n-21",
+"text": "Each row of the view shows one book. The row shows these values, in this sequence: «Title», «Author», «ISBN» and «Available Copies».",
+"src": [
+"s-FR-002",
+"s-S-UC001-Main"
+],
+"title": "Sources: FR-002 Show Availability; UC-001, Main Success Scenario"
+},
+{
+"id": "n-22",
+"text": "A book has zero or one «Available Copies». «Available Copies» is a whole number. «Available Copies» is «Copies» minus the number of loans in the state «Active» whose «Book» is this book.",
+"src": [
+"s-FR-002",
+"s-S-Glossary-AvailableCopy",
+"s-S-UC001-BR003",
+"s-S-UC001-Main"
+],
+"title": "Sources: FR-002 Show Availability; Glossary, Available Copy; UC-001, BR-003: Available Copies; UC-001, Main Success Scenario"
+},
+{
+"id": "n-23",
+"text": "Only a signed-in account with the role «Librarian» or «Member» can do the action «Borrow».",
+"src": [
+"s-FR-003",
+"s-NFR-005"
+],
+"title": "Sources: FR-003 Borrow Book; NFR-005 Member-Only Screens"
+},
+{
+"id": "n-24",
+"text": "The action is for one book.",
+"src": [
+"s-FR-003"
+],
+"title": "Sources: FR-003 Borrow Book"
+},
+{
+"id": "n-25",
+"text": "An account with the role «Librarian» can do the action for all the books.",
+"src": [
+"s-FR-007"
+],
+"title": "Sources: FR-007 Librarian Search"
+},
+{
+"id": "n-26",
+"text": "An account with the role «Member» can do the action for all the books.",
+"src": [
+"s-FR-001"
+],
+"title": "Sources: FR-001 Search Catalog"
+},
+{
+"id": "n-27",
+"text": "There must be a member whose «User account» is this account. If not, the application gives an error.",
+"src": [
+"s-OQ-017"
+],
+"title": "Sources: OQ-017: Can a signed-in member without a member record borrow a book? (resolved in the original spec)"
+},
+{
+"id": "n-28",
+"text": "The action makes a new loan: its «Book» is the book of the action, its «Member» is the member whose «User account» is this account and its «Borrowed» is the date and the time of the action.",
+"src": [
+"s-S-UC002-Main"
+],
+"title": "Sources: UC-002, Main Success Scenario"
+},
+{
+"id": "n-29",
+"text": "After the change, the application shows the message “You borrowed «Title».”",
+"src": [
+"s-S-UC002-Main"
+],
+"title": "Sources: UC-002, Main Success Scenario"
+},
+{
+"id": "n-30",
+"text": "The «Available Copies» of a book is never less than 0. If the action breaks this rule, it changes nothing, and the application shows the message “All copies of «Title» are on loan.”",
+"src": [
+"s-S-EM-Loan",
+"s-S-UC002-A1",
+"s-S-UC002-BR001"
+],
+"title": "Sources: Entity model, LOAN; UC-002, A1: No Copy Available; UC-002, BR-001: Available Copy"
+},
+{
+"id": "n-31",
+"text": "Two loans in the state «Active» never have the same «Book» and the same «Member». If the action breaks this rule, it changes nothing, and the application shows the message “You already have «Title» at home.”",
+"src": [
+"s-S-EM-Loan",
+"s-S-UC002-A2",
+"s-S-UC002-BR002"
+],
+"title": "Sources: Entity model, LOAN; UC-002, A2: Book Already Borrowed; UC-002, BR-002: One Loan per Book"
+},
+{
+"id": "n-32",
+"text": "There are never more than 5 loans in the state «Active» with the same «Member». If the action breaks this rule, it changes nothing, and the application shows the message “You have four books at home. Return one before you borrow another.”",
+"src": [
+"s-S-UC002-A3",
+"s-S-UC002-BR003"
+],
+"title": "Sources: UC-002, A3: Loan Limit Reached; UC-002, BR-003: Loan Limit"
+},
+{
+"id": "n-33",
+"text": "Each loan has exactly one «Book».",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-34",
+"text": "Each loan has exactly one «Member».",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-35",
+"text": "Each loan has exactly one «Borrowed». «Borrowed» is a date and a time of day, without a time zone.",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-36",
+"text": "Only a signed-in account with the role «Member» can do the action «Return».",
+"src": [
+"s-FR-004",
+"s-NFR-005",
+"s-OQ-015"
+],
+"title": "Sources: FR-004 Return Book; NFR-005 Member-Only Screens; OQ-015: Can the librarian record the return of a book for a member? (resolved in the original spec)"
+},
+{
+"id": "n-37",
+"text": "The action is for one loan in the state «Active».",
+"src": [
+"s-FR-004",
+"s-S-UC003-BR002",
+"s-S-UC003-Main"
+],
+"title": "Sources: FR-004 Return Book; UC-003, BR-002: Own loans only; UC-003, Main Success Scenario"
+},
+{
+"id": "n-38",
+"text": "A loan is in the state «Active» if it has no «Returned».",
+"src": [
+"s-S-EM-Loan",
+"s-S-Glossary-ActiveLoan"
+],
+"title": "Sources: Entity model, LOAN; Glossary, Active Loan"
+},
+{
+"id": "n-39",
+"text": "An account with the role «Member» can do the action only for the loans for which the user account of the member is this account.",
+"src": [
+"s-S-UC003-BR002"
+],
+"title": "Sources: UC-003, BR-002: Own loans only"
+},
+{
+"id": "n-40",
+"text": "The action sets the «Returned» of the loan to the date and the time of the action.",
+"src": [
+"s-S-UC003-Main"
+],
+"title": "Sources: UC-003, Main Success Scenario"
+},
+{
+"id": "n-41",
+"text": "After the change, the application shows the message “You returned «title of the book».”",
+"src": [
+"s-S-UC003-Main"
+],
+"title": "Sources: UC-003, Main Success Scenario"
+},
+{
+"id": "n-42",
+"text": "The «Returned» of a loan is never before its «Borrowed». If the action breaks this rule, it changes nothing, and the application shows the message “A book is returned after it was borrowed.”",
+"src": [
+"s-S-EM-Loan"
+],
+"title": "Sources: Entity model, LOAN"
+},
+{
+"id": "n-43",
+"text": "Only a signed-in account with the role «Member» can open the view «Return book».",
+"src": [
+"s-FR-004",
+"s-NFR-005"
+],
+"title": "Sources: FR-004 Return Book; NFR-005 Member-Only Screens"
+},
+{
+"id": "n-44",
+"text": "For an account with the role «Member», the view shows only the loans for which the user account of the member is this account.",
+"src": [
+"s-S-UC003-BR002"
+],
+"title": "Sources: UC-003, BR-002: Own loans only"
+},
+{
+"id": "n-45",
+"text": "The view shows only the loans in the state «Active».",
+"src": [
+"s-S-UC003-Main"
+],
+"title": "Sources: UC-003, Main Success Scenario"
+},
+{
+"id": "n-46",
+"text": "A loan is in the state «Active» if it has no «Returned».",
+"src": [
+"s-S-EM-Loan",
+"s-S-Glossary-ActiveLoan"
+],
+"title": "Sources: Entity model, LOAN; Glossary, Active Loan"
+},
+{
+"id": "n-47",
+"text": "Each row of the view shows one loan. The row shows these values, in this sequence: «Title» (title of the book), «Author» (author of the book) and «Borrowed».",
+"src": [
+"s-S-ReturnBookView",
+"s-S-UC003-Main"
+],
+"title": "Sources: ReturnBookView, the format of the borrow date; UC-003, Main Success Scenario"
+},
+{
+"id": "n-48",
+"text": "The view sorts the rows by «Borrowed», from the earliest to the latest. ",
+"src": [
+"s-S-LoanOrder"
+],
+"title": "Sources: LoanRepository, the order of the active loans"
+},
+{
+"id": "n-49",
+"text": "If the account can see no loan, the view shows the text “You have no books at home.” instead of the rows.",
+"src": [
+"s-S-UC003-A1"
+],
+"title": "Sources: UC-003, A1: No active loan"
+},
+{
+"id": "n-50",
+"text": "On each row, the view offers the action «Return» for the loan of the row, but only to an account with the role «Member».",
+"src": [
+"s-FR-004",
+"s-S-UC003-Main"
+],
+"title": "Sources: FR-004 Return Book; UC-003, Main Success Scenario"
+},
+{
+"id": "n-52",
+"text": "A loan has zero or one «Returned». «Returned» is a date and a time of day, without a time zone.",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-53",
+"text": "Only a signed-in account with the role «Librarian» or «Member» can open the view «Catalog».",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-NFR-003"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; NFR-003 Sign-In Required"
+},
+{
+"id": "n-54",
+"text": "For an account with the role «Librarian», the view shows all the books.",
+"src": [
+"s-FR-007"
+],
+"title": "Sources: FR-007 Librarian Search"
+},
+{
+"id": "n-55",
+"text": "The user can enter a search text. The view ignores the spaces at the start and at the end of the search text.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-56",
+"text": "If the search text is then empty, the view shows all the books that the account can see.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-57",
+"text": "If not, the view shows only the books for which the title, the author or the ISBN contains the search text. For this comparison, an upper-case letter and its lower-case letter are equal.  ",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-OQ-001",
+"s-OQ-011",
+"s-S-UC001-A3",
+"s-S-UC001-BR001",
+"s-S-UC001-BR002"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; OQ-001: By which fields can the catalog be searched? (open in the original spec); OQ-011: How does a search term match a book? (open in the original spec); UC-001, A3: Search Term Cleared; UC-001, BR-001: Search Match; UC-001, BR-002: Empty Search Term"
+},
+{
+"id": "n-58",
+"text": "Only a signed-in account with the role «Librarian» or «Member» can open the view «Catalog».",
+"src": [
+"s-FR-001",
+"s-FR-007",
+"s-NFR-003"
+],
+"title": "Sources: FR-001 Search Catalog; FR-007 Librarian Search; NFR-003 Sign-In Required"
+},
+{
+"id": "n-59",
+"text": "Each loan has exactly one «Book».",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-60",
+"text": "Each loan has exactly one «Member».",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-61",
+"text": "Each loan has exactly one «Borrowed». «Borrowed» is a date and a time of day, without a time zone.",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+},
+{
+"id": "n-62",
+"text": "A loan has zero or one «Returned». «Returned» is a date and a time of day, without a time zone.",
+"src": [
+"s-NFR-007",
+"s-S-EM-Loan"
+],
+"title": "Sources: NFR-007 Loan Traceability; Entity model, LOAN"
+}
+]

@@ -1,0 +1,24 @@
+{
+ "Z": {
+  "Z1": "limit message says four books",
+  "Z2": "ISBN has 10 digits",
+  "Z3": "third sort value (ISBN) is missing",
+  "Z4": "librarian can borrow too"
+ },
+ "X": {
+  "X1": "loan limit is 6",
+  "X2": "search does not look in the ISBN",
+  "X3": "rule missing: one active loan for the same book",
+  "X4": "librarian can return too",
+  "X5": "other text when no book matches",
+  "X6": "available copies: returned loans count too"
+ },
+ "Y": {
+  "Y1": "catalog sorted by author first",
+  "Y2": "author order does not ignore case",
+  "Y3": "title has at most 100 characters",
+  "Y4": "return page shows returned loans too",
+  "Y5": "borrowing stores only the date",
+  "Y6": "rule missing: ISBN is unique"
+ }
+}

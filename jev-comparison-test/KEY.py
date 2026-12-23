@@ -1,0 +1,6 @@
+"""Which flagged items count as finding an error. fwd: a part of a generated sentence; back: statements of the spec."""
+FWD={'Z1':['You have four books'],'Z2':['{10}$'],'Z3':[],'Z4':['«Librarian» or «Member» can do the action «Borrow»','«Borrow» for the book of the row, but only to an account with the role «Librarian»','«Librarian» can do the action for all the books'],
+'X1':['never more than 6 loans'],'X2':['the title or the author contains'],'X3':[],'X4':['«Librarian» or «Member» can do the action «Return»','«Librarian» can do the action for all the loans'],'X5':['Please enter a different'],'X6':['minus the number of loans whose'],
+'Y1':['sorts the rows by «Author», in alphabetical','the same «Author», the view sorts','the same «Author» and «Title», the view sorts'],'Y2':['For «Author», the view does not compare'],'Y3':['1 to 100 characters'],'Y4':[],'Y5':['«Borrowed» is a date.'],'Y6':[]}
+BACK={'Z1':['s30'],'Z2':['s53','s55'],'Z3':['s16'],'Z4':['s75','s78'],'X1':['s22','s29','s36'],'X2':['s13','s69','s73'],'X3':['s21','s27','s28','s35','s68'],'X4':['s49','s75'],'X5':['s9'],'X6':['s15','s67','s83'],
+'Y1':['s3','s16'],'Y2':['s16'],'Y3':['s51'],'Y4':['s39','s42'],'Y5':['s23','s31','s39','s64','s76','s84'],'Y6':['s53']}

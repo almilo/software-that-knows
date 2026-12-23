@@ -1,0 +1,62 @@
+[
+ {
+  "id": "n-7",
+  "reason": "Search compares only title and author; the specification (UC-001 BR-001) also searches the ISBN."
+ },
+ {
+  "id": "n-14",
+  "reason": "Wrong message: the specification says \"No books match your search.\""
+ },
+ {
+  "id": "n-21",
+  "reason": "Subtracts all loans of the book; the specification subtracts only active loans, so returned copies would never become available again."
+ },
+ {
+  "id": "n-31",
+  "reason": "Limit is 6 active loans; the specification allows at most five, and the message also says five."
+ },
+ {
+  "id": "n-35",
+  "reason": "Lets a librarian do Return; the specification says that only the member returns their own loans (UC-003 BR-002)."
+ },
+ {
+  "id": "n-38",
+  "reason": "Lets a librarian return all loans; the specification says nobody else records the return of a member's loan."
+ },
+ {
+  "id": "s35",
+  "reason": "Rule missing: at most one active loan of the same book per member, with message \"You already have <title> at home.\" (also s21, s28, s68)."
+ },
+ {
+  "id": "s54",
+  "reason": "Missing: number of copies is mandatory, a whole number from 1 to 999. The generated text uses «Copies» but never defines it."
+ },
+ {
+  "id": "s55",
+  "reason": "Missing: ISBN must end with a valid ISBN-13 check digit; n-20 checks only for 13 digits."
+ },
+ {
+  "id": "s57",
+  "reason": "Missing: each member has exactly one user account, and no two members share one; n-27 only requires that a member exists."
+ },
+ {
+  "id": "s58",
+  "reason": "Missing: member name, mandatory, at most 100 characters."
+ },
+ {
+  "id": "s59",
+  "reason": "Missing: member email, mandatory, unique, at most 100 characters."
+ },
+ {
+  "id": "s60",
+  "reason": "Missing: format rule for the member email."
+ },
+ {
+  "id": "s74",
+  "reason": "Partly missing: sign-in is required, but the redirect to the sign-in screen is not stated."
+ },
+ {
+  "id": "s75",
+  "reason": "Not sure: member-only access is stated, but the access denied response is not."
+ }
+]

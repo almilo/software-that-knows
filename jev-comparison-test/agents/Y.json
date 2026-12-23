@@ -1,0 +1,94 @@
+[
+ {
+  "id": "n-8",
+  "reason": "Wrong first sort key: the specification sorts by title first (s3, s16), not by author."
+ },
+ {
+  "id": "n-9",
+  "reason": "Sort keys swapped: author must order books with the same title, not title order books with the same author (s16)."
+ },
+ {
+  "id": "n-11",
+  "reason": "Ignoring case is stated only for author. The specification requires it for title too: titles differing only in case are the same (s16)."
+ },
+ {
+  "id": "n-12",
+  "reason": "Not sure: the specification says only \"alphabetical order\"; it names no collation or accent rule."
+ },
+ {
+  "id": "n-18",
+  "reason": "Maximum title length is 100 here; the specification says 200 (s51)."
+ },
+ {
+  "id": "n-20",
+  "reason": "Check digit rule is missing: the ISBN must end with a valid ISBN-13 check digit (s55); the expression accepts any 13 digits."
+ },
+ {
+  "id": "s53",
+  "reason": "Missing rule: the ISBN is unique. No generated sentence says that two books cannot have the same ISBN."
+ },
+ {
+  "id": "s54",
+  "reason": "Missing rule: copies is mandatory, a whole number from 1 to 999. The generated text only uses \u00abCopies\u00bb in a calculation."
+ },
+ {
+  "id": "n-35",
+  "reason": "Borrowed is only a date here; the specification requires date and time (s64, s39, s76). It also contradicts n-28."
+ },
+ {
+  "id": "n-44",
+  "reason": "Shows all loans of the member, also returned ones; the specification shows only active loans (s39, s42)."
+ },
+ {
+  "id": "n-47",
+  "reason": "Message appears only if the member has no loan at all; the specification shows it when there is no active loan (s43, s44)."
+ },
+ {
+  "id": "n-46",
+  "reason": "Not sure: the specification gives no sort order for the loans on the return screen."
+ },
+ {
+  "id": "n-42",
+  "reason": "The rule agrees (s66), but the message text is not in the specification."
+ },
+ {
+  "id": "s24",
+  "reason": "After borrowing, the system also shows the new available copies; the generated text states only the message."
+ },
+ {
+  "id": "s42",
+  "reason": "After the return, the list without the returned book must be shown; not stated, and n-44 would keep the returned loan."
+ },
+ {
+  "id": "s57",
+  "reason": "Missing rule: each member has exactly one user account, and no two members share one. n-27 only requires that a member exists."
+ },
+ {
+  "id": "s58",
+  "reason": "Missing: member name, mandatory, maximum 100 characters."
+ },
+ {
+  "id": "s59",
+  "reason": "Missing: member email, mandatory, unique, maximum 100 characters."
+ },
+ {
+  "id": "s60",
+  "reason": "Missing: format rule of the member email."
+ },
+ {
+  "id": "s74",
+  "reason": "Redirect to the sign-in screen for a request without a signed-in account is not stated; only the access restriction is."
+ },
+ {
+  "id": "s75",
+  "reason": "Access denied response for other roles is not stated; only the role restriction is. My Loans screen is absent."
+ },
+ {
+  "id": "s52",
+  "reason": "Not sure: the convention that several authors are separated by commas is not in the generated text."
+ },
+ {
+  "id": "s20",
+  "reason": "Not sure: the order of the checks (copies, same book, limit) is not stated; it decides the message when several rules fail."
+ }
+]

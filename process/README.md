@@ -48,7 +48,7 @@ So the risk is in one place, and three things control it:
 
 - **Links:** each part of the model names its sentence. A part without a source is refused.
 - **Questions:** the agent writes down each guess. A guess that nobody sees is the largest risk.
-- **Read back:** a program writes the model as plain sentences. A person compares them with the spec.
+- **Read back:** a program writes the model as plain sentences. An agent compares them with the spec in both directions, and a person reads only the differences. In [test 3](../jev-comparison-test/README.md) this left 38 of 263 items to read, with all 12 known errors.
 
 **More agents are not a control.** In the test, three agents made the same guess for each of the 12 errors. Agreement between agents does not show that they are right.
 

@@ -114,10 +114,11 @@ public class Rules {
     var others=in.listSubjectsWithProperty(RDF.type,OWL.Class).toList().stream().filter(c->c.isURIResource()&&!kinds().contains(c)&&!c.hasProperty(RDFS.subClassOf,in.createResource(ACT+"Activity"))).sorted(Comparator.comparing(Resource::getURI)).toList();
     for(var o:others){ b.append("\n## "+label(o)+"\n\nThe model says nothing more about "+a(o)+".\n"); for(var d:all(o,OWL.disjointWith)) b.append("\nNobody is "+a(o)+" and "+a(d.asResource())+" at the same time.\n"); }
     b.append("\n## What people do\n");
-    for(var x:in.listSubjectsWithProperty(RDFS.subClassOf,in.createResource(ACT+"Activity")).toList().stream().sorted(Comparator.comparing(Resource::getURI)).toList()){ var kind=get(x,act("object")).asResource(); b.append("\n**"+label(x)+"**"+sources(x)+"\n\n");
+    for(var x:in.listSubjectsWithProperty(RDFS.subClassOf,in.createResource(ACT+"Activity")).toList().stream().sorted(Comparator.comparing(Resource::getURI)).toList()){ var kind=x.hasProperty(act("object"))?get(x,act("object")).asResource():null; b.append("\n**"+label(x)+"**"+sources(x)+"\n\n");
       var who=cap(all(x,act("performer")).stream().map(w->a(w.asResource())).collect(Collectors.joining(" or "))); if(who.isEmpty()) throw new Gap(x.getLocalName()+" has no performer");
       boolean look=Stream.of("begins","ends","changes").noneMatch(n->x.hasProperty(act(n)));
-      b.append(look?"- "+who+" looks at the "+many(kind)+state(x,act("objectIs"),kind,true)+". Nothing changes.\n":"- "+who+" does this to "+a(kind)+".\n");
+      if(kind==null&&!x.hasProperty(act("begins"))) throw new Gap(x.getLocalName()+" has no object and begins nothing");
+      b.append(kind==null?"- "+who+" does this.\n":look?"- "+who+" looks at the "+many(kind)+state(x,act("objectIs"),kind,true)+". Nothing changes.\n":"- "+who+" does this to "+a(kind)+".\n");
       for(var o:all(x,act("performerIs"))) b.append("- Only the person who is "+name(kind,o.asResource())+" of the "+noun(kind)+" can do it.\n");
       for(var o:all(x,act("begins"))) b.append("- "+cap(a(o.asResource()))+" begins.\n"); for(var o:all(x,act("ends"))) b.append("- The "+noun(o.asResource())+" ends. It stays as history.\n");
       if(x.hasProperty(act("changes"))) b.append("- "+and(all(x,act("changes")).stream().map(o->name(kind,o.asResource())).toList())+" can change. The rest stays.\n"); }

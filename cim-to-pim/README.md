@@ -74,6 +74,12 @@ the whole domain model as text, for a person who does not read Turtle.
 - On 250 random data sets for each model, each generated query finds the same things as the query that a person wrote.
 - Without any one statement of the model the text is different, except for those in [`test/hidden.txt`](test/hidden.txt).
 
+## A domain that the generators had not seen
+
+[`gym/`](gym/requirements.md): classes, bookings, trainers. The requirements, the expected results and a prediction came
+first, and the programs were frozen. Of 16 requirements, 10 work with the terms, 4 with a query by hand and 2 not. In React +
+Bun, 9 run. What is missing most: a comparison with a value of another thing, durations, and "what has not started yet".
+
 ## The vocabulary, and PROV-O
 
 [`vocabulary/activity.ttl`](vocabulary/activity.ttl) has the terms of an activity. Most of them exist in
@@ -113,7 +119,7 @@ so it does not tell the performer from the object.
 - Register Owner accepts a name of only spaces, and Book Visit does not offer today as its date.
 - An edit form starts empty: `app:` has no term for the current value. The generators of the stacks do not accept these edit actions yet.
 - A message depends on the rule only. A librarian who changes a title can read a text that is for a member.
-- The terms for the rules were made with these eleven rules in view. Another domain can need more terms, or a query.
+- The terms for the rules were made with these eleven rules in view. The gym needs a query for 4 of its 6 rules.
 - The text is correct but stiff ("Returned of a loan is not before Borrowed"), only in English, and makes plurals by simple rules. A pattern stays a regular expression.
 - No person has tested yet if the text is easier to review than a specification.
 - The sources are those of the whole action, not of each statement. The generated access rules have none.

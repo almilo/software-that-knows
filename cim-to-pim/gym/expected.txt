@@ -1,0 +1,65 @@
+classes	G1
+    Name | Trainer | Start | Minutes | Free places
+    Pilates | Tina Long | 2026-12-20T10:30:00 | 60 | 4
+    Yoga | Tina Long | 2026-12-21T10:00:00 | 60 | 1
+    Spinning | Max Stone | 2026-12-21T18:00:00 | 60 | 0
+    Stretching | Tina Long | 2026-12-22T10:00:00 | 45 | 4
+    Dance | Max Stone | 2026-12-23T10:00:00 | 60 | 5
+book	G2
+    DONE: You booked Dance.
+full	G3
+    REFUSED: Spinning is full.
+last_place	G3
+    DONE: You booked Yoga.
+    REFUSED: Yoga is full.
+twice	G4
+    REFUSED: You have already booked Pilates.
+again_after_cancel	G4
+    DONE: You booked Yoga.
+fourth	G5
+    REFUSED: You already have three bookings.
+old_ones_do_not_count	G5
+    DONE: You booked Dance.
+started	G6
+    REFUSED: Boxing has started.
+cancel	G7
+    DONE: You cancelled Yoga.
+cancel_of_another	G7
+    NOT_FOUND
+too_late	G8
+    REFUSED: It is too late to cancel Pilates.
+my_bookings	G9
+    Name | Start | Booked
+    Yoga | 2026-12-21T10:00:00 | 2026-12-15T09:00:00
+    Spinning | 2026-12-21T18:00:00 | 2026-12-15T09:01:00
+    Stretching | 2026-12-22T10:00:00 | 2026-12-15T09:02:00
+participants	G10
+    Name | Start | Member | Booked
+    Spinning | 2026-12-21T18:00:00 | Bo Hart | 2026-12-15T09:01:00
+add	G11
+    DONE: You added Rowing.
+add_not_for_members	G11
+    DENIED
+fewer_places	G12
+    DONE: Saved: Yoga.
+    REFUSED: Yoga is full.
+    Places: Data value 0 is not greater than or equal to 1
+fewer_places_than_bookings	G12
+    DONE: You booked Yoga.
+    REFUSED: Yoga is full.
+two_at_once	G13
+    REFUSED: The trainer has another class at that time.
+    DONE: You added Rowing.
+    DONE: You added Rowing.
+register	G14
+    DONE: You registered Eve Lake.
+    REFUSED
+    Email: Another member already has this email address.
+find_member	G15
+    Name | Email
+    Bo Hart | bo@example.com
+    Name | Email
+    Dee Marsh | dee@example.com
+cancel_makes_free	G16
+    DONE: You cancelled Spinning.
+    DONE: You booked Spinning.

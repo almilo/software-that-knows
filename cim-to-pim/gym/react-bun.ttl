@@ -1,0 +1,5 @@
+@prefix map: <https://example.org/map#> .
+@prefix gym: <https://example.org/gym#> .
+gym: map:sequenceStart 1000 .
+gym:Account map:signIn gym:username .
+gym:password map:column "password_hash" .

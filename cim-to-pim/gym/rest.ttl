@@ -1,0 +1,32 @@
+# The rest of the application model, by hand: the account, the packages and the use cases.
+@prefix app:  <https://example.org/app#> .
+@prefix gym:  <https://example.org/gym#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+gym: a owl:Ontology ; rdfs:label "Gym" ; owl:imports app: ; app:collation app:unicodeRoot ; app:dateTimePattern "yyyy-MM-dd HH:mm" ;
+  sh:declare [ sh:prefix "gym" ; sh:namespace "https://example.org/gym#"^^xsd:anyURI ] .
+gym:classes a app:Feature ; rdfs:label "classes" . gym:people a app:Feature ; rdfs:label "people" .
+gym:Account a app:External ; rdfs:label "User account"@en .
+gym:AccountShape a sh:NodeShape ; sh:targetClass gym:Account ; sh:property
+    [ sh:path gym:username ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 60 ; sh:order 1 ; sh:name "Username"@en ] ,
+    [ sh:path gym:username ; app:unique true ; sh:message "This username is already taken."@en ] ,
+    [ sh:path gym:password ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:order 2 ; sh:name "Password"@en ] ,
+    [ sh:path gym:role ; sh:in ( gym:memberRole gym:trainerRole gym:receptionistRole ) ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Role"@en ] .
+gym:password a app:Secret .
+# A new member has no account yet: the requirements do not say who makes it.
+gym:MemberShape sh:property [ sh:path gym:account ; sh:class gym:Account ; sh:maxCount 1 ; sh:order 9 ; sh:name "User account"@en ] .
+gym:TrainerShape sh:property [ sh:path gym:trainerAccount ; sh:class gym:Account ; sh:maxCount 1 ; sh:order 9 ; sh:name "User account"@en ] .
+gym:memberRole app:code "MEMBER" . gym:trainerRole app:code "TRAINER" . gym:receptionistRole app:code "RECEPTIONIST" .
+gym:Member app:feature gym:people . gym:Trainer app:feature gym:people . gym:GymClass app:feature gym:classes . gym:Booking app:feature gym:classes .
+gym:BookClass app:feature gym:classes . gym:CancelBooking app:feature gym:classes . gym:AddClass app:feature gym:classes . gym:ChangePlaces app:feature gym:classes . gym:RegisterMember app:feature gym:people .
+gym:Classes app:feature gym:classes . gym:MyBookings app:feature gym:classes . gym:Members app:feature gym:people .
+gym:UC001 a app:UseCase ; app:id "UC-001" ; rdfs:label "Look at the classes"@en ; app:view gym:Classes .
+gym:UC002 a app:UseCase ; app:id "UC-002" ; rdfs:label "Book a class"@en ; app:action gym:BookClass .
+gym:UC003 a app:UseCase ; app:id "UC-003" ; rdfs:label "Cancel a booking"@en ; app:view gym:MyBookings ; app:action gym:CancelBooking .
+gym:UC005 a app:UseCase ; app:id "UC-005" ; rdfs:label "Plan the classes"@en ; app:action gym:AddClass , gym:ChangePlaces .
+gym:UC006 a app:UseCase ; app:id "UC-006" ; rdfs:label "Manage the members"@en ; app:action gym:RegisterMember .
+gym:UC007 a app:UseCase ; app:id "UC-007" ; rdfs:label "Find a member"@en ; app:view gym:Members .
+# UC-004, the participants of a class, has no page: the generator cannot make it (G10).
+gym:UC004 a app:UseCase ; app:id "UC-004" ; rdfs:label "See the participants"@en .

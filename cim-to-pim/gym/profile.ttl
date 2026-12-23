@@ -1,0 +1,21 @@
+@prefix prf: <https://example.org/profile#> .
+@prefix gym: <https://example.org/gym#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+gym: a prf:Application ; prf:account gym:Account ; prf:roleProperty gym:role ; prf:accountLink gym:account .
+gym:Member prf:role gym:memberRole . gym:Trainer prf:role gym:trainerRole . gym:Receptionist prf:role gym:receptionistRole .
+gym:BookingAPlace prf:action gym:BookClass ; prf:confirmation "You booked {className}."@en .
+gym:Cancelling prf:action gym:CancelBooking ; prf:confirmation "You cancelled {gymClass.className}."@en .
+gym:Planning prf:action gym:AddClass ; prf:confirmation "You added {new.className}."@en .
+gym:Resizing prf:action gym:ChangePlaces ; prf:confirmation "Saved: {className}."@en .
+gym:Registering prf:action gym:RegisterMember ; prf:confirmation "You registered {new.name}."@en .
+gym:EnoughPlaces sh:message "{?className} is full."@en .
+gym:OneBookingPerClass sh:message "You have already booked {?className}."@en .
+gym:ThreeBookings sh:message "You already have three bookings."@en .
+gym:BeforeTheStart sh:message "{?className} has started."@en .
+gym:CancelInTime sh:message "It is too late to cancel {?className}."@en .
+gym:OneClassAtATime sh:message "The trainer has another class at that time."@en .
+gym:email prf:takenMessage "Another member already has this email address."@en .
+gym:Classes prf:viewOf gym:LookingAtClasses ; rdfs:label "Classes"@en ; prf:emptyText "There are no classes."@en ; prf:noMatchText "No classes match your search."@en .
+gym:MyBookings prf:viewOf gym:Cancelling ; rdfs:label "My bookings"@en ; prf:emptyText "You have no bookings."@en .
+gym:Members prf:viewOf gym:FindingMembers ; rdfs:label "Members"@en ; prf:emptyText "There are no members."@en ; prf:noMatchText "No members match your search."@en .

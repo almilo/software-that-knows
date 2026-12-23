@@ -1,0 +1,19 @@
+# Generated from the rules of the domain model. Do not edit.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/gym#GymClassShape> sh:rule <https://example.org/gym#FreePlacesRule> .
+<https://example.org/gym#FreePlacesRule> a sh:SPARQLRule ; sh:order 1 ;
+  rdfs:comment "Free places of a class is Places minus the number of its bookings that are not cancelled."@en ;
+  sh:construct "CONSTRUCT { $this <https://example.org/gym#freePlaces> ?result } WHERE { $this <https://example.org/gym#places> ?from . { SELECT (COUNT(?one) AS ?number) WHERE { ?one <https://example.org/gym#gymClass> $this FILTER NOT EXISTS { ?one <https://example.org/gym#cancelledAt> ?time } } } BIND (?from - ?number AS ?result) }" .
+
+<https://example.org/gym#GymClassShape> sh:sparql <https://example.org/gym#EnoughPlaces> .
+<https://example.org/gym#EnoughPlaces> a sh:SPARQLConstraint ;
+  rdfs:comment "Free places of a class is 0 or more."@en ;
+  sh:select "SELECT $this ?className ?startsAt WHERE { $this <https://example.org/gym#freePlaces> ?value . $this <https://example.org/gym#className> ?className . $this <https://example.org/gym#startsAt> ?startsAt . FILTER (?value < 0) }" .
+
+<https://example.org/gym#BookingShape> sh:sparql <https://example.org/gym#OneBookingPerClass> .
+<https://example.org/gym#OneBookingPerClass> a sh:SPARQLConstraint ;
+  rdfs:comment "For the same Member and the same Class, there is at most 1 booking that is not cancelled."@en ;
+  sh:select "SELECT $this ?className ?name ?startsAt WHERE { $this <https://example.org/gym#member> ?v0 . $this <https://example.org/gym#gymClass> ?v1 . ?other <https://example.org/gym#member> ?v0 . ?other <https://example.org/gym#gymClass> ?v1 . FILTER (?other != $this) FILTER NOT EXISTS { $this <https://example.org/gym#cancelledAt> ?time } FILTER NOT EXISTS { ?other <https://example.org/gym#cancelledAt> ?otherTime } $this <https://example.org/gym#gymClass>/<https://example.org/gym#className> ?className . $this <https://example.org/gym#member>/<https://example.org/gym#name> ?name . $this <https://example.org/gym#gymClass>/<https://example.org/gym#startsAt> ?startsAt . }" .
+

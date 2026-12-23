@@ -83,6 +83,14 @@ cat "$domain/model/scenarios.ttl" test/models/library-views-scenarios.ttl > "$ex
 run test/Expected.java "$v" "$extended/book-library.ttl" "$domain/data/tutorial-data.ttl" test/models/library-views-scenarios.ttl > "$work/more-rows.txt" || true
 same "the rows of more views: as recorded (test/more-views-rows.txt)" test/more-views-rows.txt "$work/more-rows.txt"
 
+echo "== The gym: a domain that the generators had not seen"
+run Rules.java rules "$work/gym-rules.ttl" gym/cim.ttl; same "gym/rules.ttl is up to date" gym/rules.ttl "$work/gym-rules.ttl"
+run Rules.java text "$work/gym-domain.md" gym/cim.ttl; same "gym/domain.md is up to date" gym/domain.md "$work/gym-domain.md"
+run Generate.java "$work/gym-pim.ttl" vocabulary/activity.ttl gym/cim.ttl gym/rules.ttl gym/profile.ttl > "$work/gym.log"; same "gym/pim.ttl is up to date" gym/pim.ttl "$work/gym-pim.ttl"
+for f in cim rules pim rest; do cat "gym/$f.ttl"; echo; done > "$work/gym-model.ttl"
+run gym/Compare.java "$v" "$work/gym-model.ttl" gym/data.ttl gym/scenarios.ttl gym/expected.txt > "$work/gym.txt" || true
+expect "Scenarios of the gym" 20 "$work/gym.txt" "G1 classes" "G10 participants"
+
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
 run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"

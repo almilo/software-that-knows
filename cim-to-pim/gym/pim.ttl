@@ -1,0 +1,75 @@
+# Generated. Do not edit.
+@prefix app: <https://example.org/app#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+<https://example.org/gym#> a owl:Ontology ; app:accountClass <https://example.org/gym#Account> ; app:roleProperty <https://example.org/gym#role> .
+<https://example.org/gym#Account> a app:External .
+<https://example.org/gym#memberRole> a app:Role ; rdfs:label "Member"@en .
+<https://example.org/gym#receptionistRole> a app:Role ; rdfs:label "Receptionist"@en .
+<https://example.org/gym#trainerRole> a app:Role ; rdfs:label "Trainer"@en .
+<https://example.org/gym#Booking> a app:Entity .
+<https://example.org/gym#GymClass> a app:Entity .
+<https://example.org/gym#Member> a app:Entity .
+<https://example.org/gym#Trainer> a app:Entity .
+<https://example.org/gym#freePlaces> a app:Derived .
+<https://example.org/gym#BeforeTheStart> sh:message "{?className} has started."@en .
+<https://example.org/gym#CancelInTime> sh:message "It is too late to cancel {?className}."@en .
+<https://example.org/gym#EnoughPlaces> sh:message "{?className} is full."@en .
+<https://example.org/gym#OneBookingPerClass> sh:message "You have already booked {?className}."@en .
+<https://example.org/gym#OneClassAtATime> sh:message "The trainer has another class at that time."@en .
+<https://example.org/gym#ThreeBookings> sh:message "You already have three bookings."@en .
+<https://example.org/gym#BookClass> a app:Action ; rdfs:label "Book"@en ; app:actor <https://example.org/gym#memberRole> ;
+  app:target <https://example.org/gym#GymClass> ;
+  app:precondition [ sh:ask "ASK { ?performer <https://example.org/gym#account> $account }" ] ;
+  app:creates [ app:variable "new" ; app:class <https://example.org/gym#Booking> ] ;
+  app:effect "INSERT { $new a <https://example.org/gym#Booking> ; <https://example.org/gym#bookedAt> $now ; <https://example.org/gym#gymClass> $this ; <https://example.org/gym#member> ?performer } WHERE { ?performer <https://example.org/gym#account> $account . }" ;
+  app:confirmation [ rdfs:label "You booked {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/gym#className> ?v0 . }" ] .
+<https://example.org/gym#CancelBooking> a app:Action ; rdfs:label "Cancel"@en ; app:actor <https://example.org/gym#memberRole> ;
+  app:target <https://example.org/gym#Booking> ;
+  app:precondition [ sh:ask "ASK { ?performer <https://example.org/gym#account> $account }" ] ;
+  app:inState <https://example.org/gym#Booking.notEnded> ;
+  app:effect "INSERT { $this <https://example.org/gym#cancelledAt> $now } WHERE {  }" ;
+  app:confirmation [ rdfs:label "You cancelled {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/gym#gymClass>/<https://example.org/gym#className> ?v0 . }" ] .
+<https://example.org/gym#AddClass> a app:Action ; rdfs:label "Add class"@en ; app:actor <https://example.org/gym#receptionistRole> ;
+  app:input ( <https://example.org/gym#className> <https://example.org/gym#minutes> <https://example.org/gym#places> <https://example.org/gym#startsAt> <https://example.org/gym#trainer> ) ;
+  app:creates [ app:variable "new" ; app:class <https://example.org/gym#GymClass> ] ;
+  app:effect "INSERT { $new a <https://example.org/gym#GymClass> ; <https://example.org/gym#className> $className ; <https://example.org/gym#minutes> $minutes ; <https://example.org/gym#places> $places ; <https://example.org/gym#startsAt> $startsAt ; <https://example.org/gym#trainer> $trainer } WHERE {  }" ;
+  app:confirmation [ rdfs:label "You added {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $new <https://example.org/gym#className> ?v0 . }" ] .
+<https://example.org/gym#RegisterMember> a app:Action ; rdfs:label "Register member"@en ; app:actor <https://example.org/gym#receptionistRole> ;
+  app:input ( <https://example.org/gym#email> <https://example.org/gym#name> ) ;
+  app:creates [ app:variable "new" ; app:class <https://example.org/gym#Member> ] ;
+  app:effect "INSERT { $new a <https://example.org/gym#Member> ; <https://example.org/gym#email> $email ; <https://example.org/gym#name> $name } WHERE {  }" ;
+  app:confirmation [ rdfs:label "You registered {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $new <https://example.org/gym#name> ?v0 . }" ] .
+<https://example.org/gym#ChangePlaces> a app:Action ; rdfs:label "Change places"@en ; app:actor <https://example.org/gym#receptionistRole> ;
+  app:target <https://example.org/gym#GymClass> ;
+  app:input ( <https://example.org/gym#places> ) ;
+  app:effect "DELETE { $this <https://example.org/gym#places> ?old0 . } INSERT { $this <https://example.org/gym#places> $places } WHERE { $this <https://example.org/gym#places> ?old0 . }" ;
+  app:confirmation [ rdfs:label "Saved: {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/gym#className> ?v0 . }" ] .
+<https://example.org/gym#Classes> a app:View ; rdfs:label "Classes"@en ; app:shows <https://example.org/gym#GymClass> ; app:actor <https://example.org/gym#memberRole> ; app:actor <https://example.org/gym#receptionistRole> ; app:actor <https://example.org/gym#trainerRole> ;
+  app:column ( [ sh:path <https://example.org/gym#className> ] [ sh:path ( <https://example.org/gym#trainer> <https://example.org/gym#trainerName> ) ; sh:name "Trainer"@en ] [ sh:path <https://example.org/gym#startsAt> ] [ sh:path <https://example.org/gym#minutes> ] [ sh:path <https://example.org/gym#freePlaces> ] ) ;
+  app:orderBy ( [ sh:path <https://example.org/gym#className> ; app:ignoreCase true ] [ sh:path <https://example.org/gym#startsAt> ] ) ;
+  app:searchOn ( <https://example.org/gym#className> ) ; app:noMatchText "No classes match your search."@en ;
+  app:emptyText "There are no classes."@en ;
+  app:rowAction <https://example.org/gym#BookClass> ;
+  app:rowAction <https://example.org/gym#ChangePlaces> .
+<https://example.org/gym#Members> a app:View ; rdfs:label "Members"@en ; app:shows <https://example.org/gym#Member> ; app:actor <https://example.org/gym#receptionistRole> ;
+  app:column ( [ sh:path <https://example.org/gym#name> ] [ sh:path <https://example.org/gym#email> ] ) ;
+  app:orderBy ( [ sh:path <https://example.org/gym#name> ; app:ignoreCase true ] [ sh:path <https://example.org/gym#email> ] ) ;
+  app:searchOn ( <https://example.org/gym#name> <https://example.org/gym#email> ) ; app:noMatchText "No members match your search."@en ;
+  app:emptyText "There are no members."@en .
+<https://example.org/gym#MyBookings> a app:View ; rdfs:label "My bookings"@en ; app:shows <https://example.org/gym#Booking> ; app:actor <https://example.org/gym#memberRole> ;
+  app:inState <https://example.org/gym#Booking.notEnded> ;
+  app:column ( [ sh:path ( <https://example.org/gym#gymClass> <https://example.org/gym#className> ) ; sh:name "Name"@en ] [ sh:path ( <https://example.org/gym#gymClass> <https://example.org/gym#startsAt> ) ; sh:name "Start"@en ] [ sh:path <https://example.org/gym#bookedAt> ] ) ;
+  app:orderBy ( [ sh:path <https://example.org/gym#bookedAt> ] ) ;
+  app:emptyText "You have no bookings."@en ;
+  app:rowAction <https://example.org/gym#CancelBooking> .
+<https://example.org/gym#MemberShape> sh:property [ sh:path <https://example.org/gym#email> ; app:unique true ; sh:message "Another member already has this email address."@en ] .
+<https://example.org/gym#GymClassShape> app:readableBy [ app:role <https://example.org/gym#memberRole> ] .
+<https://example.org/gym#BookingShape> app:readableBy [ app:role <https://example.org/gym#memberRole> ; app:when [ sh:ask "ASK { $this <https://example.org/gym#member>/<https://example.org/gym#account> $account }" ] ] .
+<https://example.org/gym#GymClassShape> app:readableBy [ app:role <https://example.org/gym#receptionistRole> ] .
+<https://example.org/gym#GymClassShape> app:readableBy [ app:role <https://example.org/gym#trainerRole> ] .
+<https://example.org/gym#MemberShape> app:readableBy [ app:role <https://example.org/gym#receptionistRole> ] .
+<https://example.org/gym#Booking.notEnded> a app:State ; rdfs:label "Not cancelled"@en ; app:stateOf <https://example.org/gym#Booking> ; app:condition [ sh:ask "ASK { FILTER NOT EXISTS { $this <https://example.org/gym#cancelledAt> ?time } }" ] .
+<https://example.org/gym#Trainer> app:displayedBy <https://example.org/gym#trainerName> .

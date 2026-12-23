@@ -95,6 +95,14 @@ expect "Scenarios of the gym" 21 "$work/gym.txt" "G10 participants"
 run test/SameRules.java gym/cim.ttl test/models/gym-rules-by-hand.ttl gym/rules.ttl > "$work/same-gym.tsv" || true
 expect "Generated queries of the gym find what the queries of a person find" 7 "$work/same-gym.tsv"
 
+echo "== EU-Rent: rules that somebody else wrote"
+run Rules.java rules "$work/eu-rules.ttl" eu-rent/cim.ttl; same "eu-rent/rules.ttl is up to date" eu-rent/rules.ttl "$work/eu-rules.ttl"
+run Rules.java text "$work/eu-domain.md" eu-rent/cim.ttl; same "eu-rent/domain.md is up to date" eu-rent/domain.md "$work/eu-domain.md"
+run eu-rent/Cases.java eu-rent/data.ttl eu-rent/cases.tsv eu-rent/cim.ttl eu-rent/rules.ttl > "$work/eu.txt" || true
+expect "Cases of EU-Rent" 43 "$work/eu.txt"
+run Generate.java "$work/eu-pim.ttl" vocabulary/activity.ttl eu-rent/cim.ttl eu-rent/rules.ttl eu-rent/profile.ttl > "$work/eu.log" || true
+if grep -q "STOPPED: Rental has two links to Driver" "$work/eu.log"; then echo "gap   EU-Rent: which driver of a rental books it"; else echo "FAIL  EU-Rent: the generator must stop at the two drivers"; failed=1; fi
+
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
 run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"

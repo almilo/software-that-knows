@@ -1,0 +1,44 @@
+# name, the rules that must be broken (nothing else), the change of data.ttl
+base		
+R1	R1	DELETE WHERE { d:rental-81 eu:requestedGroup ?o }
+R1 two	R1	INSERT DATA { d:rental-81 eu:requestedGroup d:other-32 } ; INSERT DATA { d:other-32 a eu:CarGroup ; eu:groupName "Big" }
+R2	R2	DELETE WHERE { d:rental-81 eu:plannedEnd ?o }
+R3	R3	DELETE WHERE { d:rental-81 eu:returnBranch ?o }
+R4 R23	R4 R23	DELETE { d:rental-82 eu:mode ?o } INSERT { d:rental-82 eu:mode "advance" } WHERE { d:rental-82 eu:mode ?o } ; DELETE { d:rental-82 eu:bookedAt ?o } INSERT { d:rental-82 eu:bookedAt "2026-12-19T09:10:00"^^xsd:dateTime } WHERE { d:rental-82 eu:bookedAt ?o }
+R4 not for walk-in	R23	DELETE { d:rental-82 eu:bookedAt ?o } INSERT { d:rental-82 eu:bookedAt "2026-12-19T09:10:00"^^xsd:dateTime } WHERE { d:rental-82 eu:bookedAt ?o }
+R5	R5	DELETE WHERE { d:rental-82 eu:chargedTo ?o }
+R5 card of another	R5	DELETE { d:rental-82 eu:chargedTo ?o } INSERT { d:rental-82 eu:chargedTo d:card-71 } WHERE { d:rental-82 eu:chargedTo ?o }
+R5 not for a closed one		DELETE WHERE { d:rental-83 eu:chargedTo ?o }
+R6	R6	DELETE { d:rental-81 eu:chargeCurrency ?o } INSERT { d:rental-81 eu:chargeCurrency "CHF" } WHERE { d:rental-81 eu:chargeCurrency ?o }
+R12	R12	INSERT DATA { d:rental-82 eu:additionalDriver d:una-64 }
+R12 renter	R12	DELETE { d:bob-62 eu:barred ?o } INSERT { d:bob-62 eu:barred true } WHERE { d:bob-62 eu:barred ?o }
+R12 not open		INSERT DATA { d:rental-81 eu:additionalDriver d:una-64 }
+R13	R13	INSERT DATA { d:rental-81 eu:additionalDriver d:tom-63 }
+R13 renter	R13	DELETE { d:ann-61 eu:qualified ?o } INSERT { d:ann-61 eu:qualified false } WHERE { d:ann-61 eu:qualified ?o }
+R15	R15	DELETE { d:car-43 eu:serviceReading ?o } INSERT { d:car-43 eu:serviceReading 100 } WHERE { d:car-43 eu:serviceReading ?o } ; DELETE { d:rental-82 eu:rentedCar ?o } INSERT { d:rental-82 eu:rentedCar d:car-43 } WHERE { d:rental-82 eu:rentedCar ?o } ; DELETE { d:rental-82 eu:pickUpBranch ?o } INSERT { d:rental-82 eu:pickUpBranch d:kloten-23 } WHERE { d:rental-82 eu:pickUpBranch ?o } ; DELETE { d:rental-82 eu:returnBranch ?o } INSERT { d:rental-82 eu:returnBranch d:kloten-23 } WHERE { d:rental-82 eu:returnBranch ?o } ; DELETE { d:rental-82 eu:chargeCurrency ?o } INSERT { d:rental-82 eu:chargeCurrency "CHF" } WHERE { d:rental-82 eu:chargeCurrency ?o }
+R15 ok		DELETE { d:car-43 eu:serviceReading ?o } INSERT { d:car-43 eu:serviceReading 100 } WHERE { d:car-43 eu:serviceReading ?o } ; DELETE { d:rental-82 eu:rentedCar ?o } INSERT { d:rental-82 eu:rentedCar d:car-43 } WHERE { d:rental-82 eu:rentedCar ?o } ; DELETE { d:rental-82 eu:pickUpBranch ?o } INSERT { d:rental-82 eu:pickUpBranch d:kloten-23 } WHERE { d:rental-82 eu:pickUpBranch ?o } ; DELETE { d:rental-82 eu:chargeCurrency ?o } INSERT { d:rental-82 eu:chargeCurrency "CHF" } WHERE { d:rental-82 eu:chargeCurrency ?o }
+R16	R16	DELETE { d:car-42 eu:owner ?o } INSERT { d:car-42 eu:owner d:catalonia-12 } WHERE { d:car-42 eu:owner ?o }
+R16 not assigned only		DELETE { d:car-41 eu:owner ?o } INSERT { d:car-41 eu:owner d:catalonia-12 } WHERE { d:car-41 eu:owner ?o }
+R17	R17	DELETE { d:rental-83 eu:returnedAt ?o } INSERT { d:rental-83 eu:returnedAt "2026-11-12T10:00:01"^^xsd:dateTime } WHERE { d:rental-83 eu:returnedAt ?o }
+R17 charged		DELETE { d:rental-83 eu:returnedAt ?o } INSERT { d:rental-83 eu:returnedAt "2026-11-12T10:00:01"^^xsd:dateTime } WHERE { d:rental-83 eu:returnedAt ?o } ; INSERT DATA { d:rental-83 eu:lateCharge 50 }
+R17 at the end of grace		DELETE { d:rental-83 eu:returnedAt ?o } INSERT { d:rental-83 eu:returnedAt "2026-11-12T10:00:00"^^xsd:dateTime } WHERE { d:rental-83 eu:returnedAt ?o }
+R18	R18	DELETE { d:rental-83 eu:droppedAt ?o } INSERT { d:rental-83 eu:droppedAt d:sants-22 } WHERE { d:rental-83 eu:droppedAt ?o }
+R18 charged		DELETE { d:rental-83 eu:droppedAt ?o } INSERT { d:rental-83 eu:droppedAt d:sants-22 } WHERE { d:rental-83 eu:droppedAt ?o } ; INSERT DATA { d:rental-83 eu:locationCharge 80 }
+R19	R19	DELETE { d:car-41 eu:storedAt ?o } INSERT { d:car-41 eu:storedAt d:sants-22 } WHERE { d:car-41 eu:storedAt ?o }
+R19 nowhere	R19	DELETE WHERE { d:car-41 eu:storedAt ?o }
+R21	R21	DELETE { d:rental-81 eu:bookedAt ?o } INSERT { d:rental-81 eu:bookedAt "2026-12-16T09:00:01"^^xsd:dateTime } WHERE { d:rental-81 eu:bookedAt ?o }
+R21 exactly 5 days		DELETE { d:rental-81 eu:bookedAt ?o } INSERT { d:rental-81 eu:bookedAt "2026-12-16T09:00:00"^^xsd:dateTime } WHERE { d:rental-81 eu:bookedAt ?o }
+R21 not for cash		DELETE { d:rental-81 eu:payment ?o } INSERT { d:rental-81 eu:payment "cash" } WHERE { d:rental-81 eu:payment ?o } ; DELETE { d:rental-81 eu:bookedAt ?o } INSERT { d:rental-81 eu:bookedAt "2026-12-20T09:00:00"^^xsd:dateTime } WHERE { d:rental-81 eu:bookedAt ?o }
+R22	R22	DELETE { d:ann-61 eu:clubMember ?o } INSERT { d:ann-61 eu:clubMember false } WHERE { d:ann-61 eu:clubMember ?o }
+R24	R24	DELETE { d:rental-81 eu:plannedEnd ?o } INSERT { d:rental-81 eu:plannedEnd "2027-03-21T09:00:01"^^xsd:dateTime } WHERE { d:rental-81 eu:plannedEnd ?o }
+R24 exactly 90 days		DELETE { d:rental-81 eu:plannedEnd ?o } INSERT { d:rental-81 eu:plannedEnd "2027-03-21T09:00:00"^^xsd:dateTime } WHERE { d:rental-81 eu:plannedEnd ?o }
+R25	R25	DELETE { d:rental-83 eu:plannedEnd ?o } INSERT { d:rental-83 eu:plannedEnd "2026-12-21T09:00:01"^^xsd:dateTime } WHERE { d:rental-83 eu:plannedEnd ?o }
+R25 one after the other		DELETE { d:rental-83 eu:plannedEnd ?o } INSERT { d:rental-83 eu:plannedEnd "2026-12-21T09:00:00"^^xsd:dateTime } WHERE { d:rental-83 eu:plannedEnd ?o }
+R26	R26	DELETE WHERE { d:service-51 ?p ?o }
+R26 not yet		DELETE { d:car-43 eu:serviceReading ?o } INSERT { d:car-43 eu:serviceReading 5000 } WHERE { d:car-43 eu:serviceReading ?o } ; DELETE WHERE { d:service-51 ?p ?o }
+R27	R27	DELETE { d:car-43 eu:serviceReading ?o } INSERT { d:car-43 eu:serviceReading 5501 } WHERE { d:car-43 eu:serviceReading ?o }
+R27 limit		DELETE { d:car-43 eu:serviceReading ?o } INSERT { d:car-43 eu:serviceReading 5500 } WHERE { d:car-43 eu:serviceReading ?o }
+R28	R28	DELETE { d:car-42 eu:needsRepair ?o } INSERT { d:car-42 eu:needsRepair true } WHERE { d:car-42 eu:needsRepair ?o }
+R28 service	R28	DELETE { d:car-42 eu:serviceReading ?o } INSERT { d:car-42 eu:serviceReading 5001 } WHERE { d:car-42 eu:serviceReading ?o } ; INSERT DATA { d:service-52 a eu:Service ; eu:servicedCar d:car-42 ; eu:serviceDate "2026-12-28T09:00:00"^^xsd:dateTime }
+R28 exchanged		DELETE { d:car-42 eu:needsRepair ?o } INSERT { d:car-42 eu:needsRepair true } WHERE { d:car-42 eu:needsRepair ?o } ; INSERT DATA { d:rental-82 eu:exchangedAt "2026-12-20T08:00:00"^^xsd:dateTime }
+R30	R30	DELETE { d:transfer-91 eu:dropOffBranch ?o } INSERT { d:transfer-91 eu:dropOffBranch d:kloten-23 } WHERE { d:transfer-91 eu:dropOffBranch ?o }

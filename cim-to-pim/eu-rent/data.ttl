@@ -1,0 +1,27 @@
+# A state in which every rule is kept. The time is 2026-12-20 09:00.
+@prefix d: <https://example.org/data#> .
+@prefix eu: <https://example.org/eu-rent#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+d:spain-1 a eu:Country ; eu:countryName "Spain" ; eu:countryCurrency "EUR" . d:swiss-2 a eu:Country ; eu:countryName "Switzerland" ; eu:countryCurrency "CHF" .
+d:madrid-11 a eu:LocalArea ; eu:areaName "Madrid" ; eu:areaCountry d:spain-1 . d:catalonia-12 a eu:LocalArea ; eu:areaName "Catalonia" ; eu:areaCountry d:spain-1 . d:zurich-13 a eu:LocalArea ; eu:areaName "Zurich" ; eu:areaCountry d:swiss-2 .
+d:atocha-21 a eu:Branch ; eu:branchName "Atocha" ; eu:branchArea d:madrid-11 . d:sants-22 a eu:Branch ; eu:branchName "Sants" ; eu:branchArea d:catalonia-12 . d:kloten-23 a eu:Branch ; eu:branchName "Kloten" ; eu:branchArea d:zurich-13 .
+d:small-31 a eu:CarGroup ; eu:groupName "Small" .
+d:car-41 a eu:Car ; eu:plate "1111" ; eu:carGroup d:small-31 ; eu:registeredIn d:spain-1 ; eu:owner d:madrid-11 ; eu:storedAt d:atocha-21 ; eu:serviceReading 1000 ; eu:needsRepair false .
+d:car-42 a eu:Car ; eu:plate "2222" ; eu:carGroup d:small-31 ; eu:registeredIn d:spain-1 ; eu:owner d:madrid-11 ; eu:serviceReading 5000 ; eu:needsRepair false .
+d:car-43 a eu:Car ; eu:plate "3333" ; eu:carGroup d:small-31 ; eu:registeredIn d:spain-1 ; eu:owner d:madrid-11 ; eu:storedAt d:kloten-23 ; eu:serviceReading 5200 ; eu:needsRepair false .
+d:service-51 a eu:Service ; eu:servicedCar d:car-43 ; eu:serviceDate "2026-12-28T09:00:00"^^xsd:dateTime .
+d:ann-61 a eu:Driver ; eu:driverName "Ann" ; eu:qualified true ; eu:barred false ; eu:clubMember true . d:bob-62 a eu:Driver ; eu:driverName "Bob" ; eu:qualified true ; eu:barred false ; eu:clubMember false .
+d:tom-63 a eu:Driver ; eu:driverName "Tom" ; eu:qualified false ; eu:barred false ; eu:clubMember false . d:una-64 a eu:Driver ; eu:driverName "Una" ; eu:qualified true ; eu:barred true ; eu:clubMember false .
+d:card-71 a eu:CreditCard ; eu:cardOwner d:ann-61 . d:card-72 a eu:CreditCard ; eu:cardOwner d:bob-62 .
+# Assigned: Ann, in advance, with points, back in the same branch.
+d:rental-81 a eu:Rental ; eu:renter d:ann-61 ; eu:requestedGroup d:small-31 ; eu:pickUpBranch d:atocha-21 ; eu:returnBranch d:atocha-21 ; eu:mode "advance" ; eu:payment "points" ; eu:chargeCurrency "EUR" ;
+  eu:bookedAt "2026-12-01T09:00:00"^^xsd:dateTime ; eu:plannedStart "2026-12-21T09:00:00"^^xsd:dateTime ; eu:plannedEnd "2026-12-24T09:00:00"^^xsd:dateTime ; eu:rentedCar d:car-41 .
+# Open: Bob, walk-in, cash.
+d:rental-82 a eu:Rental ; eu:renter d:bob-62 ; eu:requestedGroup d:small-31 ; eu:pickUpBranch d:atocha-21 ; eu:returnBranch d:sants-22 ; eu:mode "walk-in" ; eu:payment "cash" ; eu:chargeCurrency "EUR" ; eu:chargedTo d:card-72 ;
+  eu:bookedAt "2026-12-19T09:00:00"^^xsd:dateTime ; eu:plannedStart "2026-12-19T09:10:00"^^xsd:dateTime ; eu:plannedEnd "2026-12-22T09:00:00"^^xsd:dateTime ; eu:rentedCar d:car-42 ; eu:pickedUpAt "2026-12-19T09:12:00"^^xsd:dateTime .
+# Returned: Ann, in time, at the right branch.
+d:rental-83 a eu:Rental ; eu:renter d:ann-61 ; eu:requestedGroup d:small-31 ; eu:pickUpBranch d:atocha-21 ; eu:returnBranch d:atocha-21 ; eu:mode "advance" ; eu:payment "cash" ; eu:chargeCurrency "EUR" ;
+  eu:bookedAt "2026-11-01T09:00:00"^^xsd:dateTime ; eu:plannedStart "2026-11-10T09:00:00"^^xsd:dateTime ; eu:plannedEnd "2026-11-12T09:00:00"^^xsd:dateTime ; eu:graceEnd "2026-11-12T10:00:00"^^xsd:dateTime ; eu:rentedCar d:car-41 ;
+  eu:pickedUpAt "2026-11-10T09:00:00"^^xsd:dateTime ; eu:returnedAt "2026-11-12T09:30:00"^^xsd:dateTime ; eu:droppedAt d:atocha-21 .
+# An international return: a Spanish car goes from Zurich back to Spain.
+d:transfer-91 a eu:Transfer ; eu:transferredCar d:car-43 ; eu:dropOffBranch d:sants-22 ; eu:internationalReturn true .

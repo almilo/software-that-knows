@@ -1,0 +1,138 @@
+# The domain of EU-Rent, for every rule of rules.md that a domain model can say. No application, screen, message or account.
+@prefix eu:   <https://example.org/eu-rent#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix rul:  <https://example.org/rules#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/eu-rent/domain> a owl:Ontology ; sh:declare [ sh:prefix "eu" ; sh:namespace "https://example.org/eu-rent#"^^xsd:anyURI ] , [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+eu:Employee a owl:Class ; rdfs:label "Employee"@en .
+
+eu:Country a owl:Class ; rdfs:label "Country"@en .
+eu:CountryShape sh:targetClass eu:Country ; sh:property
+    [ sh:path eu:countryName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Country"@en ] ,
+    [ sh:path eu:countryCurrency ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 2 ; sh:name "Currency"@en ] .
+
+eu:LocalArea a owl:Class ; rdfs:label "Local area"@en .
+eu:LocalAreaShape sh:targetClass eu:LocalArea ; sh:property
+    [ sh:path eu:areaName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Local area"@en ] ,
+    [ sh:path eu:areaCountry ; sh:class eu:Country ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Country"@en ] .
+
+eu:Branch a owl:Class ; rdfs:label "Branch"@en .
+eu:BranchShape sh:targetClass eu:Branch ; sh:property
+    [ sh:path eu:branchName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Branch"@en ] ,
+    [ sh:path eu:branchArea ; sh:class eu:LocalArea ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Local area"@en ] .
+
+eu:CarGroup a owl:Class ; rdfs:label "Car group"@en .
+eu:CarGroupShape sh:targetClass eu:CarGroup ; sh:property
+    [ sh:path eu:groupName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Car group"@en ] .
+
+eu:Car a owl:Class ; rdfs:label "Car"@en .
+eu:CarShape sh:targetClass eu:Car ; sh:sparql eu:R26 ; sh:property
+    [ sh:path eu:plate ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Plate"@en ] ,
+    [ sh:path eu:carGroup ; sh:class eu:CarGroup ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Car group"@en ] ,
+    [ sh:path eu:registeredIn ; sh:class eu:Country ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Registered in"@en ] ,
+    [ sh:path eu:owner ; sh:class eu:LocalArea ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "Owner"@en ] ,
+    [ sh:path eu:storedAt ; sh:class eu:Branch ; sh:maxCount 1 ; sh:order 5 ; sh:name "Stored at"@en ] ,
+    [ sh:path eu:serviceReading ; sh:datatype xsd:integer ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 6 ; sh:name "Miles since the last service"@en ; sh:minInclusive 0 ; sh:maxInclusive 5500 ; rdfs:seeAlso "R27" ] ,
+    [ sh:path eu:needsRepair ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 7 ; sh:name "Needs repair"@en ] .
+
+eu:Service a owl:Class ; rdfs:label "Service"@en .
+eu:ServiceShape sh:targetClass eu:Service ; sh:property
+    [ sh:path eu:servicedCar ; sh:class eu:Car ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Car"@en ] ,
+    [ sh:path eu:serviceDate ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Planned for"@en ] .
+
+eu:Driver a owl:Class ; rdfs:label "Driver"@en .
+eu:DriverShape sh:targetClass eu:Driver ; sh:property
+    [ sh:path eu:driverName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 1 ; sh:name "Name"@en ] ,
+    [ sh:path eu:qualified ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Qualified"@en ] ,
+    [ sh:path eu:barred ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Barred"@en ] ,
+    [ sh:path eu:clubMember ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "Club member"@en ] .
+
+eu:CreditCard a owl:Class ; rdfs:label "Credit card"@en .
+eu:CreditCardShape sh:targetClass eu:CreditCard ; sh:property
+    [ sh:path eu:cardOwner ; sh:class eu:Driver ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Owner"@en ] .
+
+eu:Rental a owl:Class ; rdfs:label "Rental"@en .
+eu:RentalShape sh:targetClass eu:Rental ; sh:sparql eu:R4 , eu:R5 , eu:R6 , eu:R12_renter , eu:R12_additional , eu:R13_renter , eu:R13_additional , eu:R15 , eu:R16 , eu:R17 , eu:R18 , eu:R19 , eu:R21 , eu:R22 , eu:R24 , eu:R25 , eu:R28 ; sh:property
+    [ sh:path eu:renter ; sh:class eu:Driver ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Renter"@en ] ,
+    [ sh:path eu:additionalDriver ; sh:class eu:Driver ; sh:order 2 ; sh:name "Additional driver"@en ] ,
+    [ sh:path eu:requestedGroup ; sh:class eu:CarGroup ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "Car group"@en ; rdfs:seeAlso "R1" ] ,
+    [ sh:path eu:pickUpBranch ; sh:class eu:Branch ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 4 ; sh:name "Pick-up branch"@en ] ,
+    [ sh:path eu:returnBranch ; sh:class eu:Branch ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 5 ; sh:name "Return branch"@en ; rdfs:seeAlso "R3" ] ,
+    [ sh:path eu:mode ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 6 ; sh:name "Mode"@en ] ,
+    [ sh:path eu:payment ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 7 ; sh:name "Payment"@en ] ,
+    [ sh:path eu:chargeCurrency ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ; sh:maxLength 100 ; sh:order 8 ; sh:name "Currency of the charge"@en ] ,
+    [ sh:path eu:chargedTo ; sh:class eu:CreditCard ; sh:maxCount 1 ; sh:order 9 ; sh:name "Charged to"@en ] ,
+    [ sh:path eu:bookedAt ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 10 ; sh:name "Booked"@en ] ,
+    [ sh:path eu:plannedStart ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 11 ; sh:name "Planned start"@en ; rdfs:seeAlso "R2" ] ,
+    [ sh:path eu:plannedEnd ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 12 ; sh:name "Planned end"@en ; rdfs:seeAlso "R2" ] ,
+    [ sh:path eu:graceEnd ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 13 ; sh:name "End of the grace period"@en ] ,
+    [ sh:path eu:rentedCar ; sh:class eu:Car ; sh:maxCount 1 ; sh:order 14 ; sh:name "Car"@en ] ,
+    [ sh:path eu:pickedUpAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 15 ; sh:name "Picked up"@en ] ,
+    [ sh:path eu:returnedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 16 ; sh:name "Returned"@en ] ,
+    [ sh:path eu:droppedAt ; sh:class eu:Branch ; sh:maxCount 1 ; sh:order 17 ; sh:name "Dropped at"@en ] ,
+    [ sh:path eu:lateCharge ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 18 ; sh:name "Late return charge"@en ] ,
+    [ sh:path eu:locationCharge ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:order 19 ; sh:name "Location penalty charge"@en ] ,
+    [ sh:path eu:exchangedAt ; sh:datatype xsd:dateTime ; sh:maxCount 1 ; sh:order 20 ; sh:name "Car exchanged"@en ] .
+
+eu:Transfer a owl:Class ; rdfs:label "Transfer"@en .
+eu:TransferShape sh:targetClass eu:Transfer ; sh:sparql eu:R30 ; sh:property
+    [ sh:path eu:transferredCar ; sh:class eu:Car ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 1 ; sh:name "Car"@en ] ,
+    [ sh:path eu:dropOffBranch ; sh:class eu:Branch ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 2 ; sh:name "Drop-off branch"@en ] ,
+    [ sh:path eu:internationalReturn ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ; sh:name "International return"@en ] .
+
+eu:bookedAt rdfs:subPropertyOf prov:generatedAtTime .
+eu:returnedAt rdfs:subPropertyOf prov:invalidatedAtTime .
+eu:Driver act:knownBy ( eu:driverName ) . eu:Branch act:knownBy ( eu:branchName ) . eu:CarGroup act:knownBy ( eu:groupName ) . eu:Car act:knownBy ( eu:plate ) ; owl:hasKey ( eu:plate ) .
+
+# --- Rules with terms ---
+eu:R23 a rul:Rule ; rul:value eu:bookedAt ; rul:before eu:plannedStart .
+
+# --- Rules without terms: a person wrote these queries ---
+eu:R4 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The planned pick-up of an advance rental is after its booking."@en ;
+  sh:select """SELECT $this WHERE { $this eu:mode ?mode ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?mode = "advance" && ?booked >= ?start) }""" .
+eu:R5 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An open rental is charged to a credit card of its renter."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } FILTER NOT EXISTS { $this eu:renter ?renter ; eu:chargedTo ?card . ?card eu:cardOwner ?renter } }""" .
+eu:R6 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The charge of a rental is in the currency of the country of its pick-up branch."@en ;
+  sh:select """SELECT $this WHERE { $this eu:chargeCurrency ?currency ; eu:pickUpBranch/eu:branchArea/eu:areaCountry/eu:countryCurrency ?business FILTER (?currency != ?business) }""" .
+eu:R12_renter a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of an open rental is not barred."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:renter/eu:barred ?barred FILTER (?barred = true) }""" .
+eu:R12_additional a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "No additional driver of an open rental is barred."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:additionalDriver/eu:barred ?barred FILTER (?barred = true) }""" .
+eu:R13_renter a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of a rental is qualified."@en ;
+  sh:select """SELECT $this WHERE { $this eu:renter/eu:qualified ?qualified FILTER (?qualified = false) }""" .
+eu:R13_additional a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "Each additional driver of a rental is qualified."@en ;
+  sh:select """SELECT $this WHERE { $this eu:additionalDriver/eu:qualified ?qualified FILTER (?qualified = false) }""" .
+eu:R15 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental with a car from another country ends in the country of the car."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:returnBranch/eu:branchArea/eu:areaCountry ?to FILTER (?from != ?home && ?to != ?home) }""" .
+eu:R16 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The car of an open rental belongs to the local area of the pick-up branch, if the car is not from another country."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:pickUpBranch/eu:branchArea ?area ; eu:rentedCar/eu:owner ?owner FILTER (?from = ?home && ?area != ?owner) }""" .
+eu:R17 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A return after the grace period has a late return charge."@en ;
+  sh:select """SELECT $this WHERE { $this eu:returnedAt ?returned ; eu:graceEnd ?grace FILTER (?returned > ?grace) FILTER NOT EXISTS { $this eu:lateCharge ?charge } }""" .
+eu:R18 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A return at another place than the return branch has a location penalty charge."@en ;
+  sh:select """SELECT $this WHERE { $this eu:droppedAt ?place ; eu:returnBranch ?branch FILTER (?place != ?branch) FILTER NOT EXISTS { $this eu:locationCharge ?charge } }""" .
+eu:R19 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The car of an assigned rental is stored at the pick-up branch."@en ;
+  sh:select """SELECT $this WHERE { $this eu:rentedCar ?car ; eu:pickUpBranch ?branch FILTER NOT EXISTS { $this eu:pickedUpAt ?picked } FILTER NOT EXISTS { ?car eu:storedAt ?branch } }""" .
+eu:R21 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental with points is booked at least 5 days before its planned start."@en ;
+  sh:select """SELECT $this WHERE { $this eu:payment ?payment ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?payment = "points" && ?booked > ?start - "P5D"^^xsd:dayTimeDuration) }""" .
+eu:R22 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of a rental with points is a club member."@en ;
+  sh:select """SELECT $this WHERE { $this eu:payment ?payment ; eu:renter/eu:clubMember ?member FILTER (?payment = "points" && ?member = false) }""" .
+eu:R24 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental takes at most 90 days."@en ;
+  sh:select """SELECT $this WHERE { $this eu:plannedStart ?start ; eu:plannedEnd ?end FILTER (?end > ?start + "P90D"^^xsd:dayTimeDuration) }""" .
+eu:R25 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "Two rentals of one renter do not overlap."@en ;
+  sh:select """SELECT $this WHERE { $this eu:renter ?renter ; eu:plannedStart ?start ; eu:plannedEnd ?end . ?other eu:renter ?renter ; eu:plannedStart ?otherStart ; eu:plannedEnd ?otherEnd FILTER (?other != $this && ?start < ?otherEnd && ?otherStart < ?end) }""" .
+eu:R26 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A car in need of service (over 5000 miles) has a planned service."@en ;
+  sh:select """SELECT $this WHERE { $this eu:serviceReading ?reading FILTER (?reading > 5000) FILTER NOT EXISTS { ?service eu:servicedCar $this } }""" .
+eu:R28 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An open rental with a car in need of service or repair has a car exchange."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:rentedCar/eu:serviceReading ?reading ; eu:rentedCar/eu:needsRepair ?repair FILTER (?reading > 5000 || ?repair = true) FILTER NOT EXISTS { $this eu:exchangedAt ?exchanged } }""" .
+eu:R30 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An international return goes to the country of the car."@en ;
+  sh:select """SELECT $this WHERE { $this eu:internationalReturn ?international ; eu:dropOffBranch/eu:branchArea/eu:areaCountry ?to ; eu:transferredCar/eu:registeredIn ?home FILTER (?international = true && ?to != ?home) }""" .
+
+# --- Activities ---
+eu:Booking a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Book"@en ; act:performer eu:Driver ; act:begins eu:Rental .
+eu:Assigning a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Assign a car"@en ; act:performer eu:Employee ; act:object eu:Rental ; act:changes eu:rentedCar .
+eu:Returning a owl:Class ; rdfs:subClassOf act:Activity ; rdfs:label "Return"@en ; act:performer eu:Driver ; act:object eu:Rental ; act:performerIs eu:renter ; act:ends eu:Rental .

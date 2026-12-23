@@ -1,0 +1,9 @@
+# Generated from the rules of the domain model. Do not edit.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R23> .
+<https://example.org/eu-rent#R23> a sh:SPARQLConstraint ;
+  rdfs:comment "Booked of a rental is before Planned start."@en ;
+  sh:select "SELECT $this ?groupName ?plate WHERE { $this <https://example.org/eu-rent#bookedAt> ?value ; <https://example.org/eu-rent#plannedStart> ?limit . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . $this <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#plate> ?plate . FILTER (?value >= ?limit) }" .
+

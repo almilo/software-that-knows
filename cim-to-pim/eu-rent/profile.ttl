@@ -1,0 +1,8 @@
+@prefix prf: <https://example.org/profile#> .
+@prefix eu: <https://example.org/eu-rent#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+eu: a prf:Application ; prf:account eu:Account ; prf:roleProperty eu:role ; prf:accountLink eu:account .
+eu:Driver prf:role eu:renterRole . eu:Employee prf:role eu:employeeRole .
+eu:Booking prf:action eu:BookRental ; prf:confirmation "You booked a {new.requestedGroup.groupName} car."@en .
+eu:Assigning prf:action eu:AssignCar ; prf:confirmation "The rental has the car {rentedCar.plate}."@en .
+eu:Returning prf:action eu:ReturnCar ; prf:confirmation "You returned the car."@en .

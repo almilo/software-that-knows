@@ -90,6 +90,13 @@ fair test any more. The engine, the translation to SQL and the runtime of React 
 for a page: [`app-model.patch`](app-model.patch) adds them to the checkout in `.work/`, not to `app-model/` itself. A page that
 depends on the time now does not run in Spring + Vaadin yet (not tried).
 
+## Rules that somebody else wrote
+
+[`eu-rent/`](eu-rent/rules.md): all 31 rules of EU-Rent, the car rental company of the SBVR specification. 5 fit the terms or a
+plain limit, 17 need a query by hand, 9 are not rules of a state (prices over time, or an activity that changes another thing).
+So the terms fit the domains that they were made for much better than this one. What is missing most is "if ... then".
+Booking a rental does not work: the generator cannot see which of the drivers books, and which values are known only later.
+
 ## The vocabulary, and PROV-O
 
 [`vocabulary/activity.ttl`](vocabulary/activity.ttl) has the terms of an activity. Most of them exist in

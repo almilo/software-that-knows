@@ -73,11 +73,11 @@ public class Generate {
     if(object!=null) b.append(" ;\n  app:target "+i(object));
     var insert=new StringBuilder(); var where=new StringBuilder(); boolean who=account!=null&&!performer.equals(account)&&!in.listSubjectsWithProperty(sh("targetClass"),performer).toList().isEmpty();
     if(who){ use("G7 performer has a record"); if(link==null) throw new Gap("The profile has no accountLink"); b.append(" ;\n  app:precondition [ sh:ask "+q("ASK { ?performer "+i(link)+" $account }")+" ]"); }
-    if(begins!=null){ use("G8 a thing begins"); insert.append("$new a "+i(begins)); var list=new ArrayList<String>(); boolean o=false;
+    if(begins!=null){ use("G8 a thing begins"); insert.append("$new a "+i(begins)); var list=new ArrayList<String>(); boolean o=false, mine=false;
       for(var p:props(begins)){ String v; if(is(p.path,"EndTime")||derived(p.path)) continue;
         if(is(p.path,"BeginTime")) v="$now"; 
         else if(object!=null&&object.equals(p.type)){ if(o) throw new Gap(name(begins)+" has two links to "+name(object)); o=true; v="$this"; }
-        else if(performer.equals(p.type)){ if(!who) throw new Gap(name(begins)+" needs its "+name(performer)+", but nobody signs in"); where.append("?performer "+i(link)+" $account . "); v="?performer"; }
+        else if(performer.equals(p.type)){ if(mine) throw new Gap(name(begins)+" has two links to "+name(performer)+": nothing says which one is the person who does it"); mine=true; if(!who) throw new Gap(name(begins)+" needs its "+name(performer)+", but nobody signs in"); where.append("?performer "+i(link)+" $account . "); v="?performer"; }
         else { use("G9 the person enters the other values"); v="$"+p.path.getLocalName(); list.add(i(p.path)); if(p.type!=null) choices.add(p.type); }
         insert.append(" ; "+i(p.path)+" "+v);
         if(is(p.path,"NotAfterBegin")){ notAfterToday(p,begins,access); } }

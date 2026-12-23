@@ -1,6 +1,13 @@
 # From spec to application in four steps
 
-**Draft 2, 2026-12-23, after the [test](../spec-review-test/README.md).** Draft 1 had a step in which a program compared several models to find errors in the spec. The test showed no gain, so the step is gone. The table "What each part gives" says what is shown and what is only expected.
+**Draft 3, 2026-12-23, after two tests.** The model did not find clearly more errors in a spec ([test 1](../spec-review-test/README.md)), and it did not give a more correct application ([test 2](../code-or-model-test/README.md)).
+
+**So this process is not a general way to build applications.** For one application of a normal size, use the [AI Unified Process](https://unifiedprocess.ai/methodology.html) as it is. Use this process only if you need one of these:
+
+- **The same rules in more than one application or technology.**
+- **Proof:** each result must name the rule and the source behind it, for example in health or public benefits.
+
+Both reasons are expected from earlier work and are not measured against code from the text.
 
 ## The idea in one sentence
 
@@ -55,14 +62,14 @@ A generator is also written by an agent, but only once for each technology. Afte
 | Questions from step 2 | Problems of the spec are visible before there is code | Shown in one small test: 12 of 12 errors, and 10 of 12 with a Markdown review. The difference is too small to be sure |
 | Generator | The same model gives the same code | Shown, 2 technologies |
 | Expected results from the model | One set of examples checks each technology | Shown, 2 technologies |
-| Better than code that an agent writes from the text | Fewer differences between spec and application | **Not tested** |
+| More correct than code that an agent writes from the text | None in one test: 0 wrong calls on both sides, and after a change only the models had errors | **Not confirmed** |
 | Less time for review | A person answers questions, and does not read code | Not measured |
 
 ## What it costs
 
 - An engineer must be able to read the model. The person who knows the domain does not.
 - Each technology needs a generator. It can write only what the model can say.
-- What does not fit is written by hand, outside the generated code.
+- What does not fit is written by hand, outside the generated code. In test 2, one of four changes did not fit.
 
 ## Together with the AI Unified Process
 
@@ -75,4 +82,4 @@ This is not a second process. It fits between the commands of [AI UP](https://un
 | `/use-case-implement`: an agent writes the code | Step 3: a program writes the parts that the model can say. An agent writes the rest |
 | `/use-case-test`: an agent writes the tests | Step 4: the expected results come from the model |
 
-**Do not start with the model only to find errors in a spec.** For that, `/spec-review` is almost as good and needs nothing new. The model is worth its cost only if you also use step 3 or 4.
+**Do not start with the model only to find errors or to get more correct code.** AI UP does both as well, with less work.

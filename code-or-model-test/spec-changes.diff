@@ -1,0 +1,87 @@
+diff -ru spec1/open_questions.md spec2/open_questions.md
+--- spec1/open_questions.md	2026-12-23 10:42:19.222881271 +0000
++++ spec2/open_questions.md	2026-12-23 10:44:10.259398762 +0000
+@@ -125,7 +125,7 @@
+ **Raised by:** /use-case-spec, 2026-10-11  
+ **Blocking:** No  
+ **Status:** Open  
+-**Assumed:** A book matches when its title, author, or ISBN contains the search term anywhere, ignoring upper and lower case; spaces before and after the term are ignored.  
++**Assumed:** Replaced by UC-001 BR-001: each word of the search term must be contained in the title, the author, or the ISBN.  
+ 
+ FR-001 and FR-007 name the fields but not how a term matches them. Readings: (a) the
+ term is contained anywhere in title, author, or ISBN, case ignored; (b) title and
+diff -ru spec1/use_cases/UC-001-search-catalog.md spec2/use_cases/UC-001-search-catalog.md
+--- spec1/use_cases/UC-001-search-catalog.md	2026-12-23 10:42:19.223246435 +0000
++++ spec2/use_cases/UC-001-search-catalog.md	2026-12-23 10:44:10.258211852 +0000
+@@ -62,7 +62,7 @@
+ 
+ ### BR-001: Search Match
+ 
+-A book matches the search term when its title, author, or ISBN contains the search term, ignoring upper and lower case. Spaces before and after the search term are ignored.
++The search term is split at its spaces into words. A book matches when each word is contained in its title, its author, or its ISBN, ignoring upper and lower case. Different words can be in different fields: "clean martin" finds "Clean Code" by Robert Martin.
+ 
+ ### BR-002: Empty Search Term
+ 
+diff -ru spec1/use_cases/UC-002-borrow-book.md spec2/use_cases/UC-002-borrow-book.md
+--- spec1/use_cases/UC-002-borrow-book.md	2026-12-23 10:42:19.223394085 +0000
++++ spec2/use_cases/UC-002-borrow-book.md	2026-12-23 10:44:10.257612609 +0000
+@@ -21,9 +21,10 @@
+ 1. Member selects a book in the catalog and asks to borrow it.
+ 2. System verifies that the book has an available copy (BR-001).
+ 3. System verifies that the member has no active loan of the same book (BR-002).
+-4. System verifies that the member has fewer than five active loans (BR-003).
+-5. System records the loan with the member, the book, and the current date and time.
+-6. System shows the message "You borrowed <title>." and the new available copies of the book.
++4. System verifies that the member has no overdue loan (BR-004).
++5. System verifies that the member has fewer than three active loans (BR-003).
++6. System records the loan with the member, the book, and the current date and time.
++7. System shows the message "You borrowed <title>." and the new available copies of the book.
+ 
+ ## Alternative Flows
+ 
+@@ -43,12 +44,20 @@
+ 1. System shows the message "You already have <title> at home."
+ 2. Use case ends.
+ 
+-### A3: Loan Limit Reached
++### A3: Overdue Loan
+ 
+-**Trigger:** The member has five active loans (step 4)  
++**Trigger:** The member has an overdue loan (step 4)  
+ **Flow:**
+ 
+-1. System shows the message "You have five books at home. Return one before you borrow another."
++1. System shows the message "Return your overdue books first."
++2. Use case ends.
++
++### A4: Loan Limit Reached
++
++**Trigger:** The member has three or more active loans (step 5)  
++**Flow:**
++
++1. System shows the message "You have reached the limit of three books. Return one before you borrow another."
+ 2. Use case ends.
+ 
+ ## Postconditions
+@@ -74,4 +83,8 @@
+ 
+ ### BR-003: Loan Limit
+ 
+-A member has at most five active loans at the same time.
++A member can borrow only while they have fewer than three active loans. A member who already has more loans from the time of the old limit keeps them and returns them as usual.
++
++### BR-004: Overdue Loan
++
++An active loan is overdue when more than 21 days (21 times 24 hours) have passed since the borrowing. A member with an overdue loan cannot borrow. They can always return.
+diff -ru spec1/use_cases/UC-003-return-book.md spec2/use_cases/UC-003-return-book.md
+--- spec1/use_cases/UC-003-return-book.md	2026-12-23 10:42:19.223490615 +0000
++++ spec2/use_cases/UC-003-return-book.md	2026-12-23 10:44:10.259566305 +0000
+@@ -18,7 +18,7 @@
+ ## Main Success Scenario
+ 
+ 1. Member asks to return a book.
+-2. System shows the active loans of the member, each with the title and author of the book and the date and time of the borrowing (BR-002).
++2. System shows the active loans of the member, each with the title and author of the book and the date and time of the borrowing (BR-002), the oldest borrowing first. Loans of the same moment are in the order of the catalog (UC-001 BR-004).
+ 3. Member selects a book from their active loans and asks to return it.
+ 4. System records the current date and time as the return of the loan.
+ 5. System shows the message "You returned <title>." and the active loans of the member without the returned book.

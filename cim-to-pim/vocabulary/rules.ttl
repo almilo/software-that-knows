@@ -2,7 +2,7 @@
 # A rule that does not fit stays a sh:SPARQLConstraint, and the text says that a person wrote its query.
 @prefix rul:  <https://example.org/rules#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-rul:Rule a rdfs:Class ; rdfs:comment "Something that is always true. It is a limit of a number (rul:atMost), it is about one value (rul:value), or about things that take place (rul:neverOverlap)." .
+rul:Rule a rdfs:Class ; rdfs:comment "Something that is always true. It is a limit of a number (rul:atMost), it is about one value (rul:value), it says that another thing exists (rul:some), or about things that take place (rul:neverOverlap)." .
 rul:Calculation a rdfs:Class ; rdfs:comment "A value that nobody writes: it comes from other values." .
 # A limit: at most so many things of a kind for each combination of values.
 rul:atMost rdfs:comment "The largest number of things." .
@@ -12,12 +12,19 @@ rul:which rdfs:comment "Count only the things in this state: act:Ongoing or act:
 rul:stillAhead rdfs:comment "A link of the counted thing. At the moment when a new thing begins, count only the things whose linked thing takes place later." .
 rul:anyCase rdfs:comment "With true, upper and lower case make no difference." .
 # One value.
-rul:value rdfs:comment "The value that the rule is about." .
+rul:value rdfs:comment "The value that the rule is about. A value of another thing is a list: ( ex:renter ex:clubMember )." .
 rul:atLeast rdfs:comment "The smallest number that it can be." .
 rul:notBefore rdfs:comment "The other time of the same thing. The value is equal or later." .
 rul:laterDayThan rdfs:comment "The other time of the same thing. The value is on a later day." .
 rul:before rdfs:comment "The value is earlier than this time. Here and in the two terms above, the time of another thing is a list: ( ex:event ex:startsAt )." .
 rul:byMinutes rdfs:comment "With rul:before: at least so many minutes earlier. With rul:notBefore: at least so many minutes later." .
+rul:is rdfs:comment "The value is this constant." .
+rul:sameAs rdfs:comment "The value is the same as this other value." .
+rul:differentFrom rdfs:comment "The value is not the same as this other value." .
+rul:isThere rdfs:comment "With true, the value is there. With false, it is missing." .
+# If ... then. It says what is true, not what to do. There is no "or", no "else" and no rule in a rule: write two rules.
+rul:if rdfs:comment "A list of conditions. The rule is only for the things for which they are all true. A condition has rul:value and one comparison. A value that is missing makes a condition false, except with rul:isThere false. In the rule itself, a missing value breaks rul:is, rul:sameAs and rul:isThere true." .
+rul:some rdfs:comment "At least one thing of this kind exists that has this thing as its rul:per value." .
 # Two things.
 rul:neverOverlap rdfs:comment "Two things of this kind with the same rul:per values never take place at the same time, also not in part. The kind has act:takesPlaceAt and act:takesMinutes." .
 # A calculation.

@@ -22,11 +22,7 @@ A person knows a car by **Plate**. Two cars never have the same **Plate**.
 
 **Always true:**
 
-- ⚠️ A car in need of service (over 5000 miles) has a planned service. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:serviceReading ?reading FILTER (?reading > 5000) FILTER NOT EXISTS { ?service eu:servicedCar $this } }
-  ```
+- For each car: if **Miles since the last service** is 5001 or more, then there is a service with this car as its **Car**.
 
 ## Car group
 
@@ -80,62 +76,24 @@ A person knows a driver by **Name**.
 
 **Always true:**
 
+- For each rental: if **Picked up** is there and **Returned** is missing, then **Barred** of each **Additional driver** is no.
+- For each rental: if **Picked up** is there and **Returned** is missing, then **Barred** of the **Renter** is no.
+- For each rental: **Qualified** of each **Additional driver** is yes.
+- For each rental: **Qualified** of the **Renter** is yes.
+- For each rental: if **Country** of the local area of the **Pick-up branch** is different from **Registered in** of the car, then **Country** of the local area of the **Return branch** is the same as **Registered in** of the car.
+- For each rental: if **Picked up** is there, **Returned** is missing and **Country** of the local area of the **Pick-up branch** is the same as **Registered in** of the car, then **Owner** of the car is the same as **Local area** of the **Pick-up branch**.
+- For each rental: if **End of the grace period** is before **Returned**, then **Late return charge** is there.
+- For each rental: if **Dropped at** is different from **Return branch**, then **Location penalty charge** is there.
+- For each rental: if **Picked up** is missing, then **Stored at** of the car is the same as **Pick-up branch**.
+- For each rental: if **Payment** is "points", then **Booked** is at least 5 days before **Planned start**.
+- For each rental: if **Payment** is "points", then **Club member** of the **Renter** is yes.
 - **Booked** of a rental is before **Planned start**.
-- ⚠️ No additional driver of an open rental is barred. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:additionalDriver/eu:barred ?barred FILTER (?barred = true) }
-  ```
-- ⚠️ The renter of an open rental is not barred. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:renter/eu:barred ?barred FILTER (?barred = true) }
-  ```
-- ⚠️ Each additional driver of a rental is qualified. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:additionalDriver/eu:qualified ?qualified FILTER (?qualified = false) }
-  ```
-- ⚠️ The renter of a rental is qualified. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:renter/eu:qualified ?qualified FILTER (?qualified = false) }
-  ```
-- ⚠️ A rental with a car from another country ends in the country of the car. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:returnBranch/eu:branchArea/eu:areaCountry ?to FILTER (?from != ?home && ?to != ?home) }
-  ```
-- ⚠️ The car of an open rental belongs to the local area of the pick-up branch, if the car is not from another country. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:pickUpBranch/eu:branchArea ?area ; eu:rentedCar/eu:owner ?owner FILTER (?from = ?home && ?area != ?owner) }
-  ```
-- ⚠️ A return after the grace period has a late return charge. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:returnedAt ?returned ; eu:graceEnd ?grace FILTER (?returned > ?grace) FILTER NOT EXISTS { $this eu:lateCharge ?charge } }
-  ```
-- ⚠️ A return at another place than the return branch has a location penalty charge. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:droppedAt ?place ; eu:returnBranch ?branch FILTER (?place != ?branch) FILTER NOT EXISTS { $this eu:locationCharge ?charge } }
-  ```
-- ⚠️ The car of an assigned rental is stored at the pick-up branch. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:rentedCar ?car ; eu:pickUpBranch ?branch FILTER NOT EXISTS { $this eu:pickedUpAt ?picked } FILTER NOT EXISTS { ?car eu:storedAt ?branch } }
-  ```
-- ⚠️ A rental with points is booked at least 5 days before its planned start. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:payment ?payment ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?payment = "points" && ?booked > ?start - "P5D"^^xsd:dayTimeDuration) }
-  ```
-- ⚠️ The renter of a rental with points is a club member. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:payment ?payment ; eu:renter/eu:clubMember ?member FILTER (?payment = "points" && ?member = false) }
-  ```
+- For each rental: if **Picked up** is there, **Returned** is missing and **Needs repair** of the car is yes, then **Car exchanged** is there.
+- For each rental: if **Picked up** is there, **Returned** is missing and **Miles since the last service** of the car is 5001 or more, then **Car exchanged** is there.
+- For each rental: if **Mode** is "advance", then **Booked** is before **Planned start**.
+- For each rental: if **Picked up** is there and **Returned** is missing, then **Charged to** is there.
+- For each rental: if **Picked up** is there and **Returned** is missing, then **Owner** of the credit card is the same as **Renter**.
+- For each rental: **Currency of the charge** is the same as **Currency** of the country of the local area of the **Pick-up branch**.
 - ⚠️ A rental takes at most 90 days. **A person wrote this query. Nothing checks that the sentence says the same:**
 
   ```sparql
@@ -145,26 +103,6 @@ A person knows a driver by **Name**.
 
   ```sparql
   SELECT $this WHERE { $this eu:renter ?renter ; eu:plannedStart ?start ; eu:plannedEnd ?end . ?other eu:renter ?renter ; eu:plannedStart ?otherStart ; eu:plannedEnd ?otherEnd FILTER (?other != $this && ?start < ?otherEnd && ?otherStart < ?end) }
-  ```
-- ⚠️ An open rental with a car in need of service or repair has a car exchange. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:rentedCar/eu:serviceReading ?reading ; eu:rentedCar/eu:needsRepair ?repair FILTER (?reading > 5000 || ?repair = true) FILTER NOT EXISTS { $this eu:exchangedAt ?exchanged } }
-  ```
-- ⚠️ The planned pick-up of an advance rental is after its booking. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:mode ?mode ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?mode = "advance" && ?booked >= ?start) }
-  ```
-- ⚠️ An open rental is charged to a credit card of its renter. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } FILTER NOT EXISTS { $this eu:renter ?renter ; eu:chargedTo ?card . ?card eu:cardOwner ?renter } }
-  ```
-- ⚠️ The charge of a rental is in the currency of the country of its pick-up branch. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:chargeCurrency ?currency ; eu:pickUpBranch/eu:branchArea/eu:areaCountry/eu:countryCurrency ?business FILTER (?currency != ?business) }
   ```
 
 ## Service
@@ -180,11 +118,7 @@ A person knows a driver by **Name**.
 
 **Always true:**
 
-- ⚠️ An international return goes to the country of the car. **A person wrote this query. Nothing checks that the sentence says the same:**
-
-  ```sparql
-  SELECT $this WHERE { $this eu:internationalReturn ?international ; eu:dropOffBranch/eu:branchArea/eu:areaCountry ?to ; eu:transferredCar/eu:registeredIn ?home FILTER (?international = true && ?to != ?home) }
-  ```
+- For each transfer: if **International return** is yes, then **Country** of the local area of the branch is the same as **Registered in** of the car.
 
 ## Employee
 

@@ -2,8 +2,103 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R12_additional> .
+<https://example.org/eu-rent#R12_additional> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there and Returned is missing, then Barred of each Additional driver is no."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#additionalDriver> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#barred> ?value FILTER (?value = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R12_renter> .
+<https://example.org/eu-rent#R12_renter> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there and Returned is missing, then Barred of the Renter is no."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#renter> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#barred> ?value FILTER (?value = \"false\"^^<http://www.w3.org/2001/XMLSchema#boolean>) } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R13_additional> .
+<https://example.org/eu-rent#R13_additional> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: Qualified of each Additional driver is yes."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#additionalDriver> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#qualified> ?value FILTER (?value = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R13_renter> .
+<https://example.org/eu-rent#R13_renter> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: Qualified of the Renter is yes."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#renter> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#qualified> ?value FILTER (?value = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R15> .
+<https://example.org/eu-rent#R15> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Country of the local area of the Pick-up branch is different from Registered in of the car, then Country of the local area of the Return branch is the same as Registered in of the car."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickUpBranch>/<https://example.org/eu-rent#branchArea>/<https://example.org/eu-rent#areaCountry> ?value1 ; <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#registeredIn> ?limit1 . FILTER (?value1 != ?limit1) $this <https://example.org/eu-rent#returnBranch>/<https://example.org/eu-rent#branchArea> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#areaCountry> ?value . $this <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#registeredIn> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R16> .
+<https://example.org/eu-rent#R16> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there, Returned is missing and Country of the local area of the Pick-up branch is the same as Registered in of the car, then Owner of the car is the same as Local area of the Pick-up branch."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#pickUpBranch>/<https://example.org/eu-rent#branchArea>/<https://example.org/eu-rent#areaCountry> ?value3 ; <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#registeredIn> ?limit3 . FILTER (?value3 = ?limit3) $this <https://example.org/eu-rent#rentedCar> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#owner> ?value . $this <https://example.org/eu-rent#pickUpBranch>/<https://example.org/eu-rent#branchArea> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R17> .
+<https://example.org/eu-rent#R17> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if End of the grace period is before Returned, then Late return charge is there."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#graceEnd> ?value1 ; <https://example.org/eu-rent#returnedAt> ?limit1 . FILTER (?value1 < ?limit1) FILTER NOT EXISTS { $this <https://example.org/eu-rent#lateCharge> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R18> .
+<https://example.org/eu-rent#R18> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Dropped at is different from Return branch, then Location penalty charge is there."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#droppedAt> ?value1 ; <https://example.org/eu-rent#returnBranch> ?limit1 . FILTER (?value1 != ?limit1) FILTER NOT EXISTS { $this <https://example.org/eu-rent#locationCharge> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R19> .
+<https://example.org/eu-rent#R19> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is missing, then Stored at of the car is the same as Pick-up branch."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { FILTER NOT EXISTS { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . } $this <https://example.org/eu-rent#rentedCar> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#storedAt> ?value . $this <https://example.org/eu-rent#pickUpBranch> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R21> .
+<https://example.org/eu-rent#R21> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Payment is \"points\", then Booked is at least 5 days before Planned start."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#payment> ?value1 . FILTER (?value1 = \"points\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/eu-rent#bookedAt> ?value ; <https://example.org/eu-rent#plannedStart> ?limit . FILTER (?value > ?limit - \"PT7200M\"^^<http://www.w3.org/2001/XMLSchema#dayTimeDuration>) $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R22> .
+<https://example.org/eu-rent#R22> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Payment is \"points\", then Club member of the Renter is yes."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#payment> ?value1 . FILTER (?value1 = \"points\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/eu-rent#renter> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#clubMember> ?value FILTER (?value = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
 <https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R23> .
 <https://example.org/eu-rent#R23> a sh:SPARQLConstraint ;
   rdfs:comment "Booked of a rental is before Planned start."@en ;
-  sh:select "SELECT $this ?groupName ?plate WHERE { $this <https://example.org/eu-rent#bookedAt> ?value ; <https://example.org/eu-rent#plannedStart> ?limit . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . $this <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#plate> ?plate . FILTER (?value >= ?limit) }" .
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#bookedAt> ?value ; <https://example.org/eu-rent#plannedStart> ?limit . $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . FILTER (?value >= ?limit) }" .
+
+<https://example.org/eu-rent#CarShape> sh:sparql <https://example.org/eu-rent#R26> .
+<https://example.org/eu-rent#R26> a sh:SPARQLConstraint ;
+  rdfs:comment "For each car: if Miles since the last service is 5001 or more, then there is a service with this car as its Car."@en ;
+  sh:select "SELECT $this ?plate WHERE { $this <https://example.org/eu-rent#serviceReading> ?value1 . FILTER (?value1 >= 5001) FILTER NOT EXISTS { ?one <https://example.org/eu-rent#servicedCar> $this } $this <https://example.org/eu-rent#plate> ?plate . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R28_repair> .
+<https://example.org/eu-rent#R28_repair> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there, Returned is missing and Needs repair of the car is yes, then Car exchanged is there."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#needsRepair> ?value3 . FILTER (?value3 = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) FILTER NOT EXISTS { $this <https://example.org/eu-rent#exchangedAt> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R28_service> .
+<https://example.org/eu-rent#R28_service> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there, Returned is missing and Miles since the last service of the car is 5001 or more, then Car exchanged is there."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#rentedCar>/<https://example.org/eu-rent#serviceReading> ?value3 . FILTER (?value3 >= 5001) FILTER NOT EXISTS { $this <https://example.org/eu-rent#exchangedAt> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#TransferShape> sh:sparql <https://example.org/eu-rent#R30> .
+<https://example.org/eu-rent#R30> a sh:SPARQLConstraint ;
+  rdfs:comment "For each transfer: if International return is yes, then Country of the local area of the branch is the same as Registered in of the car."@en ;
+  sh:select "SELECT $this ?branchName ?plate WHERE { $this <https://example.org/eu-rent#internationalReturn> ?value1 . FILTER (?value1 = \"true\"^^<http://www.w3.org/2001/XMLSchema#boolean>) $this <https://example.org/eu-rent#dropOffBranch>/<https://example.org/eu-rent#branchArea> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#areaCountry> ?value . $this <https://example.org/eu-rent#transferredCar>/<https://example.org/eu-rent#registeredIn> ?value } $this <https://example.org/eu-rent#dropOffBranch>/<https://example.org/eu-rent#branchName> ?branchName . $this <https://example.org/eu-rent#transferredCar>/<https://example.org/eu-rent#plate> ?plate . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R4> .
+<https://example.org/eu-rent#R4> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Mode is \"advance\", then Booked is before Planned start."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#mode> ?value1 . FILTER (?value1 = \"advance\"^^<http://www.w3.org/2001/XMLSchema#string>) $this <https://example.org/eu-rent#bookedAt> ?value ; <https://example.org/eu-rent#plannedStart> ?limit . FILTER (?value >= ?limit) $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R5_card> .
+<https://example.org/eu-rent#R5_card> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there and Returned is missing, then Charged to is there."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } FILTER NOT EXISTS { $this <https://example.org/eu-rent#chargedTo> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R5_owner> .
+<https://example.org/eu-rent#R5_owner> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: if Picked up is there and Returned is missing, then Owner of the credit card is the same as Renter."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { $this <https://example.org/eu-rent#pickedUpAt> ?value1 . FILTER NOT EXISTS { $this <https://example.org/eu-rent#returnedAt> ?value2 . } $this <https://example.org/eu-rent#chargedTo> ?thing . FILTER NOT EXISTS { ?thing <https://example.org/eu-rent#cardOwner> ?value . $this <https://example.org/eu-rent#renter> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
+
+<https://example.org/eu-rent#RentalShape> sh:sparql <https://example.org/eu-rent#R6> .
+<https://example.org/eu-rent#R6> a sh:SPARQLConstraint ;
+  rdfs:comment "For each rental: Currency of the charge is the same as Currency of the country of the local area of the Pick-up branch."@en ;
+  sh:select "SELECT $this ?driverName ?groupName WHERE { FILTER NOT EXISTS { $this <https://example.org/eu-rent#chargeCurrency> ?value . $this <https://example.org/eu-rent#pickUpBranch>/<https://example.org/eu-rent#branchArea>/<https://example.org/eu-rent#areaCountry>/<https://example.org/eu-rent#countryCurrency> ?value } $this <https://example.org/eu-rent#renter>/<https://example.org/eu-rent#driverName> ?driverName . $this <https://example.org/eu-rent#requestedGroup>/<https://example.org/eu-rent#groupName> ?groupName . }" .
 

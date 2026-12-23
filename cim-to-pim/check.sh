@@ -37,6 +37,8 @@ expect() {
 }
 same() { if diff -r "$2" "$3" > /dev/null; then echo "ok    $1"; else echo "FAIL  $1"; diff -r "$2" "$3" | head -20 || true; failed=1; fi; }
 
+run test/SameRules.java eu-rent/cim.ttl test/models/eu-rent-rules-by-hand.ttl eu-rent/rules.ttl > "$work/same-eu.tsv" & same_eu=$! # about a minute
+
 echo "== The models of the tests"
 for d in library clinic library-create clinic-create library-edit clinic-edit; do
   run Generate.java "$work/$d.pim.ttl" vocabulary/activity.ttl "test/models/$d.cim.ttl" "test/models/$d.profile.ttl" > "$work/$d.log" || { cat "$work/$d.log"; exit 1; }
@@ -100,6 +102,8 @@ run Rules.java rules "$work/eu-rules.ttl" eu-rent/cim.ttl; same "eu-rent/rules.t
 run Rules.java text "$work/eu-domain.md" eu-rent/cim.ttl; same "eu-rent/domain.md is up to date" eu-rent/domain.md "$work/eu-domain.md"
 run eu-rent/Cases.java eu-rent/data.ttl eu-rent/cases.tsv eu-rent/cim.ttl eu-rent/rules.ttl > "$work/eu.txt" || true
 expect "Cases of EU-Rent" 43 "$work/eu.txt"
+wait $same_eu || true
+expect "Generated queries of EU-Rent find what the queries of a person find" 18 "$work/same-eu.tsv"
 run Generate.java "$work/eu-pim.ttl" vocabulary/activity.ttl eu-rent/cim.ttl eu-rent/rules.ttl eu-rent/profile.ttl > "$work/eu.log" || true
 if grep -q "STOPPED: Rental has two links to Driver" "$work/eu.log"; then echo "gap   EU-Rent: which driver of a rental books it"; else echo "FAIL  EU-Rent: the generator must stop at the two drivers"; failed=1; fi
 

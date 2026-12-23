@@ -1,0 +1,52 @@
+# The rules of EU-Rent as queries that a person wrote before the terms for them. Only a reference for SameRules.java.
+@prefix eu:   <https://example.org/eu-rent#> .
+@prefix act:  <https://example.org/activity#> .
+@prefix rul:  <https://example.org/rules#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/eu-rent/domain> a owl:Ontology ; sh:declare [ sh:prefix "eu" ; sh:namespace "https://example.org/eu-rent#"^^xsd:anyURI ] , [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+eu:R4 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The planned pick-up of an advance rental is after its booking."@en ;
+  sh:select """SELECT $this WHERE { $this eu:mode ?mode ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?mode = "advance" && ?booked >= ?start) }""" .
+eu:R5 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An open rental is charged to a credit card of its renter."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } FILTER NOT EXISTS { $this eu:renter ?renter ; eu:chargedTo ?card . ?card eu:cardOwner ?renter } }""" .
+eu:R6 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The charge of a rental is in the currency of the country of its pick-up branch."@en ;
+  sh:select """SELECT $this WHERE { $this eu:chargeCurrency ?currency ; eu:pickUpBranch/eu:branchArea/eu:areaCountry/eu:countryCurrency ?business FILTER (?currency != ?business) }""" .
+eu:R12_renter a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of an open rental is not barred."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:renter/eu:barred ?barred FILTER (?barred = true) }""" .
+eu:R12_additional a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "No additional driver of an open rental is barred."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:additionalDriver/eu:barred ?barred FILTER (?barred = true) }""" .
+eu:R13_renter a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of a rental is qualified."@en ;
+  sh:select """SELECT $this WHERE { $this eu:renter/eu:qualified ?qualified FILTER (?qualified = false) }""" .
+eu:R13_additional a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "Each additional driver of a rental is qualified."@en ;
+  sh:select """SELECT $this WHERE { $this eu:additionalDriver/eu:qualified ?qualified FILTER (?qualified = false) }""" .
+eu:R15 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental with a car from another country ends in the country of the car."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:returnBranch/eu:branchArea/eu:areaCountry ?to FILTER (?from != ?home && ?to != ?home) }""" .
+eu:R16 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The car of an open rental belongs to the local area of the pick-up branch, if the car is not from another country."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:pickUpBranch/eu:branchArea/eu:areaCountry ?from ; eu:rentedCar/eu:registeredIn ?home . $this eu:pickUpBranch/eu:branchArea ?area ; eu:rentedCar/eu:owner ?owner FILTER (?from = ?home && ?area != ?owner) }""" .
+eu:R17 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A return after the grace period has a late return charge."@en ;
+  sh:select """SELECT $this WHERE { $this eu:returnedAt ?returned ; eu:graceEnd ?grace FILTER (?returned > ?grace) FILTER NOT EXISTS { $this eu:lateCharge ?charge } }""" .
+eu:R18 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A return at another place than the return branch has a location penalty charge."@en ;
+  sh:select """SELECT $this WHERE { $this eu:droppedAt ?place ; eu:returnBranch ?branch FILTER (?place != ?branch) FILTER NOT EXISTS { $this eu:locationCharge ?charge } }""" .
+eu:R19 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The car of an assigned rental is stored at the pick-up branch."@en ;
+  sh:select """SELECT $this WHERE { $this eu:rentedCar ?car ; eu:pickUpBranch ?branch FILTER NOT EXISTS { $this eu:pickedUpAt ?picked } FILTER NOT EXISTS { ?car eu:storedAt ?branch } }""" .
+eu:R21 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental with points is booked at least 5 days before its planned start."@en ;
+  sh:select """SELECT $this WHERE { $this eu:payment ?payment ; eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?payment = "points" && ?booked > ?start - "P5D"^^xsd:dayTimeDuration) }""" .
+eu:R22 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "The renter of a rental with points is a club member."@en ;
+  sh:select """SELECT $this WHERE { $this eu:payment ?payment ; eu:renter/eu:clubMember ?member FILTER (?payment = "points" && ?member = false) }""" .
+eu:R24 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A rental takes at most 90 days."@en ;
+  sh:select """SELECT $this WHERE { $this eu:plannedStart ?start ; eu:plannedEnd ?end FILTER (?end > ?start + "P90D"^^xsd:dayTimeDuration) }""" .
+eu:R25 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "Two rentals of one renter do not overlap."@en ;
+  sh:select """SELECT $this WHERE { $this eu:renter ?renter ; eu:plannedStart ?start ; eu:plannedEnd ?end . ?other eu:renter ?renter ; eu:plannedStart ?otherStart ; eu:plannedEnd ?otherEnd FILTER (?other != $this && ?start < ?otherEnd && ?otherStart < ?end) }""" .
+eu:R26 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "A car in need of service (over 5000 miles) has a planned service."@en ;
+  sh:select """SELECT $this WHERE { $this eu:serviceReading ?reading FILTER (?reading > 5000) FILTER NOT EXISTS { ?service eu:servicedCar $this } }""" .
+eu:R28 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An open rental with a car in need of service or repair has a car exchange."@en ;
+  sh:select """SELECT $this WHERE { $this eu:pickedUpAt ?picked . FILTER NOT EXISTS { $this eu:returnedAt ?returned } $this eu:rentedCar/eu:serviceReading ?reading ; eu:rentedCar/eu:needsRepair ?repair FILTER (?reading > 5000 || ?repair = true) FILTER NOT EXISTS { $this eu:exchangedAt ?exchanged } }""" .
+eu:R30 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ; rdfs:comment "An international return goes to the country of the car."@en ;
+  sh:select """SELECT $this WHERE { $this eu:internationalReturn ?international ; eu:dropOffBranch/eu:branchArea/eu:areaCountry ?to ; eu:transferredCar/eu:registeredIn ?home FILTER (?international = true && ?to != ?home) }""" .
+eu:R23 a sh:SPARQLConstraint ; sh:prefixes <https://example.org/eu-rent/domain> ;
+  sh:select """SELECT $this WHERE { $this eu:bookedAt ?booked ; eu:plannedStart ?start FILTER (?booked >= ?start) }""" .

@@ -58,6 +58,9 @@ loans, my history, all active loans, the members.
 
 ## The rules, and the domain in words
 
+The domain can have its own word for a state: `lib:Active act:stateOf lib:Loan ; act:means act:Ongoing`. The sentences and the
+application model then use "active". Without a word, they say "not returned".
+
 The common rules of a domain have terms of their own ([`vocabulary/rules.ttl`](vocabulary/rules.ttl)):
 
 ```turtle
@@ -65,13 +68,15 @@ lib:LoanLimit a rul:Rule ; rul:atMost 5 ; rul:of lib:Loan ; rul:per ( lib:member
 ```
 
 [`Rules.java`](Rules.java) reads a rule once and writes two things: its query
-([`book-library/rules.ttl`](book-library/rules.ttl)) and its sentence, "A member has at most 5 loans that are not returned."
+([`book-library/rules.ttl`](book-library/rules.ttl)) and its sentence, "A member has at most 5 active loans."
 So the two cannot come from different sources. The sentences are part of [`book-library/domain.md`](book-library/domain.md),
 the whole domain model as text, for a person who does not read Turtle.
 
 - 10 of the 11 rules of the test models and the Book Library fit, and both calculated values. The check digit of an ISBN does
   not: it stays a query, and the text shows the query with a warning.
 - On 250 random data sets for each model, each generated query finds the same things as the query that a person wrote.
+- The query of a rule reads a value for its message only if the message of the profile shows it. So the database can check a
+  rule about one row itself. `check.sh` compares the generated tables and checks with those from the published model.
 - Without any one statement of the model the text is different, except for those in [`test/hidden.txt`](test/hidden.txt).
 
 ## A domain that the generators had not seen

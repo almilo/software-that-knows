@@ -58,7 +58,7 @@ expect "Edit Book, Edit Member" 11 "$work/edit-library.txt"
 expect "Edit Owner, Edit Pet" 11 "$work/edit-clinic.txt"
 
 echo "== The Book Library with its real rules"
-run Rules.java rules "$work/rules.ttl" book-library/cim.ttl; same "book-library/rules.ttl is up to date" book-library/rules.ttl "$work/rules.ttl"
+run Rules.java rules "$work/rules.ttl" book-library/cim.ttl book-library/profile.ttl; same "book-library/rules.ttl is up to date" book-library/rules.ttl "$work/rules.ttl"
 run Rules.java text "$work/domain.md" book-library/cim.ttl; same "book-library/domain.md is up to date" book-library/domain.md "$work/domain.md"
 run Rules.java hidden book-library/cim.ttl > "$work/hidden.txt"; same "the text hides only what is technical (test/hidden.txt)" test/hidden.txt <(sed -E 's/_:[0-9a-f]+/a value/' "$work/hidden.txt" | sort)
 rules() { run Rules.java rules "$work/$1.rules.ttl" "$m/$1.ttl" "$m/$2.ttl"; run test/SameRules.java "$m/$1.ttl" "$m/$1.ttl" "$work/$1.rules.ttl" > "$work/same-$1.txt" || true; }
@@ -81,6 +81,15 @@ same "more views: as recorded (test/more-views.tsv), right or not" test/more-vie
 if (cd "$app" && mvn -B test -pl domains/book-library/engine-tests -am -Dtest=BookLibraryTest -Dsurefire.failIfNoSpecifiedTests=false) > "$work/engine.log" 2>&1
 then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+' "$work/engine.log" | tail -1)"; else echo "FAIL  the project's tests of the model"; grep ERROR "$work/engine.log" | head -8; failed=1; fi
 
+# The database of the application: the same tables and checks as from the model that a person wrote.
+react="$app/stacks/react-bun/generator"
+database() { java -cp "$react/target/classes:$(cat "$react/target/classpath.txt")" org.softwarethatknows.app.reactbun.Generate "$work/$1" "$domain/targets/react-bun/mapping.ttl" \
+  "$domain/data/tutorial-data.ttl" "$domain/model/scenarios.ttl" UC-001 UC-002 UC-003 -- "$v" "$2" > /dev/null 2>> "$work/java.log"; }
+git -C "$work/checkout" show "$commit:app-model/domains/book-library/model/book-library.ttl" > "$work/published.ttl"
+rm -rf "$work/db-published" "$work/db-new"; mkdir "$work/db-published" "$work/db-new"
+database db-published "$work/published.ttl"; database db-new "$domain/model/book-library.ttl"
+same "the database is that of the published model" "$work/db-published/src/generated/migration.sql" "$work/db-new/src/generated/migration.sql"
+
 extended="$work/model-views"; rm -rf "$extended"; mkdir "$extended"
 { cat book-library/cim.ttl; echo; cat book-library/rules.ttl; echo; cat "$work/more-library.ttl"; echo; cat book-library/rest.ttl test/models/library-views-pages.ttl; } > "$extended/book-library.ttl"
 cat "$domain/model/scenarios.ttl" test/models/library-views-scenarios.ttl > "$extended/scenarios.ttl"
@@ -88,7 +97,7 @@ run test/Expected.java "$v" "$extended/book-library.ttl" "$domain/data/tutorial-
 same "the rows of more views: as recorded (test/more-views-rows.txt)" test/more-views-rows.txt "$work/more-rows.txt"
 
 echo "== The gym: a domain that the generators had not seen"
-run Rules.java rules "$work/gym-rules.ttl" gym/cim.ttl; same "gym/rules.ttl is up to date" gym/rules.ttl "$work/gym-rules.ttl"
+run Rules.java rules "$work/gym-rules.ttl" gym/cim.ttl gym/profile.ttl; same "gym/rules.ttl is up to date" gym/rules.ttl "$work/gym-rules.ttl"
 run Rules.java text "$work/gym-domain.md" gym/cim.ttl; same "gym/domain.md is up to date" gym/domain.md "$work/gym-domain.md"
 run Generate.java "$work/gym-pim.ttl" vocabulary/activity.ttl gym/cim.ttl gym/rules.ttl gym/profile.ttl > "$work/gym.log"; same "gym/pim.ttl is up to date" gym/pim.ttl "$work/gym-pim.ttl"
 for f in cim rules pim rest; do cat "gym/$f.ttl"; echo; done > "$work/gym-model.ttl"
@@ -98,7 +107,7 @@ run test/SameRules.java gym/cim.ttl test/models/gym-rules-by-hand.ttl gym/rules.
 expect "Generated queries of the gym find what the queries of a person find" 7 "$work/same-gym.tsv"
 
 echo "== EU-Rent: rules that somebody else wrote"
-run Rules.java rules "$work/eu-rules.ttl" eu-rent/cim.ttl; same "eu-rent/rules.ttl is up to date" eu-rent/rules.ttl "$work/eu-rules.ttl"
+run Rules.java rules "$work/eu-rules.ttl" eu-rent/cim.ttl eu-rent/profile.ttl; same "eu-rent/rules.ttl is up to date" eu-rent/rules.ttl "$work/eu-rules.ttl"
 run Rules.java text "$work/eu-domain.md" eu-rent/cim.ttl; same "eu-rent/domain.md is up to date" eu-rent/domain.md "$work/eu-domain.md"
 run eu-rent/Cases.java eu-rent/data.ttl eu-rent/cases.tsv eu-rent/cim.ttl eu-rent/rules.ttl > "$work/eu.txt" || true
 expect "Cases of EU-Rent" 43 "$work/eu.txt"

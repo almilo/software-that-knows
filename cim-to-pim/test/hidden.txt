@@ -12,4 +12,4 @@ a value order "5"^^xsd:integer
 a value prefix lib
 domain declare a value
 domain type Ontology
-statements 220
+statements 224

@@ -69,6 +69,8 @@ lib:LoanShape sh:property
       sh:name "Returned"@en ;
       prov:wasDerivedFrom lib:S-EM-Loan , lib:NFR-007 ] .
 
+lib:Active act:stateOf lib:Loan ; act:means act:Ongoing ; rdfs:label "Active"@en ; prov:wasDerivedFrom lib:S-Glossary-ActiveLoan .
+
 # --- Calculated ---
 lib:AvailableCopiesRule a rul:Calculation ; rul:calculates lib:availableCopies ;
   rul:from lib:copies ; rul:minusNumberOf lib:Loan ; rul:per ( lib:book ) ; rul:which act:Ongoing .

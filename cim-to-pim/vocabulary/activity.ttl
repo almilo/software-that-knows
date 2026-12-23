@@ -17,6 +17,9 @@ act:objectIs a owl:ObjectProperty ; rdfs:comment "The look-up is only about the 
 act:Ongoing rdfs:comment "The thing has no time of its end." .
 act:Ended rdfs:comment "The thing has a time of its end." .
 act:StillAhead rdfs:comment "The thing takes place later than now." .
+# The domain can have its own word for a state, such as "active" for a loan that is not returned.
+act:stateOf a owl:ObjectProperty ; rdfs:comment "The named state is one of this kind of thing. Its rdfs:label is the word." .
+act:means a owl:ObjectProperty ; rdfs:comment "What the word means: act:Ongoing, act:Ended or act:StillAhead." .
 # A thing can also take place at a planned time, such as a class. That is not the time when it is planned (its begin).
 act:takesPlaceAt a owl:DatatypeProperty ; rdfs:comment "The planned time. A property of the domain is a rdfs:subPropertyOf it." .
 act:takesMinutes a owl:DatatypeProperty ; rdfs:comment "How long it takes, in minutes. A property of the domain is a rdfs:subPropertyOf it." .

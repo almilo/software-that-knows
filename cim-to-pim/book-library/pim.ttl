@@ -27,12 +27,12 @@
 <https://example.org/book-library#ReturnBook> a app:Action ; rdfs:label "Return"@en ; app:actor <https://example.org/book-library#memberRole> ;
   app:target <https://example.org/book-library#Loan> ;
   app:precondition [ sh:ask "ASK { ?performer <https://example.org/book-library#account> $account }" ] ;
-  app:inState <https://example.org/book-library#Loan.notEnded> ;
+  app:inState <https://example.org/book-library#Active> ;
   app:effect "INSERT { $this <https://example.org/book-library#returnedAt> $now } WHERE {  }" ;
   app:confirmation [ rdfs:label "You returned {?v0}."@en ; sh:select "SELECT ?v0 WHERE { $this <https://example.org/book-library#book>/<https://example.org/book-library#title> ?v0 . }" ] ;
   <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#FR-004> , <https://example.org/book-library#NFR-005> , <https://example.org/book-library#OQ-015> , <https://example.org/book-library#S-UC003-BR002> , <https://example.org/book-library#S-UC003-Main> .
 <https://example.org/book-library#ReturnBooks> a app:View ; rdfs:label "Return book"@en ; app:shows <https://example.org/book-library#Loan> ; app:actor <https://example.org/book-library#memberRole> ;
-  app:inState <https://example.org/book-library#Loan.notEnded> ;
+  app:inState <https://example.org/book-library#Active> ;
   app:column ( [ sh:path ( <https://example.org/book-library#book> <https://example.org/book-library#title> ) ; sh:name "Title"@en ] [ sh:path ( <https://example.org/book-library#book> <https://example.org/book-library#author> ) ; sh:name "Author"@en ] [ sh:path <https://example.org/book-library#borrowedAt> ] ) ;
   app:orderBy ( [ sh:path <https://example.org/book-library#borrowedAt> ] ) ;
   app:emptyText "You have no books at home."@en ;
@@ -50,5 +50,5 @@
 <https://example.org/book-library#BookShape> app:readableBy [ app:role <https://example.org/book-library#memberRole> ] .
 <https://example.org/book-library#LoanShape> app:readableBy [ app:role <https://example.org/book-library#memberRole> ; app:when [ sh:ask "ASK { $this <https://example.org/book-library#member>/<https://example.org/book-library#account> $account }" ] ] .
 <https://example.org/book-library#BookShape> app:readableBy [ app:role <https://example.org/book-library#librarianRole> ] .
-<https://example.org/book-library#Loan.notEnded> a app:State ; rdfs:label "Not returned"@en ; app:stateOf <https://example.org/book-library#Loan> ;
-  <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#NFR-007> , <https://example.org/book-library#S-EM-Loan> ; app:condition [ sh:ask "ASK { FILTER NOT EXISTS { $this <https://example.org/book-library#returnedAt> ?time } }" ] .
+<https://example.org/book-library#Active> a app:State ; rdfs:label "Active"@en ; app:stateOf <https://example.org/book-library#Loan> ;
+  <http://www.w3.org/ns/prov#wasDerivedFrom> <https://example.org/book-library#NFR-007> , <https://example.org/book-library#S-EM-Loan> , <https://example.org/book-library#S-Glossary-ActiveLoan> ; app:condition [ sh:ask "ASK { FILTER NOT EXISTS { $this <https://example.org/book-library#returnedAt> ?time } }" ] .

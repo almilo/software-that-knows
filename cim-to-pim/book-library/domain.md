@@ -12,7 +12,7 @@ Generated from the domain model. Do not edit.
 
 A person knows a book by **Title** and **Author**. Two books never have the same **ISBN**.
 
-**Available Copies** of a book is **Copies** minus the number of its loans that are not returned.
+**Available Copies** of a book is **Copies** minus the number of its active loans.
 
 **Always true:**
 
@@ -40,9 +40,11 @@ A person knows a book by **Title** and **Author**. Two books never have the same
 - **Borrowed**: date and time, always there, the time when the loan begins. <sub>NFR-007, S-EM-Loan</sub>
 - **Returned**: date and time, can be missing, the time when the loan ends. <sub>NFR-007, S-EM-Loan</sub>
 
+The word **active**: a loan that is not returned. <sub>S-Glossary-ActiveLoan</sub>
+
 **Always true:**
 
-- For the same **Member** and the same **Book**, there is at most 1 loan that is not returned. <sub>S-EM-Loan, S-UC002-A2, S-UC002-BR002</sub>
+- For the same **Member** and the same **Book**, there is at most 1 active loan. <sub>S-EM-Loan, S-UC002-A2, S-UC002-BR002</sub>
 - **Returned** of a loan is not before **Borrowed**. <sub>S-EM-Loan</sub>
 
 ## Member
@@ -54,7 +56,7 @@ A person knows a member by **Name**. Two members never have the same **Email**.
 
 **Always true:**
 
-- A member has at most 5 loans that are not returned. <sub>S-UC002-A3, S-UC002-BR003</sub>
+- A member has at most 5 active loans. <sub>S-UC002-A3, S-UC002-BR003</sub>
 
 ## Librarian
 

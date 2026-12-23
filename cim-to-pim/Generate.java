@@ -151,8 +151,9 @@ public class Generate {
 
   /** The state of a thing that has not ended, or that has. */
   static String state(Resource kind,boolean over,Set<String> states){ var t=props(kind).stream().filter(p->is(p.path,"EndTime")).toList(); if(t.size()!=1) throw new Gap(name(kind)+" has "+t.size()+" end times");
-    var end=t.get(0); var word=known(end,kind,sh("name")); var iri="<"+kind.getURI()+(over?".ended>":".notEnded>"); var has="$this "+i(end.path)+" ?time";
-    states.add(iri+" a app:State ; rdfs:label "+q(over?word:"Not "+word.toLowerCase())+"@en ; app:stateOf "+i(kind)+sources(name(kind)+(over?" ended":" not ended"),nodes(kind,end.path))+" ; app:condition [ sh:ask "+q(over?"ASK { "+has+" }":"ASK { FILTER NOT EXISTS { "+has+" } }")+" ] .\n"); return iri; }
+    var end=t.get(0); var word=known(end,kind,sh("name")); var own=in.listSubjectsWithProperty(act("stateOf"),kind).toList().stream().filter(x->x.hasProperty(act("means"),act(over?"Ended":"Ongoing"))).toList(); if(own.size()>1) throw new Gap(name(kind)+" has "+own.size()+" names for one state"); if(!own.isEmpty()) use("G17 the domain names a state");
+    var iri=own.isEmpty()?"<"+kind.getURI()+(over?".ended>":".notEnded>"):i(own.get(0)); var has="$this "+i(end.path)+" ?time";
+    states.add(iri+" a app:State ; rdfs:label "+q(!own.isEmpty()?text(own.get(0),RDFS.label):over?word:"Not "+word.toLowerCase())+"@en ; app:stateOf "+i(kind)+sources(name(kind)+(over?" ended":" not ended"),Stream.concat(own.stream(),nodes(kind,end.path).stream()).toList())+" ; app:condition [ sh:ask "+q(over?"ASK { "+has+" }":"ASK { FILTER NOT EXISTS { "+has+" } }")+" ] .\n"); return iri; }
   /** The state of a thing that takes place later than now. */
   static String ahead(Resource kind,Set<String> states){ var t=props(kind).stream().filter(p->is(p.path,"PlannedTime")).toList(); if(t.size()!=1) throw new Gap(name(kind)+" has "+t.size()+" planned times"); var iri="<"+kind.getURI()+".ahead>";
     states.add(iri+" a app:State ; rdfs:label \"Still ahead\"@en ; app:stateOf "+i(kind)+sources(name(kind)+" still ahead",nodes(kind,t.get(0).path))+" ; app:condition [ sh:ask "+q("ASK { $this "+i(t.get(0).path)+" ?time FILTER (?time > $now) }")+" ] .\n"); return iri; }

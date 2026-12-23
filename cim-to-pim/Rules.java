@@ -2,7 +2,7 @@ import java.nio.file.*; import java.util.*; import java.util.stream.*;
 import org.apache.jena.rdf.model.*; import org.apache.jena.riot.*; import org.apache.jena.vocabulary.*;
 
 /** Domain model -> the queries of its rules (SHACL), and the whole model as text. One method reads a rule and gives both.
- *  args: rules out.ttl in.ttl... | text out.md in.ttl... | hidden in.ttl... (the statements that the text does not show) */
+ *  args: rules out.ttl in.ttl... (with the profile, whose messages say which values a query must give) | text out.md in.ttl... | hidden in.ttl... (the statements that the text does not show) */
 public class Rules {
   static final String RUL="https://example.org/rules#", ACT="https://example.org/activity#", SH="http://www.w3.org/ns/shacl#", PROV="http://www.w3.org/ns/prov#";
   static Model in;
@@ -37,6 +37,9 @@ public class Rules {
   static String cap(String s){ return s.substring(0,1).toUpperCase()+s.substring(1); }
   static String name(Resource kind,Resource path){ return "**"+get(value(kind,path),sh("name")).asLiteral().getString()+"**"; }
   static String and(List<String> l){ return l.size()<2?String.join("",l):String.join(", ",l.subList(0,l.size()-1))+" and "+l.get(l.size()-1); }
+  /** The word of the domain for a state of a thing, such as "active" for a loan that is not returned. */
+  static Optional<Resource> named(Resource kind,Resource state){ var l=in.listSubjectsWithProperty(act("stateOf"),kind).toList().stream().filter(x->x.hasProperty(act("means"),state)).toList(); if(l.size()>1) throw new Gap(kind.getLocalName()+" has "+l.size()+" names for "+state.getLocalName()); return l.stream().findFirst(); }
+  static String things(Resource s,Property which,Resource kind,boolean plural){ var n=plural?many(kind):noun(kind); var name=s.hasProperty(which)?named(kind,get(s,which).asResource()):Optional.<Resource>empty(); return name.isPresent()?label(name.get()).toLowerCase()+" "+n:n+state(s,which,kind,plural); }
   static String state(Resource s,Property which,Resource kind,boolean plural){ if(!s.hasProperty(which)) return ""; var w=get(s,which).asResource().getLocalName(); if(w.equals("StillAhead")){ timed(kind,ACT,"takesPlaceAt"); return " that "+(plural?"take":"takes")+" place later"; } var word=get(value(kind,end(kind)),sh("name")).asLiteral().getString().toLowerCase();
     return " that "+(plural?"are ":"is ")+switch(w){ case "Ongoing"->"not "; case "Ended"->""; default->throw new Gap("no rule for act:"+w); }+word; }
 
@@ -48,6 +51,9 @@ public class Rules {
     if(kind.hasProperty(act("knownBy"))) for(var k:list(get(kind,act("knownBy")))) m.put(k.getLocalName(),i(k));
     else for(var v:values(kind)) if(v.hasProperty(sh("minCount"))){ var link=get(v,sh("path")).asResource(); type(kind,link).filter(t->t.hasProperty(act("knownBy"))).ifPresent(t->{ for(var k:list(get(t,act("knownBy")))) if(m.put(k.getLocalName(),i(link)+"/"+i(k))!=null) twice.add(k.getLocalName()); }); }
     m.keySet().removeAll(twice); return m; }
+  /** The variables that the message of a rule shows. A query that reads more than its rule needs cannot be a check of one row in a database. */
+  static Map<String,String> shown(Resource rule,Resource kind,Map<String,String> own){ var all=known(kind); all.putAll(own); var m=new TreeMap<String,String>(); if(rule.hasProperty(sh("message"))) for(var x=java.util.regex.Pattern.compile("\\{\\?(\\w+)\\}").matcher(rule.getProperty(sh("message")).getString());x.find();){ if(!all.containsKey(x.group(1))) throw new Gap("The message of "+rule.getLocalName()+" shows "+x.group(1)+", which is not known of "+a(kind)); m.put(x.group(1),all.get(x.group(1))); } return m; }
+  static Map<String,String> shown(Resource rule,Resource kind){ return shown(rule,kind,Map.of()); }
   static String vars(Map<String,String> m){ return m.keySet().stream().map(v->" ?"+v).collect(Collectors.joining()); }
   static String where(Map<String,String> m){ return m.entrySet().stream().map(e->" $this "+e.getValue()+" ?"+e.getKey()+" .").collect(Collectors.joining()); }
 
@@ -91,33 +97,34 @@ public class Rules {
         case "sameAs"->reach+" FILTER NOT EXISTS { "+last+" . $this "+way(kind,res(r,"sameAs")).path+" ?value }"; default->" "+c.values+" FILTER ("+c.wrong+")"; }; }
     var b=new StringBuilder(); var words=new ArrayList<String>(); int n=1; if(has(r,"if")) for(var x:list(get(r,rul("if")))){ if(!x.isAnon()) throw new Gap(r.getLocalName()+": a condition is not a rule"); only(x,ONE); var c=compare(kind,x,""+n++); words.add(way(kind,res(x,"value")).words+c.words);
       b.append(c.form.equals("isThere")?yes(x,"isThere")?" "+c.values:" FILTER NOT EXISTS { "+c.values+" }":" "+c.values+" FILTER ("+c.right+")"); }
-    var k=known(kind); return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+b+wrong+where(k)+" }","For each "+noun(kind)+": "+(words.isEmpty()?"":"if "+and(words)+", then ")+then+"."); }
+    // Without a condition and without a value to show, only the kind says what the query is about.
+    var k=shown(r,kind); if(b.isEmpty()&&wrong.startsWith(" FILTER NOT EXISTS")&&k.isEmpty()) b.append(" $this a "+i(kind)+" ."); return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+b+wrong+where(k)+" }","For each "+noun(kind)+": "+(words.isEmpty()?"":"if "+and(words)+", then ")+then+"."); }
 
   static Rule rule(Resource r){
-    if(has(r,"neverOverlap")){ only(r,"neverOverlap","per"); var kind=res(r,"neverOverlap"); var start=timed(kind,ACT,"takesPlaceAt"); var length=timed(kind,ACT,"takesMinutes"); var k=known(kind); k.remove("start"); k.remove("minutes"); var own=new StringBuilder(); var other=new StringBuilder(); var words=new ArrayList<String>(); int j=0;
+    if(has(r,"neverOverlap")){ only(r,"neverOverlap","per"); var kind=res(r,"neverOverlap"); var start=timed(kind,ACT,"takesPlaceAt"); var length=timed(kind,ACT,"takesMinutes"); var k=shown(r,kind); k.remove("start"); k.remove("minutes"); var own=new StringBuilder(); var other=new StringBuilder(); var words=new ArrayList<String>(); int j=0;
       for(var x:list(get(r,rul("per")))){ var w=way(kind,x); own.append(" $this "+w.path+" ?v"+j+" ."); other.append(" ?other "+w.path+" ?v"+j+++" ."); words.add("the same "+w.words); }
       return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+own+" $this "+i(start)+" ?start ; "+i(length)+" ?minutes ."+other+" ?other "+i(start)+" ?otherStart ; "+i(length)+" ?otherMinutes ."+where(k)+" FILTER (?other != $this) FILTER (?start < ?otherStart + "+minutes("?otherMinutes")+") FILTER (?otherStart < ?start + "+minutes("?minutes")+") }",
         "Two "+many(kind)+" with "+and(words)+" never take place at the same time, also not in part."); }
     if(has(r,"atMost")&&has(r,"stillAhead")){ only(r,"atMost","of","per","which","stillAhead"); var kind=res(r,"of"); int n=get(r,rul("atMost")).asLiteral().getInt(); var per=list(get(r,rul("per"))); if(per.size()!=1||per.get(0).isAnon()||type(kind,per.get(0)).isEmpty()) throw new Gap(r.getLocalName()+": rul:stillAhead needs one link in rul:per");
       var link=res(r,"stillAhead"); var to=type(kind,link).orElseThrow(()->new Gap(link.getLocalName()+" is not a link")); var time=timed(to,ACT,"takesPlaceAt"); var begin=i(timed(kind,PROV,"generatedAtTime")); var by=i(per.get(0));
       return new Rule(kind,"SELECT $this WHERE { $this "+by+" ?v0 ; "+begin+" ?at . ?one "+by+" ?v0 ; "+begin+" ?begun ; "+i(link)+"/"+i(time)+" ?ahead . FILTER (?begun <= ?at) FILTER (?ahead > ?at)"+inState(r,kind,"$this","?time")+inState(r,kind,"?one","?oneTime")+" } GROUP BY $this HAVING (COUNT(?one) > "+n+")",
-        "When "+a(kind)+" begins, "+a(type(kind,per.get(0)).get())+" has at most "+n+" "+(n==1?noun(kind):many(kind))+state(r,rul("which"),kind,n!=1)+(has(r,"which")?" and":" that")+" are for "+a(to)+" that takes place later. The new one counts too."); }
+        "When "+a(kind)+" begins, "+a(type(kind,per.get(0)).get())+" has at most "+n+" "+things(r,rul("which"),kind,n!=1)+(has(r,"which")&&named(kind,res(r,"which")).isEmpty()?" and":" that")+" are for "+a(to)+" that takes place later. The new one counts too."); }
     if(has(r,"atMost")){ only(r,"atMost","of","per","which","anyCase"); var kind=res(r,"of"); var per=list(get(r,rul("per"))); int n=get(r,rul("atMost")).asLiteral().getInt(); boolean any=has(r,"anyCase")&&get(r,rul("anyCase")).asLiteral().getBoolean();
-      var number="at most "+n+" "+(n==1?noun(kind):many(kind))+state(r,rul("which"),kind,n!=1);
+      var number="at most "+n+" "+things(r,rul("which"),kind,n!=1);
       if(per.size()==1&&!per.get(0).isAnon()&&type(kind,per.get(0)).isPresent()){ if(any) throw new Gap(r.getLocalName()+": anyCase is for texts"); var t=type(kind,per.get(0)).get();
         // No variables for a message: the stacks group by $this only.
         return new Rule(t,"SELECT $this WHERE { ?one "+i(per.get(0))+" $this ."+inState(r,kind,"?one","?time")+" } GROUP BY $this HAVING (COUNT(?one) > "+n+")",cap(a(t))+" has "+number+"."); }
       if(n!=1) throw new Gap(r.getLocalName()+": a limit over 1 for several values has no rule");
-      var k=known(kind); var own=new StringBuilder(); var other=new StringBuilder(); var words=new ArrayList<String>(); var texts=0; int j=0;
+      var counted=new TreeMap<String,String>(); var own=new StringBuilder(); var other=new StringBuilder(); var words=new ArrayList<String>(); var texts=0; int j=0;
       for(var x:per){ var steps=path(x); var at=kind; for(var s:steps.subList(0,steps.size()-1)) at=type(at,s).orElseThrow(()->new Gap(s.getLocalName()+" is not a link")); var last=steps.get(steps.size()-1); boolean text=isText(at,last); if(text) texts++;
         var path=steps.stream().map(Rules::i).collect(Collectors.joining("/")); var v="?v"+j++; own.append(" $this "+path+" "+v+" .");
-        if(type(at,last).isEmpty()&&steps.size()==1) k.put(last.getLocalName(),path);
+        if(type(at,last).isEmpty()&&steps.size()==1) counted.put(last.getLocalName(),path);
         if(any&&text){ other.append(" ?other "+path+" "+v+"b . FILTER (LCASE("+v+"b) = LCASE("+v+"))"); } else other.append(" ?other "+path+" "+v+" .");
         words.add("the same "+way(kind,x).words); }
-      if(any&&texts==0) throw new Gap(r.getLocalName()+": anyCase is for texts");
+      var k=shown(r,kind,counted); if(any&&texts==0) throw new Gap(r.getLocalName()+": anyCase is for texts");
       return new Rule(kind,"SELECT $this"+vars(k)+" WHERE {"+own+other+" FILTER (?other != $this)"+inState(r,kind,"$this","?time")+inState(r,kind,"?other","?otherTime")+where(k)+" }","For "+and(words)+", there is "+number+"."+(any?" Upper and lower case make no difference.":"")); }
     if(has(r,"if")||has(r,"some")||Stream.of("is","sameAs","differentFrom","isThere").anyMatch(f->has(r,f))) return implication(r);
-    if(has(r,"value")){ var v=path(res(r,"value")); if(v.size()>1) return implication(r); only(r,ONE); var kind=owner(v.get(0)); var c=compare(kind,r,""); var k=known(kind);
+    if(has(r,"value")){ var v=path(res(r,"value")); if(v.size()>1) return implication(r); only(r,ONE); var kind=owner(v.get(0)); var c=compare(kind,r,""); var k=shown(r,kind);
       return new Rule(kind,"SELECT $this"+vars(k)+" WHERE { "+c.values+where(k)+" FILTER ("+c.wrong+") }",name(kind,v.get(0))+" of "+a(kind)+c.words+"."); }
     throw new Gap(r.getLocalName()+" has no form that Rules.java knows"); }
 
@@ -126,7 +133,7 @@ public class Rules {
       return new Rule(kind,b+"BIND (CONCAT("+String.join(", \" \", ",vs)+") AS ?result) }",subject+and(parts.stream().map(x->name(kind,x)).toList())+", with a space between them."); }
     only(r,"calculates","from","minusNumberOf","per","which"); var from=res(r,"from"); var what=res(r,"minusNumberOf"); var per=list(get(r,rul("per"))); if(per.size()!=1||!type(what,per.get(0)).equals(Optional.of(kind))) throw new Gap(r.getLocalName()+": per is not a link to "+kind.getLocalName());
     return new Rule(kind,head+"$this "+i(from)+" ?from . { SELECT (COUNT(?one) AS ?number) WHERE { ?one "+i(per.get(0))+" $this"+(has(r,"which")&&res(r,"which").getLocalName().equals("Ended")?" .":"")+inState(r,what,"?one","?time")+" } } BIND (?from - ?number AS ?result) }",
-      subject+name(kind,from)+" minus the number of its "+many(what)+state(r,rul("which"),what,true)+"."); }
+      subject+name(kind,from)+" minus the number of its "+things(r,rul("which"),what,true)+"."); }
   static List<Resource> of(String ns,String type){ return in.listSubjectsWithProperty(RDF.type,in.createResource(ns+type)).toList().stream().sorted(Comparator.comparing(Resource::toString)).toList(); }
 
   static String shacl(){ var b=new StringBuilder("# Generated from the rules of the domain model. Do not edit.\n@prefix sh: <"+SH+"> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n\n"); int n=1;
@@ -156,6 +163,7 @@ public class Rules {
       by.computeIfAbsent(get(s.get(0),sh("targetClass")).toString(),x->new ArrayList<>()).add("- ⚠️ "+(r.hasProperty(RDFS.comment)?r.getProperty(RDFS.comment).getString():"(no text)")+sources(r)+" **A person wrote this query. Nothing checks that the sentence says the same:**\n\n  ```sparql\n"+get(r,r.hasProperty(sh("select"))?sh("select"):sh("construct")).asLiteral().getString().strip().indent(2)+"  ```\n"); }
     for(var k:kinds()){ b.append("\n## "+label(k)+"\n\n"); for(var o:all(k,OWL.disjointWith)) b.append("Nobody is "+a(k)+" and "+a(o.asResource())+" at the same time.\n\n");
       for(var v:values(k)) b.append(known(k,v));
+      for(var x:in.listSubjectsWithProperty(act("stateOf"),k).toList().stream().sorted(Comparator.comparing(Resource::getURI)).toList()) b.append("\nThe word **"+label(x).toLowerCase()+"**: "+a(k)+state(x,act("means"),k,false)+"."+sources(x)+"\n");
       if(k.hasProperty(act("knownBy"))) b.append("\nA person knows "+a(k)+" by "+and(list(get(k,act("knownBy"))).stream().map(x->name(k,x)).toList())+". ");
       if(k.hasProperty(OWL.hasKey)) b.append("Two "+many(k)+" never have the same "+and(list(get(k,OWL.hasKey)).stream().map(x->name(k,x)).toList())+".");
       var calc=of(RUL,"Calculation").stream().filter(r->calculation(r).kind.equals(k)).toList(); if(!calc.isEmpty()) b.append("\n\n"); for(var r:calc) b.append(calculation(r).sentence+sources(r)+"\n");
@@ -167,7 +175,7 @@ public class Rules {
       var who=cap(all(x,act("performer")).stream().map(w->a(w.asResource())).collect(Collectors.joining(" or "))); if(who.isEmpty()) throw new Gap(x.getLocalName()+" has no performer");
       boolean look=Stream.of("begins","ends","changes").noneMatch(n->x.hasProperty(act(n)));
       if(kind==null&&!x.hasProperty(act("begins"))) throw new Gap(x.getLocalName()+" has no object and begins nothing");
-      b.append(kind==null?"- "+who+" does this.\n":look?"- "+who+" looks at the "+many(kind)+state(x,act("objectIs"),kind,true)+". Nothing changes.\n":"- "+who+" does this to "+a(kind)+".\n");
+      b.append(kind==null?"- "+who+" does this.\n":look?"- "+who+" looks at the "+things(x,act("objectIs"),kind,true)+". Nothing changes.\n":"- "+who+" does this to "+a(kind)+".\n");
       for(var o:all(x,act("performerIs"))) b.append("- Only the person who is "+name(kind,o.asResource())+" of the "+noun(kind)+" can do it.\n");
       for(var o:all(x,act("begins"))) b.append("- "+cap(a(o.asResource()))+" begins.\n"); for(var o:all(x,act("ends"))) b.append("- The "+noun(o.asResource())+" ends. It stays as history.\n");
       if(x.hasProperty(act("changes"))) b.append("- "+and(all(x,act("changes")).stream().map(o->name(kind,o.asResource())).toList())+" can change. The rest stays.\n"); }

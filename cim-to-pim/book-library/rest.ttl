@@ -92,9 +92,6 @@ lib:Member a app:Entity ;
 lib:MemberShape a sh:NodeShape ;
   sh:targetClass lib:Member ;
   sh:property
-    [ sh:path lib:email ; app:unique true ;
-      sh:message "Another member already has this email address."@en ;
-      prov:wasDerivedFrom lib:S-EM-Member , lib:OQ-008 ] ,
     [ sh:path lib:account ; sh:class lib:Account ; sh:minCount 1 ; sh:maxCount 1 ; sh:order 3 ;
       sh:name "User account"@en ;
       prov:wasDerivedFrom lib:S-EM-Member ] ,
@@ -116,14 +113,6 @@ lib:Book a app:Entity ;
   rdfs:label "Book"@en ;
   rdfs:comment "A work in the catalog, identified by its ISBN, with a title, an author, and a number of copies. The copies are not told apart."@en ;
   prov:wasDerivedFrom lib:S-Glossary-Book , lib:S-Glossary-Copy , lib:S-EM-Book .
-
-lib:BookShape a sh:NodeShape ;
-  sh:targetClass lib:Book ;
-  sh:property
-    [ sh:path lib:isbn ; app:unique true ;
-      sh:message "Another book in the catalog has this ISBN."@en ;
-      prov:wasDerivedFrom lib:S-EM-Book ] ;
-  app:readableBy [ app:role lib:librarianRole ; prov:wasDerivedFrom lib:FR-007 ] .
 
 # The loan: one copy of a book, lent to a member, from a time until it is returned.
 lib:Loan a app:Entity ;
@@ -148,20 +137,6 @@ lib:availableCopies
 # ---------------------------------------------------------------------------
 # 3. States
 # ---------------------------------------------------------------------------
-
-lib:Active a app:State ;
-  app:stateOf lib:Loan ;
-  rdfs:label "Active"@en ;
-  rdfs:comment "A loan whose copy has not been returned yet."@en ;
-  app:condition [ sh:prefixes lib: ; sh:ask "ASK { FILTER NOT EXISTS { $this lib:returnedAt ?returned } }" ] ;
-  prov:wasDerivedFrom lib:S-Glossary-ActiveLoan , lib:S-EM-Loan .
-
-lib:Returned a app:State ;
-  app:stateOf lib:Loan ;
-  rdfs:label "Returned"@en ;
-  rdfs:comment "The copy came back. The loan stays, as history."@en ;
-  app:condition [ sh:prefixes lib: ; sh:ask "ASK { $this lib:returnedAt ?returned }" ] ;
-  prov:wasDerivedFrom lib:S-Glossary-LoanHistory , lib:S-UC003-Postconditions .
 
 # ---------------------------------------------------------------------------
 # 4. Invariants
@@ -199,40 +174,8 @@ lib:ReturnBook app:feature lib:loan .
 # ---------------------------------------------------------------------------
 # Every view needs a signed-in account with one of its roles (NFR-003, NFR-005).
 
-lib:SearchCatalog a app:View ;
-  app:feature lib:catalog ;
-  rdfs:label "Catalog"@en ;
-  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-001 , lib:NFR-003 |} ,
-            lib:librarianRole {| prov:wasDerivedFrom lib:FR-007 , lib:NFR-003 |} ;
-  app:shows lib:Book ;
-  app:column ( [ sh:path lib:title ; prov:wasDerivedFrom lib:S-UC001-Main ]
-               [ sh:path lib:author ; prov:wasDerivedFrom lib:S-UC001-Main ]
-               [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-Main ]
-               [ sh:path lib:availableCopies ; prov:wasDerivedFrom lib:S-UC001-Main , lib:FR-002 ] ) ;
-  app:searchOn ( lib:title lib:author lib:isbn )
-    {| prov:wasDerivedFrom lib:FR-001 , lib:FR-007 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-A3 , lib:OQ-001 , lib:OQ-011 |} ;
-  app:orderBy ( [ sh:path lib:title ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-Main , lib:S-UC001-BR004 ]
-                [ sh:path lib:author ; app:ignoreCase true ; prov:wasDerivedFrom lib:S-UC001-BR004 , lib:OQ-013 ]
-                [ sh:path lib:isbn ; prov:wasDerivedFrom lib:S-UC001-BR004 ] ) ;
-  app:emptyText "The catalog contains no books yet."@en {| prov:wasDerivedFrom lib:S-UC001-A1 , lib:OQ-012 |} ;
-  app:noMatchText "No books match your search."@en {| prov:wasDerivedFrom lib:S-UC001-A2 , lib:OQ-012 |} ;
-  app:rowAction lib:BorrowBook {| prov:wasDerivedFrom lib:FR-003 , lib:S-UC002-Main |} ;
-  prov:wasDerivedFrom lib:FR-001 , lib:FR-002 , lib:FR-007 , lib:NFR-003 , lib:S-UC001-Main , lib:S-UC001-A1 ,
-                      lib:S-UC001-A2 , lib:S-UC001-A3 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-BR004 , lib:OQ-011 , lib:OQ-013 , lib:I-Collation , lib:S-Glossary-Catalog .
-
-lib:ReturnBooks a app:View ;
-  app:feature lib:loan ;
-  rdfs:label "Return book"@en ;
-  app:actor lib:memberRole {| prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 |} ;
-  app:shows lib:Loan ;
-  app:inState lib:Active {| prov:wasDerivedFrom lib:S-UC003-Main |} ;
-  app:column ( [ sh:path ( lib:book lib:title ) ; sh:name "Title"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
-               [ sh:path ( lib:book lib:author ) ; sh:name "Author"@en ; prov:wasDerivedFrom lib:S-UC003-Main ]
-               [ sh:path lib:borrowedAt ; prov:wasDerivedFrom lib:S-UC003-Main , lib:S-ReturnBookView ] ) ;
-  app:orderBy ( [ sh:path lib:borrowedAt ; prov:wasDerivedFrom lib:S-LoanOrder , lib:I-LoanOrder ] ) ;
-  app:emptyText "You have no books at home."@en {| prov:wasDerivedFrom lib:S-UC003-A1 |} ;
-  app:rowAction lib:ReturnBook {| prov:wasDerivedFrom lib:FR-004 , lib:S-UC003-Main |} ;
-  prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 , lib:S-UC003-Main , lib:S-UC003-A1 , lib:S-UC003-BR002 , lib:I-DateTimePattern .
+lib:SearchCatalog app:feature lib:catalog .
+lib:ReturnBooks app:feature lib:loan .
 
 # ---------------------------------------------------------------------------
 # 8. Use cases

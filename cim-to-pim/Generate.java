@@ -51,6 +51,9 @@ public class Generate {
       if(r.hasProperty(sh("message"))){use("G5a message of the profile"); out.append(i(r)+" sh:message "+q(text(r,sh("message")))+"@en .\n");} else {use("G5b message from the domain"); out.append(i(r)+" sh:message "+q(text(r,RDFS.comment))+"@en .\n");} }
     var access=new LinkedHashMap<String,String>(); var ended=new TreeSet<String>();
     for(var activity:sorted(in.listSubjectsWithProperty(RDFS.subClassOf,in.createResource(ACT+"Activity")).toList())) if(activity.hasProperty(prf("action"))) action(activity,account.orElse(null),link,access,ended,inputs);
+    for(var view:sorted(in.listSubjectsWithProperty(prf("viewOf")).toList())) view(view,one(view,prf("viewOf")).get(),account.orElse(null),link,access);
+    keys();
+    for(var a:sorted(in.listSubjectsWithProperty(prf("action")).toList())) one(a,act("object")).ifPresent(k->{ var name=i(one(a,prf("action")).get()); if(!out.toString().contains("app:rowAction "+name)) System.out.println("NO VIEW: nobody can choose the "+name(k)+" for "+name(a)); });
     access.values().forEach(out::append); ended.forEach(out::append);
     // G12 a thing that a person chooses is shown by its only text
     for(var c:inputs){ var ts=in.listSubjectsWithProperty(sh("targetClass"),c).toList().stream().flatMap(s->s.listProperties(sh("property")).toList().stream().map(Statement::getResource)).filter(r->r.hasProperty(sh("datatype"),XSD.xstring)).map(r->r.getPropertyResourceValue(sh("path"))).distinct().toList();
@@ -97,6 +100,53 @@ public class Generate {
     if(own!=null&&account==null) throw new Gap(name(activity)+": only one person can do it, but nobody signs in");
     b.append(" ;\n  app:confirmation "+confirmation(text(activity,prf("confirmation")),object,begins)+sources(name(id),List.of(activity))+" .\n"); out.append(b);
   }
+  // --- Views ---
+  static boolean lookup(Resource a){ return !a.hasProperty(act("begins"))&&!a.hasProperty(act("ends"))&&!a.hasProperty(act("changes")); }
+  static List<Resource> list(Resource s,Property p){ var l=one(s,p); return l.isEmpty()?List.of():l.get().as(RDFList.class).asJavaList().stream().map(RDFNode::asResource).toList(); }
+  static List<Resource> all(Resource s,Property p){ return sorted(s.listProperties(p).mapWith(Statement::getResource).toList()); }
+  static String known(Prop p,Resource kind,Property what){ return nodes(kind,p.path).stream().filter(n->n.hasProperty(what)).map(n->n.getProperty(what).getObject().asLiteral().getLexicalForm()).findFirst().orElseThrow(()->new Gap(name(p.path)+" has no "+what.getLocalName())); }
+  static List<Prop> ordered(Resource kind){ return props(kind).stream().sorted(Comparator.comparingInt((Prop p)->Integer.parseInt(known(p,kind,sh("order"))))).toList(); }
+  static boolean text(Prop p,Resource kind){ return nodes(kind,p.path).stream().anyMatch(n->n.hasProperty(sh("datatype"),XSD.xstring)); }
+  static Optional<Resource> key(Resource kind){ var k=list(kind,in.createProperty(OWL.NS+"hasKey")); if(k.size()>1) throw new Gap(name(kind)+" has a key of more than one value"); return k.stream().findFirst(); }
+
+  /** For each calculated value of a kind of thing, the values of the same thing that it is calculated from. */
+  static Map<Property,Set<Property>> calculated(Resource kind){ var m=new HashMap<Property,Set<Property>>(); var own=props(kind).stream().map(Prop::path).collect(Collectors.toSet());
+    for(var r:in.listObjectsOfProperty(sh("construct")).toList()){ var query=QueryFactory.create(prefixes()+r.asLiteral().getString()); var from=new HashSet<Property>();
+      org.apache.jena.sparql.syntax.ElementWalker.walk(query.getQueryPattern(),new org.apache.jena.sparql.syntax.ElementVisitorBase(){ @Override public void visit(org.apache.jena.sparql.syntax.ElementPathBlock b){ b.patternElts().forEachRemaining(t->{ if(t.getSubject().isVariable()&&t.getSubject().getName().equals("this")&&t.isTriple()&&t.getPredicate().isURI()){ var p=in.createProperty(t.getPredicate().getURI()); if(own.contains(p)) from.add(p); } }); } });
+      for(var t:query.getConstructTemplate().getTriples()){ var p=in.createProperty(t.getPredicate().getURI()); if(own.contains(p)) m.put(p,from); } }
+    return m; }
+  /** A person looks things up, or chooses the one that an activity is done to. */
+  static void view(Resource view,Resource activity,Resource account,Resource link,Map<String,String> access){
+    var kind=one(activity,act("object")).orElseThrow(()->new Gap(name(activity)+" has no object to show")); var performers=all(activity,act("performer")); if(performers.isEmpty()) throw new Gap(name(activity)+" has no performer");
+    var own=one(activity,act("performerIs")).orElse(null); boolean open=activity.hasProperty(act("ends")); use(lookup(activity)?"V1 a look-up is a view":"V2 a view to choose the object");
+    var b=new StringBuilder(i(view)+" a app:View ; rdfs:label "+q(text(view,RDFS.label))+"@en ; app:shows "+i(kind)); var ps=ordered(kind); var hidden=all(view,prf("leavesOut"));
+    for(var p:performers) b.append(" ; app:actor "+i(one(p,prf("role")).orElseThrow(()->new Gap(name(p)+" has no role in the profile"))));
+    if(open) b.append(" ;\n  app:inState <"+kind.getURI()+".notEnded>");
+    // V9 a calculated value takes the place of the values that it comes from
+    var shown=new ArrayList<>(ps); calculated(kind).forEach((value,from)->{ var v=ps.stream().filter(p->p.path.equals(value)).findFirst().get(); shown.remove(v); int at=0; while(at<shown.size()&&!from.contains(shown.get(at).path)) at++;
+      if(at<shown.size()) use("V9 a calculated value replaces its parts"); shown.add(at,v); shown.removeIf(p->from.contains(p.path)); });
+    // V3 the columns: what is known of the thing, without what is the same in each row
+    var columns=new ArrayList<String>(); for(var p:shown){ if(p.path.equals(own)||open&&is(p.path,"EndTime")||hidden.contains(p.path)) continue;
+      if(p.type==null){ columns.add("[ sh:path "+i(p.path)+" ]"); continue; }
+      var by=list(p.type,act("knownBy")); if(by.isEmpty()) throw new Gap("A view shows a "+name(p.type)+", but nothing says by what a person knows it"); use("V4 a link is shown by what a person knows it by");
+      for(var x:by){ var y=props(p.type).stream().filter(z->z.path.equals(x)).findFirst().orElseThrow(()->new Gap(name(p.type)+" has no "+name(x))); columns.add("[ sh:path ( "+i(p.path)+" "+i(x)+" ) ; sh:name "+q(by.size()==1?known(p,kind,sh("name")):known(y,p.type,sh("name")))+"@en ]"); } }
+    b.append(" ;\n  app:column ( "+String.join(" ",columns)+" )");
+    // V5 the order: by the begin, or else by what a person knows it by, and then by the key
+    var order=new ArrayList<String>(); var key=key(kind); ps.stream().filter(p->is(p.path,"BeginTime")).forEach(p->order.add("[ sh:path "+i(p.path)+" ]"));
+    if(order.isEmpty()){ for(var x:list(kind,act("knownBy"))){ var y=ps.stream().filter(z->z.path.equals(x)).findFirst().orElseThrow(()->new Gap(name(kind)+" has no "+name(x))); order.add("[ sh:path "+i(x)+(text(y,kind)?" ; app:ignoreCase true":"")+" ]"); } key.filter(k->!list(kind,act("knownBy")).contains(k)).ifPresent(k->order.add("[ sh:path "+i(k)+" ]")); }
+    if(order.isEmpty()) throw new Gap("Nothing says how to sort the "+name(kind)+" rows"); b.append(" ;\n  app:orderBy ( "+String.join(" ",order)+" )");
+    // V6 a search looks in every text of the thing
+    var search=ps.stream().filter(p->text(p,kind)&&!hidden.contains(p.path)).map(p->i(p.path)).toList(); if(!search.isEmpty()){ use("V6 search in the texts"); b.append(" ;\n  app:searchOn ( "+String.join(" ",search)+" ) ; app:noMatchText "+q(text(view,prf("noMatchText")))+"@en"); }
+    b.append(" ;\n  app:emptyText "+q(text(view,prf("emptyText")))+"@en");
+    // V7 the actions on a row: its own, and in a look-up those of its performers on this kind of thing
+    for(var a:sorted(in.listSubjectsWithProperty(prf("action")).toList())) if(a.equals(activity)||lookup(activity)&&a.hasProperty(act("object"),kind)&&all(a,act("performer")).stream().allMatch(performers::contains)&&in.listSubjectsWithProperty(prf("viewOf"),a).toList().isEmpty()) b.append(" ;\n  app:rowAction "+i(one(a,prf("action")).get()));
+    b.append(sources(name(view),List.of(activity,view))+" .\n"); out.append(b);
+    if(account!=null) for(var p:performers){ var role=one(p,prf("role")).get(); for(var s:in.listSubjectsWithProperty(sh("targetClass"),kind).toList()) access.put(""+s+role+own,i(s)+" app:readableBy [ app:role "+i(role)+(own==null?"":" ; app:when [ sh:ask "+q("ASK { $this "+i(own)+"/"+i(link)+" $account }")+" ]")+" ] .\n"); }
+  }
+  /** A key is a value that no other thing of the kind has. */
+  static void keys(){ for(var kind:sorted(in.listSubjectsWithProperty(in.createProperty(OWL.NS+"hasKey")).toList())) for(var k:key(kind).stream().toList()){ use("V8 a key is unique"); var p=props(kind).stream().filter(x->x.path.equals(k)).findFirst().orElseThrow(()->new Gap(name(kind)+" has no "+name(k)));
+    var message=k.hasProperty(prf("takenMessage"))?text(k,prf("takenMessage")):"Another "+text(kind,RDFS.label).toLowerCase()+" has this "+known(p,kind,sh("name"))+"."; var shape=in.listSubjectsWithProperty(sh("targetClass"),kind).next(); out.append(i(shape)+" sh:property [ sh:path "+i(k)+" ; app:unique true ; sh:message "+q(message)+"@en ] .\n"); } }
+
   static void notAfterToday(Prop p,Resource thing,Map<String,String> access){ use("G10 not after today"); for(var s:in.listSubjectsWithProperty(sh("targetClass"),thing).toList()) access.put("today"+p.path,i(s)+" sh:property [ sh:path "+i(p.path)+" ; app:notAfter app:today ; sh:message "+q(text(p.path,RDFS.comment))+"@en ] .\n"); }
   static boolean derived(Property p){ return in.listObjectsOfProperty(sh("construct")).toList().stream().anyMatch(r->QueryFactory.create(prefixes()+r.asLiteral().getString()).getConstructTemplate().getTriples().stream().anyMatch(t->t.getPredicate().hasURI(p.getURI()))); }
   static String confirmation(String text,Resource object,Resource begins){ use("G14 text of the confirmation"); var m=java.util.regex.Pattern.compile("\\{([\\w.]+)}").matcher(text); var where=new StringBuilder(); var vars=new StringBuilder(); var t=new StringBuilder(); int n=0;

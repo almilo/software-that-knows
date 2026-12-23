@@ -8,3 +8,8 @@ prf:accountLink rdfs:comment "The property of a person that has the account." .
 prf:role rdfs:comment "The role of a kind of person." .
 prf:action rdfs:comment "The name of the action of an activity." .
 prf:confirmation rdfs:comment "The text after an activity. {property} is a value of the object, {new.property} of the thing that begins; a.b follows a link." .
+prf:viewOf rdfs:comment "The activity for which a page shows its things: a look-up, or an activity that needs a page of its own to choose the object. The page has a rdfs:label." .
+prf:leavesOut rdfs:comment "A value that the page does not show." .
+prf:emptyText rdfs:comment "The text if there is nothing to show." .
+prf:noMatchText rdfs:comment "The text if a search finds nothing." .
+prf:takenMessage rdfs:comment "The text if another thing has the same value of the key." .

@@ -1,0 +1,30 @@
+ActiveLoansView	columns	book/title, book/author, member/name, borrowedAt, returnedAt
+ActiveLoansView	order	borrowedAt
+ActiveLoansView	search	-
+ActiveLoansView	actions	
+ActiveLoansView	roles	librarianRole
+LoanHistoryView	columns	book/title, book/author, borrowedAt, returnedAt
+LoanHistoryView	order	borrowedAt
+LoanHistoryView	search	-
+LoanHistoryView	actions	
+LoanHistoryView	roles	memberRole
+MembersView	columns	name, email
+MembersView	order	name (any case), email
+MembersView	search	name, email
+MembersView	actions	
+MembersView	roles	librarianRole
+FindOwners	columns	fullName, address, city, telephone
+FindOwners	order	lastName (any case), firstName (any case)
+FindOwners	search	firstName, lastName, address, city, telephone, fullName
+FindOwners	actions	
+FindOwners	roles	clinicUser
+Pets	columns	petName, birthDate, petType/typeName, owner/lastName, owner/firstName
+Pets	order	petName (any case)
+Pets	search	petName
+Pets	actions	
+Pets	roles	clinicUser
+Visits	columns	visitDate, description, pet/petName
+Visits	order	visitDate
+Visits	search	description
+Visits	actions	
+Visits	roles	clinicUser

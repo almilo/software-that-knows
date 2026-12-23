@@ -117,3 +117,7 @@ lib:Returning a owl:Class ; rdfs:label "Return"@en ; act:performerIs lib:member 
   [ a owl:Restriction ; owl:onProperty prov:wasAssociatedWith ; owl:someValuesFrom lib:Member ] ,
   [ a owl:Restriction ; owl:onProperty prov:used ; owl:someValuesFrom lib:Loan ] ,
   [ a owl:Restriction ; owl:onProperty prov:invalidated ; owl:someValuesFrom lib:Loan ] .
+lib:Searching a owl:Class ; rdfs:label "Search the catalog"@en ; rdfs:subClassOf prov:Activity ,
+  [ a owl:Restriction ; owl:onProperty prov:wasAssociatedWith ; owl:someValuesFrom lib:Member ] ,
+  [ a owl:Restriction ; owl:onProperty prov:wasAssociatedWith ; owl:someValuesFrom lib:Librarian ] ,
+  [ a owl:Restriction ; owl:onProperty prov:used ; owl:someValuesFrom lib:Book ] .

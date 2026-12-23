@@ -1,5 +1,7 @@
 @prefix prf: <https://example.org/profile#> .
 @prefix lib: <https://example.org/book-library#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh:  <http://www.w3.org/ns/shacl#> .
 lib: a prf:Application ; prf:account lib:Account ; prf:roleProperty lib:role ; prf:accountLink lib:account .
 lib:Member prf:role lib:memberRole .
@@ -10,3 +12,13 @@ lib:EnoughCopies sh:message "All copies of {?title} are on loan."@en .
 lib:CheckDigit sh:message "The ISBN {?isbn} does not end with a valid ISBN-13 check digit."@en .
 lib:OneLoanPerBook sh:message "You already have {?title} at home."@en .
 lib:LoanLimit sh:message "You have five books at home. Return one before you borrow another."@en .
+
+# The pages
+lib:SearchCatalog prf:viewOf lib:Searching ; rdfs:label "Catalog"@en ;
+  prf:emptyText "The catalog contains no books yet."@en ; prf:noMatchText "No books match your search."@en ;
+  prov:wasDerivedFrom lib:FR-001 , lib:FR-002 , lib:FR-007 , lib:NFR-003 , lib:S-UC001-Main , lib:S-UC001-A1 ,
+                      lib:S-UC001-A2 , lib:S-UC001-A3 , lib:S-UC001-BR001 , lib:S-UC001-BR002 , lib:S-UC001-BR004 , lib:OQ-011 , lib:OQ-013 , lib:I-Collation , lib:S-Glossary-Catalog .
+lib:ReturnBooks prf:viewOf lib:Returning ; rdfs:label "Return book"@en ; prf:emptyText "You have no books at home."@en ;
+  prov:wasDerivedFrom lib:FR-004 , lib:NFR-005 , lib:S-UC003-Main , lib:S-UC003-A1 , lib:S-UC003-BR002 , lib:I-DateTimePattern, lib:I-LoanOrder , lib:S-LoanOrder , lib:S-ReturnBookView .
+lib:isbn prf:takenMessage "Another book in the catalog has this ISBN."@en .
+lib:email prf:takenMessage "Another member already has this email address."@en .

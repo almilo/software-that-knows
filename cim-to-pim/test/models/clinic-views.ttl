@@ -1,0 +1,39 @@
+# The lists of the Pet Clinic, with the properties of app-model/domains/pet-clinic: owners, the pets of an owner, the visits of a pet.
+@prefix act:  <https://example.org/activity#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix pc:   <https://example.org/pet-clinic#> .
+@prefix prf:  <https://example.org/profile#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+<https://example.org/pet-clinic/domain> sh:declare [ sh:prefix "pc" ; sh:namespace "https://example.org/pet-clinic#" ] .
+pc:OwnerShape sh:targetClass pc:Owner ; sh:property
+    [ sh:path pc:firstName ; sh:datatype xsd:string ; sh:order 1 ; sh:name "First Name"@en ] ,
+    [ sh:path pc:lastName ; sh:datatype xsd:string ; sh:order 2 ; sh:name "Last Name"@en ] ,
+    [ sh:path pc:address ; sh:datatype xsd:string ; sh:order 3 ; sh:name "Address"@en ] ,
+    [ sh:path pc:city ; sh:datatype xsd:string ; sh:order 4 ; sh:name "City"@en ] ,
+    [ sh:path pc:telephone ; sh:datatype xsd:string ; sh:order 5 ; sh:name "Telephone"@en ] ,
+    [ sh:path pc:fullName ; sh:datatype xsd:string ; sh:order 6 ; sh:name "Name"@en ] ;
+  sh:rule [ sh:construct """CONSTRUCT { $this pc:fullName ?name } WHERE { $this pc:firstName ?first ; pc:lastName ?last BIND (CONCAT(?first, " ", ?last) AS ?name) }""" ] .
+pc:PetTypeShape sh:targetClass pc:PetType ; sh:property [ sh:path pc:typeName ; sh:datatype xsd:string ; sh:order 1 ; sh:name "Name"@en ] .
+pc:PetShape sh:targetClass pc:Pet ; sh:property
+    [ sh:path pc:petName ; sh:datatype xsd:string ; sh:order 1 ; sh:name "Name"@en ] ,
+    [ sh:path pc:birthDate ; sh:datatype xsd:date ; sh:order 2 ; sh:name "Birth Date"@en ] ,
+    [ sh:path pc:petType ; sh:class pc:PetType ; sh:order 3 ; sh:name "Type"@en ] ,
+    [ sh:path pc:owner ; sh:class pc:Owner ; sh:order 4 ; sh:name "Owner"@en ] .
+pc:VisitShape sh:targetClass pc:Visit ; sh:property
+    [ sh:path pc:visitDate ; sh:datatype xsd:date ; sh:order 1 ; sh:name "Date"@en ] ,
+    [ sh:path pc:description ; sh:datatype xsd:string ; sh:order 2 ; sh:name "Description"@en ] ,
+    [ sh:path pc:pet ; sh:class pc:Pet ; sh:order 3 ; sh:name "Pet"@en ] .
+pc:Owner rdfs:label "Owner"@en ; act:knownBy ( pc:lastName pc:firstName ) .
+pc:PetType rdfs:label "Type"@en ; act:knownBy ( pc:typeName ) .
+pc:Pet rdfs:label "Pet"@en ; act:knownBy ( pc:petName ) .
+pc:Visit rdfs:label "Visit"@en ; act:knownBy ( pc:visitDate ) .
+pc:Employee rdfs:label "Employee"@en ; prf:role pc:clinicUser .
+<https://example.org/pet-clinic/application> a prf:Application .
+pc:Finding rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Owner .
+pc:SeeingPets rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Pet .
+pc:SeeingVisits rdfs:subClassOf act:Activity ; act:performer pc:Employee ; act:object pc:Visit .
+pc:FindOwners prf:viewOf pc:Finding ; rdfs:label "Find Owners"@en ; prf:emptyText "not found"@en ; prf:noMatchText "not found"@en .
+pc:Pets prf:viewOf pc:SeeingPets ; rdfs:label "Pets"@en ; prf:emptyText "none"@en ; prf:noMatchText "none"@en .
+pc:Visits prf:viewOf pc:SeeingVisits ; rdfs:label "Visits"@en ; prf:emptyText "(no visits yet)"@en ; prf:noMatchText "none"@en .

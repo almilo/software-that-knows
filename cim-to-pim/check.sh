@@ -57,6 +57,14 @@ echo "== The Book Library with its real rules"
 run Generate.java "$work/pim.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/profile.ttl | cut -c1-60
 same "book-library/pim.ttl is up to date" book-library/pim.ttl "$work/pim.ttl"
 domain="$app/domains/book-library"
+views() { run test/Views.java "$1" > "$2"; }
+views "$domain/model/book-library.ttl" "$work/views-project.tsv"; views "$work/pim.ttl" "$work/views.tsv"
+same "the two views are those of the project" "$work/views-project.tsv" "$work/views.tsv"
+run Generate.java "$work/more-library.ttl" vocabulary/activity.ttl book-library/cim.ttl book-library/profile.ttl test/models/library-views.ttl > "$work/more.log"
+run Generate.java "$work/more-clinic.ttl" vocabulary/activity.ttl test/models/clinic-views.ttl >> "$work/more.log"
+views "$work/more-library.ttl" "$work/more-library.tsv"; views "$work/more-clinic.ttl" "$work/more-clinic.tsv"
+cat "$work/more-library.tsv" "$work/more-clinic.tsv" | grep -vE '^(SearchCatalog|ReturnBooks)' > "$work/more.tsv"
+same "more views: as recorded (test/more-views.tsv), right or not" test/more-views.tsv "$work/more.tsv"
 { cat book-library/cim.ttl; echo; cat "$work/pim.ttl"; echo; cat book-library/rest.ttl; } > "$domain/model/book-library.ttl"
 if (cd "$app" && mvn -B test -pl domains/book-library/engine-tests -am -Dtest=BookLibraryTest -Dsurefire.failIfNoSpecifiedTests=false) > "$work/engine.log" 2>&1
 then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+' "$work/engine.log" | tail -1)"; else echo "FAIL  the project's tests of the model"; grep ERROR "$work/engine.log" | head -8; failed=1; fi
@@ -64,7 +72,7 @@ then echo "ok    the project's tests of the model: $(grep -oE 'Tests run: [0-9]+
 echo "== PROV-O"
 [ -s "$work/prov.ttl" ] || curl -fsSL -o "$work/prov.ttl" https://www.w3.org/ns/prov.ttl
 run test/Prov.java "$domain/data/tutorial-data.ttl" "$work/prov.ttl" | tee "$work/prov.txt"
-for line in "restrictions 6, equal to the ones written by hand: true" "loans 13, with prov:generatedAtTime 13; returned 2, with prov:invalidatedAtTime 2" "^consistent true" "a loan as an activity: consistent false"; do
+for line in "restrictions 9, equal to the ones written by hand: true" "loans 13, with prov:generatedAtTime 13; returned 2, with prov:invalidatedAtTime 2" "^consistent true" "a loan as an activity: consistent false"; do
   grep -q "$line" "$work/prov.txt" || { echo "FAIL  PROV-O: $line"; failed=1; }
 done
 

@@ -115,7 +115,13 @@ lib:ReturnAfterBorrowing a sh:SPARQLConstraint ; prov:wasDerivedFrom lib:S-EM-Lo
   sh:select """
     SELECT $this WHERE { $this lib:borrowedAt ?borrowed ; lib:returnedAt ?returned FILTER (?returned < ?borrowed) }""" .
 
+# --- How a person knows a thing ---
+lib:Book act:knownBy ( lib:title lib:author ) ; owl:hasKey ( lib:isbn ) .
+lib:Member act:knownBy ( lib:name ) ; owl:hasKey ( lib:email ) .
+
 # --- Activities ---
+lib:Searching a owl:Class ; prov:wasDerivedFrom lib:FR-001 , lib:FR-007 , lib:S-UC001-Main ; rdfs:subClassOf act:Activity ; rdfs:label "Search the catalog"@en ;
+  act:performer lib:Member , lib:Librarian ; act:object lib:Book .
 lib:borrowedAt rdfs:subPropertyOf prov:generatedAtTime .
 lib:returnedAt rdfs:subPropertyOf prov:invalidatedAtTime .
 lib:Borrowing a owl:Class ; prov:wasDerivedFrom lib:FR-003 , lib:S-UC002-Main , lib:OQ-017 , lib:NFR-005 ; rdfs:subClassOf act:Activity ; rdfs:label "Borrow"@en ;

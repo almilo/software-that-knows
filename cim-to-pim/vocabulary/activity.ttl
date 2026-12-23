@@ -12,6 +12,8 @@ act:performer a owl:ObjectProperty ; act:inProv prov:wasAssociatedWith ; rdfs:co
 act:object a owl:ObjectProperty ; act:inProv prov:used ; rdfs:comment "The kind of thing that the activity is done to. prov:used is wider: it is also true for a tool." .
 act:begins a owl:ObjectProperty ; act:inProv prov:generated ; rdfs:comment "The kind of thing that starts to exist with the activity." .
 act:ends a owl:ObjectProperty ; act:inProv prov:invalidated ; rdfs:comment "The object comes to its end with the activity. It stays as history. A thing ends once." .
+# An activity without act:begins, act:ends and act:changes changes nothing: a person looks something up.
+act:knownBy a owl:ObjectProperty ; rdfs:comment "The values by which a person recognizes a thing of this kind, the most important one first. They can be the same for two things: a value that is not is its owl:hasKey." .
 # Without an equal in PROV-O.
 act:changes a owl:ObjectProperty ; rdfs:comment "A property of the object that can get another value with the activity. The other properties stay as they are." .
 act:performerIs a owl:ObjectProperty ; rdfs:comment "A property of the object. Its value is the only person who can do the activity to this object." .
